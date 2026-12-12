@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.parseColor("#17181c"));
+        root.setBackgroundColor(Color.parseColor("#f7f2e8"));
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -64,7 +64,7 @@ public class MainActivity extends Activity {
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);   // винаги най-новото от сайта
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
-        web.setBackgroundColor(Color.parseColor("#17181c"));
+        web.setBackgroundColor(Color.parseColor("#f7f2e8"));
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -272,7 +272,7 @@ public class MainActivity extends Activity {
     /** Начален екран: DY пада, маха, отпечатва кубче и подскача от радост. */
     private View buildSplash() {
         FrameLayout f = new FrameLayout(this);
-        f.setBackgroundColor(Color.parseColor("#17181c"));
+        f.setBackgroundColor(Color.parseColor("#f7f2e8"));
         f.setClickable(true);
 
         LinearLayout box = new LinearLayout(this);
@@ -306,11 +306,11 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         SpannableString t = new SpannableString("DY SHOP 3D");
-        t.setSpan(new ForegroundColorSpan(Color.parseColor("#7c5cff")), 8, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        t.setSpan(new ForegroundColorSpan(Color.parseColor("#b8893b")), 8, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(t);
         title.setTypeface(font);
         title.setTextSize(30);
-        title.setTextColor(Color.parseColor("#f1eee8"));
+        title.setTextColor(Color.parseColor("#1d2433"));
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = dp(22);
@@ -319,7 +319,7 @@ public class MainActivity extends Activity {
         TextView sub = new TextView(this);
         sub.setText(R.string.splash_sub);
         sub.setTextSize(16);
-        sub.setTextColor(Color.parseColor("#a7a9b2"));
+        sub.setTextColor(Color.parseColor("#5a6273"));
         sub.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         sp.topMargin = dp(6);
@@ -329,9 +329,9 @@ public class MainActivity extends Activity {
 
         // линия за зареждане
         FrameLayout track = new FrameLayout(this);
-        track.setBackgroundColor(Color.parseColor("#2c2f37"));
+        track.setBackgroundColor(Color.parseColor("#e2d7c3"));
         View bar = new View(this);
-        bar.setBackgroundColor(Color.parseColor("#7c5cff"));
+        bar.setBackgroundColor(Color.parseColor("#1f3a5f"));
         bar.setPivotX(0);
         bar.setScaleX(0);
         track.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -434,7 +434,7 @@ public class MainActivity extends Activity {
         box.setPadding(pad, pad, pad, pad);
         TextView t = new TextView(this);
         t.setText("Няма връзка с интернет");
-        t.setTextColor(Color.parseColor("#f1eee8"));
+        t.setTextColor(Color.parseColor("#1d2433"));
         t.setTextSize(20);
         t.setGravity(Gravity.CENTER);
         Button b = new Button(this);

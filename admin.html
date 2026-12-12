@@ -86,7 +86,14 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
 .shipf select{width:auto;min-height:40px;padding:6px 10px}.shipf input{flex:1 1 160px;min-height:40px;width:auto;padding:6px 12px}
 .ord a.sm.go{background:var(--hot);border-color:var(--hot);color:#fff}
 .filt button{min-height:36px;font-size:13px}.filt button[aria-pressed=true]{background:var(--hot);color:#fff}
+.upd{background:linear-gradient(90deg,#7c5cff,#5f8bff);color:#fff;padding:8px max(5vw,16px);display:flex;align-items:center;gap:10px;font-size:14.5px}
+.upd span{flex:1}.upd button{min-height:36px;padding:0 14px;border:0;background:#fff;color:#1d2433;font-size:13.5px}.upd .ux{background:none;color:#fff;padding:0 8px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}.seg button{min-height:42px}.seg button[aria-pressed=true]{background:var(--hot);color:#fff;border-color:var(--hot)}
+.ver{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:4px 0 12px}.ver dt{color:var(--mute)}.ver dd{margin:0;font-weight:800}
+a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--hot);color:#fff;font-weight:800;text-decoration:none}
+.tabs .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5484d;margin-inline-start:6px;vertical-align:middle}
 </style>
+<script>try { const t = localStorage.getItem('dy_atheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
 <header>
@@ -94,6 +101,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
   <h1>Контролен център</h1>
   <div class="sp"><a href="./" target="_blank" rel="noopener">Отвори сайта</a><button class="sm ghost" id="logout" hidden style="color:#f1eee8;border-color:#3a3d46">Изход</button></div>
 </header>
+<div class="upd" id="upd" hidden><span>🎉 <b>Има нова версия</b> – актуализирай, посети Настройки</span><button type="button" id="upd-go">Настройки</button><button type="button" class="ux" id="upd-x" aria-label="Скрий">✕</button></div>
 
 <main>
   <!-- вход -->
@@ -123,6 +131,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
       <button role="tab" aria-selected="false" data-t="prices">Цени</button>
       <button role="tab" aria-selected="false" data-t="colors">Цветове</button>
       <button role="tab" aria-selected="false" data-t="contacts">Контакти</button>
+      <button role="tab" aria-selected="false" data-t="settings">⚙ Настройки<span class="dot" id="setdot" hidden></span></button>
     </div>
 
     <div data-p="orders" style="display:grid;gap:22px">
@@ -206,6 +215,22 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
       </div>
       <p class="mute" style="font-size:14px">Телефонът и Viber ще се виждат от всеки, който отвори сайта.</p>
       <div class="bar"><button class="go save">Запази</button></div>
+    </div>
+
+    <div data-p="settings" hidden style="display:grid;gap:22px">
+      <div class="card" style="display:grid;gap:12px">
+        <h2>🎨 Тема на сайта</h2>
+        <p class="mute">Как изглежда магазинът за всички клиенти. (Всеки клиент може да си смени темата и сам от ⚙ на сайта.)</p>
+        <div class="seg" id="sth"><button type="button" data-v="classic">Класическа – синьо и златно</button><button type="button" data-v="dark">Тъмна – лилава</button></div>
+      </div>
+      <div class="card" style="display:grid;gap:12px">
+        <h2>🌗 Тема на контролния център</h2>
+        <div class="seg" id="ath"><button type="button" data-v="">Автоматично</button><button type="button" data-v="light">Светла</button><button type="button" data-v="dark">Тъмна</button></div>
+      </div>
+      <div class="card" style="display:grid;gap:10px" id="s-up">
+        <h2>⬇ Обновяване</h2>
+        <div id="s-ub"></div>
+      </div>
     </div>
   </section>
 
@@ -657,7 +682,53 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
 addEventListener('hashchange', toOrders); toOrders();
 
-function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); }
+function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); }
+
+/* ---------- настройки ---------- */
+function paintThemes() {
+  const t = data && data.theme === 'dark' ? 'dark' : 'classic';
+  document.querySelectorAll('#sth button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t));
+  const a = document.documentElement.dataset.theme || '';
+  document.querySelectorAll('#ath button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === a));
+}
+document.querySelectorAll('#sth button').forEach(b => b.addEventListener('click', () => {
+  if (!data || data.theme === b.dataset.v || (!data.theme && b.dataset.v === 'classic')) return paintThemes();
+  data.theme = b.dataset.v; paintThemes();
+  run('Запазвам темата...', async () => { await saveData('Тема на сайта: ' + (b.dataset.v === 'dark' ? 'тъмна' : 'класическа')); });
+}));
+document.querySelectorAll('#ath button').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.v;
+  if (v) document.documentElement.dataset.theme = v; else delete document.documentElement.dataset.theme;
+  try { v ? localStorage.setItem('dy_atheme', v) : localStorage.removeItem('dy_atheme'); } catch {}
+  paintThemes();
+}));
+const UPD = { v: null, me: 0, err: false };
+try { UPD.me = window.DYApp && DYApp.version ? +DYApp.version() : 0; } catch {}
+const APK = 'https://github.com/Nakataz6/dyshop3d/releases/download/app/DY-Kontrol.apk';
+async function checkUpd() {
+  if (!UPD.me) return paintUpd();
+  try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; UPD.v = await r.json(); UPD.err = false; } catch { UPD.err = true; }
+  paintUpd();
+}
+function paintUpd() {
+  const v = UPD.v, has = !!(UPD.me && v && v.code > UPD.me);
+  let hid = false; try { hid = localStorage.getItem('dy_updx') === String(v && v.code); } catch {}
+  $('upd').hidden = !has || hid; $('setdot').hidden = !has;
+  const ub = $('s-ub');
+  if (!UPD.me) { ub.innerHTML = '<p class="mute">Обновяването е за приложението DY Контрол за Android. В браузъра винаги имаш най-новото – само презареди страницата.</p><div class="bar"><a class="btnl" href="' + APK + '">Изтегли DY Контрол</a></div>'; return; }
+  ub.innerHTML = `<dl class="ver"><dt>Твоята версия</dt><dd>1.${UPD.me}</dd><dt>Най-новата</dt><dd>${v ? '1.' + esc(v.code) : UPD.err ? 'не успях да проверя' : 'проверявам…'}</dd></dl>`
+    + (has ? `${v.notes ? '<p class="mute"><b>Какво е новото:</b> ' + esc(v.notes) + '</p>' : ''}<div class="bar"><a class="btnl" href="${APK}">⬇ Изтегли новата версия</a></div><p class="mute" style="font-size:14px">След изтеглянето я отвори и натисни „Инсталирай“ – върху старата, нищо няма да се загуби (ключът и паролата остават).</p>`
+      : `<p class="mute">${v ? 'Имаш най-новата версия ✓' : ''}</p><div class="bar"><button type="button" id="s-chk">Провери за нова версия</button></div>`);
+  const c = $('s-chk'); if (c) c.onclick = () => { c.textContent = 'Проверявам…'; checkUpd(); };
+}
+$('upd-go').addEventListener('click', () => {
+  if ($('app').hidden) { location.href = APK; return; }
+  document.querySelector('[data-t=settings]').click(); $('s-up').scrollIntoView({ behavior: 'smooth' }); checkUpd();
+});
+$('upd-x').addEventListener('click', () => { try { localStorage.setItem('dy_updx', String(UPD.v && UPD.v.code)); } catch {} paintUpd(); });
+document.querySelector('[data-t=settings]').addEventListener('click', () => { paintThemes(); checkUpd(); });
+checkUpd();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpd(); });
 
 /* автоматичен вход със запомнения ключ */
 let saved = '';

@@ -13,7 +13,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
-try { if (localStorage.getItem('dy_theme') !== 'dark') document.documentElement.classList.add('classic'); } catch { document.documentElement.classList.add('classic'); }</script>
+try { if ((localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme')) !== 'dark') document.documentElement.classList.add('classic'); } catch { document.documentElement.classList.add('classic'); }</script>
 <style>
 :root{color-scheme:dark;
 --bg:#0e0f12;--bg2:#121318;--panel:#17181d;--panel2:#1d1f25;--line:#2a2c34;--ink:#f3efe9;--mute:#a3a6b0;
@@ -431,6 +431,31 @@ html.classic .typing i{background:var(--gold)}
 html.classic .done .thx{background:linear-gradient(90deg,#b8893b,#7d5a17);-webkit-background-clip:text;background-clip:text}
 html.classic dialog::backdrop{background:#1d243366}
 html.classic :focus-visible{outline-color:var(--gold)}
+#setbtn .dot{display:none;position:absolute;top:8px;right:9px;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px var(--panel)}
+#setbtn.new .dot{display:block}
+.upd{background:linear-gradient(90deg,#7c5cff,#5f8bff);color:#fff;font-size:14.5px}
+.upd .wrap{display:flex;align-items:center;gap:10px;min-height:44px;padding-block:6px}
+.upd span{flex:1;line-height:1.3}
+.upd button{flex:none;border:0;border-radius:999px;padding:7px 14px;font:800 13.5px Manrope,sans-serif;background:#fff;color:#1d2433;cursor:pointer}
+.upd .ux{background:none;color:inherit;padding:6px 8px;font-size:16px}
+.sethd{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 6px}
+.sethd h2{margin:0;font-size:24px}
+.sg{margin:12px 16px;padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
+.sg h3{margin:0 0 4px;font-size:18px}.sg .mute{margin:0 0 12px;font-size:14px}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{display:grid;gap:4px;text-align:start;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.th small{color:var(--mute);font-size:12.5px;line-height:1.3}
+.th[aria-pressed=true]{border-color:var(--hot);box-shadow:0 0 0 3px #7c5cff33}
+.sw3{display:flex;gap:4px;margin-bottom:6px}.sw3 i{flex:1;height:26px;border-radius:7px;border:1px solid #8888}
+.srow{display:flex;align-items:center;gap:12px;justify-content:space-between;font-size:14.5px;margin-top:8px}
+.sbtn{min-height:40px;padding:0 16px;font-size:14px;flex:none}
+.ver{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px;margin:8px 0 12px}.ver dt{color:var(--mute)}.ver dd{margin:0;font-weight:800}
+.unote{font-size:13.5px;color:var(--mute);margin:0 0 12px;white-space:pre-line}
+#set-ub .btn{width:100%}
+html.classic .upd{background:linear-gradient(90deg,#1f3a5f,#2c4f7c)}
+html.classic .upd button{background:var(--gold);color:#fff}html.classic .upd .ux{background:none}
+html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
+@media(max-width:380px){.bar .ib{width:42px;height:42px}.icons{gap:6px}}
 </style>
 </head>
 <body>
@@ -470,12 +495,14 @@ html.classic :focus-visible{outline-color:var(--gold)}
           <div class="ndev"><span id="ndev-t"></span><button type="button" id="ndev-b"></button></div>
         </div>
         <button class="ib hide-m" id="favbtn" aria-label="Любими"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
+        <button class="ib" id="setbtn" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot"></span></button>
         <button class="ib" id="hbell" type="button" aria-label="Известия за поръчките"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span><span class="badge" id="noten"></span></button>
         <button class="ib" id="cartbtn" aria-label="Кошница"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge" id="cartn"></span></button>
       </div>
     </div>
     <div class="msearch"><div class="search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q2" type="search" placeholder="Търси готов продукт…" aria-label="Търси продукт"></div></div>
   </div>
+  <div class="upd" id="upd" hidden><div class="wrap"><span>🎉 <b>Има нова версия</b> – актуализирай, посети Настройки</span><button type="button" id="upd-go">Настройки</button><button type="button" class="ux" id="upd-x" aria-label="Скрий">✕</button></div></div>
 </header>
 
 <main class="wrap" id="top">
@@ -590,6 +617,17 @@ html.classic :focus-visible{outline-color:var(--gold)}
   <button type="button" id="favtab"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Любими<span class="badge" id="favn2"></span></button>
   <button type="button" id="carttab"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Кошница<span class="badge" id="cartn2"></span></button>
 </nav>
+
+<dialog class="side" id="set" aria-labelledby="set-h">
+  <div class="sethd"><h2 id="set-h">⚙ Настройки</h2><button class="x" id="set-x" aria-label="Затвори">✕</button></div>
+  <section class="sg"><h3>🎨 Тема</h3><p class="mute">Избери как да изглежда магазинът.</p>
+    <div class="themes">
+      <button type="button" class="th" data-th="classic"><span class="sw3"><i style="background:#f7f2e8"></i><i style="background:#1f3a5f"></i><i style="background:#b8893b"></i></span><b>Класическа</b><small>Слонова кост, синьо и златно</small></button>
+      <button type="button" class="th" data-th="dark"><span class="sw3"><i style="background:#0e0f12"></i><i style="background:#7c5cff"></i><i style="background:#5f8bff"></i></span><b>Тъмна</b><small>Тъмно и лилаво</small></button>
+    </div></section>
+  <section class="sg"><h3>🔔 Известия</h3><div class="srow"><span id="set-nt"></span><button type="button" class="btn ghost sbtn" id="set-nb"></button></div></section>
+  <section class="sg" id="set-up"><h3>⬇ Обновяване</h3><div id="set-ub"></div></section>
+</dialog>
 
 <dialog class="prod" id="prod" aria-labelledby="p-title">
   <button class="x pclose" id="prod-x" aria-label="Затвори">✕</button>
@@ -1418,9 +1456,62 @@ cmsgs.addEventListener('click', e => {
 });
 cmsgs.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.cp')) e.target.click(); });
 
+/* ---------- настройки: тема, известия, обновяване ---------- */
+function applyTheme(t) {
+  const dark = t === 'dark';
+  document.documentElement.classList.toggle('classic', !dark);
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0e0f12' : '#f7f2e8';
+  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === (dark ? 'dark' : 'classic')));
+}
+function curTheme() { return document.documentElement.classList.contains('classic') ? 'classic' : 'dark'; }
+document.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => {
+  try { localStorage.setItem('dy_theme_me', b.dataset.th); } catch {}
+  applyTheme(b.dataset.th);
+}));
+const APKS = 'https://github.com/Nakataz6/dyshop3d/releases/download/app/';
+const UPD = { v: null, me: 0, err: false };
+const appVer = () => { try { return window.DYApp && DYApp.version ? +DYApp.version() : 0; } catch { return 0; } };
+async function checkUpd() {
+  UPD.me = appVer(); if (!UPD.me) return;
+  try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) throw 0; UPD.v = await r.json(); UPD.err = false; }
+  catch { UPD.err = true; }
+  paintUpd();
+}
+function paintUpd() {
+  const has = !!(UPD.v && UPD.v.code > UPD.me);
+  const hid = store('dy_updx') === (UPD.v && UPD.v.code);
+  $('upd').hidden = !has || hid;
+  $('setbtn').classList.toggle('new', has);
+  if ($('set').open) paintSet();
+}
+function paintSet() {
+  applyTheme(curTheme());
+  const app = inApp(), on = app ? DYApp.notifyState() === 'on' : webOn();
+  $('set-nt').textContent = app ? (on ? 'Включени на телефона ✓' : 'Изключени на телефона') : WN ? (on ? 'Включени в браузъра ✓' : 'Изключени') : 'Само в приложението за Android';
+  $('set-nb').textContent = app ? 'Настрой' : WN ? (on ? 'Пробвай' : 'Включи') : 'Изтегли';
+  const ub = $('set-ub');
+  if (!UPD.me) { ub.innerHTML = '<p class="unote">Обновяването е за приложението за Android. На сайта винаги виждаш най-новото – само презареди страницата.</p><a class="btn ghost" href="app.html">📱 Изтегли приложението</a>'; return; }
+  const v = UPD.v, has = !!(v && v.code > UPD.me);
+  ub.innerHTML = `<dl class="ver"><dt>Твоята версия</dt><dd>1.${UPD.me}</dd><dt>Най-новата</dt><dd>${v ? '1.' + esc(v.code) + (v.date ? ' <small class="mute">(' + new Date(v.date).toLocaleDateString('bg-BG', { day: 'numeric', month: 'short' }) + ')</small>' : '') : UPD.err ? 'не успях да проверя' : 'проверявам…'}</dd></dl>`
+    + (has ? `${v.notes ? '<p class="unote"><b>Какво е новото:</b>\n' + esc(v.notes) + '</p>' : ''}<a class="btn" id="set-dl" href="${APKS}DY-SHOP-3D.apk">⬇ Изтегли новата версия</a><p class="unote" style="margin:10px 0 0">След изтеглянето я отвори и натисни „Инсталирай“ – върху старата, нищо няма да се загуби.</p>`
+      : `<p class="unote">${v ? 'Имаш най-новата версия ✓' : ''}</p><button type="button" class="btn ghost" id="set-chk">Провери за нова версия</button>`);
+  const c = $('set-chk'); if (c) c.onclick = () => { c.textContent = 'Проверявам…'; checkUpd().then(paintSet); };
+}
+function openSet() { paintSet(); $('set').showModal(); if (UPD.me) checkUpd(); }
+$('setbtn').addEventListener('click', openSet);
+$('set-x').addEventListener('click', () => $('set').close());
+$('set').addEventListener('click', e => { if (e.target === $('set')) $('set').close(); });
+$('set-nb').addEventListener('click', async () => { if (inApp()) DYApp.notifySettings(); else if (WN) { await webBell(); } else location.href = 'app.html'; paintSet(); });
+$('upd-go').addEventListener('click', openSet);
+$('upd-x').addEventListener('click', () => { try { localStorage.setItem('dy_updx', JSON.stringify(UPD.v && UPD.v.code)); } catch {} paintUpd(); });
+{ const _n = window.dyNotify; window.dyNotify = () => { _n(); if ($('set').open) paintSet(); }; }
+checkUpd();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpd(); });
+if (location.hash === '#settings') setTimeout(openSet, 400);
+
 /* ---------- данни ---------- */
 function render(d) {
-  if (d.theme) { const dark = d.theme === 'dark'; document.documentElement.classList.toggle('classic', !dark); try { localStorage.setItem('dy_theme', d.theme); } catch {} document.querySelector('meta[name=theme-color]').content = dark ? '#0e0f12' : '#f7f2e8'; }
+  if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) { const dark = d.theme === 'dark'; document.documentElement.classList.toggle('classic', !dark); try { localStorage.setItem('dy_theme', d.theme); } catch {} document.querySelector('meta[name=theme-color]').content = dark ? '#0e0f12' : '#f7f2e8'; }
   catalog = Array.isArray(d.items) ? d.items : [];
   if (d.items) loaded = true;
   renderColors(Array.isArray(d.colors) ? d.colors : []);
