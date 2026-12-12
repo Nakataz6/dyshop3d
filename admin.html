@@ -78,6 +78,9 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
 .ord .acts{flex-wrap:wrap}
 .ord a.sm{display:inline-grid;place-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:14px;text-decoration:none}
 .filt{display:flex;gap:6px;flex-wrap:wrap}
+.tell{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hot) 12%,transparent);font-size:14px;font-weight:600}
+.tell span{flex:1 1 220px}
+.ord a.sm.go{background:var(--hot);border-color:var(--hot);color:#fff}
 .filt button{min-height:36px;font-size:13px}.filt button[aria-pressed=true]{background:var(--hot);color:#fff}
 </style>
 </head>
@@ -457,8 +460,9 @@ async function passKey(pass, salt) {
   return SUB.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 let okey = null, ords = { last: 0, lastIds: [], list: [], gone: [] }, ordSha = '', plain = {}, ofilt = 'open', otimer = 0;
-const ST = [['new', 'Нова'], ['ok', 'Приета'], ['print', 'Печата се'], ['ready', 'Готова'], ['done', 'Предадена'], ['no', 'Отказана']];
-const OPEN = new Set(['new', 'ok', 'print', 'ready']);
+const ST = [['new', 'Нова'], ['ok', 'Приета'], ['print', 'Печата се'], ['ready', 'Готова за взимане'], ['sent', 'Изпратена 📦'], ['done', 'Предадена'], ['no', 'Отказана']];
+const TELL = { ok: 'приета и скоро започвам да я печатам', print: 'се печата в момента', ready: 'е готова – можеш да минеш да я вземеш', sent: 'е изпратена 📦 Очаквай я до 1–2 дни', done: 'е предадена. Благодаря, че поръча от DY SHOP 3D! 💜', no: 'за съжаление е отказана. Ще ти се обадя да уточним' };
+const OPEN = new Set(['new', 'ok', 'print', 'ready', 'sent']);
 try { okey = localStorage.getItem('dy_okey') || null; } catch {}
 
 async function openMsg(msg) {
@@ -569,6 +573,7 @@ function renderOrders() {
       <div class="h"><b>#${esc(o.id.slice(0, 6).toUpperCase())}</b><span class="k">${d.k === 'custom' ? 'Персонална' : d.k === 'cart' ? 'Кошница' : '?'}</span><span class="mute">${esc(when(o.time))}</span>
         <select data-st="${esc(o.id)}" aria-label="Състояние">${ST.map(([k, t]) => `<option value="${k}"${k === st ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <pre>${d.bad ? 'Тази поръчка не може да се отвори (заключена е с друг ключ).' : esc(d.t || '')}</pre>
+      ${TELL[st] && tel ? `<div class="tell"><span>Клиентът вижда „${esc(ST.find(x => x[0] === st)[1])}“ на сайта${st === 'sent' ? ' и получава известие в приложението' : ''}. Прати му и SMS:</span><a class="sm go" href="sms:${esc(tel)}?body=${encodeURIComponent('Здравей' + (d.n ? ', ' + d.n : '') + '! Поръчката ти #' + o.id.slice(0, 6).toUpperCase() + ' от DY SHOP 3D ' + TELL[st] + '.')}">✉ Уведоми клиента</a></div>` : ''}
       <div class="acts">${tel ? `<a class="sm" href="tel:${esc(tel)}">📞 Обади се</a><a class="sm" href="viber://chat?number=${encodeURIComponent(tel.replace(/^0/, '+359'))}">Viber</a>` : ''}
         <button class="sm ghost" data-cp="${esc(o.id)}">Копирай</button><button class="sm ghost del" data-rm="${esc(o.id)}">Изтрий</button></div>
     </div>`;

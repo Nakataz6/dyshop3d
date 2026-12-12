@@ -31,11 +31,13 @@ android {
             dimension 'app'
             applicationId 'bg.dyshop3d.shop'
             buildConfigField 'String', 'START', '"https://nakataz6.github.io/dyshop3d/"'
+            buildConfigField 'String', 'APK', '"DY-SHOP-3D.apk"'
         }
         admin {
             dimension 'app'
             applicationId 'bg.dyshop3d.admin'
             buildConfigField 'String', 'START', '"https://nakataz6.github.io/dyshop3d/admin.html"'
+            buildConfigField 'String', 'APK', '"DY-Kontrol.apk"'
         }
     }
     buildFeatures { buildConfig true }

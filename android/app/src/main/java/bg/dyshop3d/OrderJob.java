@@ -23,7 +23,11 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/** На всеки ~15 минути проверява за нови поръчки и показва известие. Съдържанието е заключено – виждаме само, че има поръчка. */
+/**
+ * На всеки ~15 минути:
+ *  - в DY Контрол: проверява за нови поръчки (съдържанието е заключено – виждаме само, че има поръчка);
+ *  - в DY SHOP 3D: проверява дали състоянието на поръчките на клиента се е сменило (напр. „Изпратена“).
+ */
 public class OrderJob extends JobService {
     static final String PREFS = "orders";
     private static final int JOB = 77;
@@ -52,6 +56,7 @@ public class OrderJob extends JobService {
     public boolean onStopJob(JobParameters p) { return true; }
 
     static void check(Context c) throws Exception {
+        try { checkTracked(c); } catch (Exception ignored) { }
         SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
         String topic = sp.getString("topic", "");
         if (topic.isEmpty()) return;
@@ -79,20 +84,85 @@ public class OrderJob extends JobService {
         notify(c, n);
     }
 
+    /** Клиентът следи своите поръчки: id → последно видяно състояние. */
+    static void track(Context c, String id) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        try {
+            JSONObject t = new JSONObject(sp.getString("track", "{}"));
+            if (!t.has(id)) t.put(id, new JSONObject().put("s", "new").put("at", System.currentTimeMillis()));
+            sp.edit().putString("track", t.toString()).apply();
+        } catch (Exception ignored) { }
+        schedule(c);
+    }
+
+    private static String label(String st) {
+        switch (st) {
+            case "ok": return "приета ✅";
+            case "print": return "се печата 🖨️";
+            case "ready": return "е готова за получаване 🎁";
+            case "sent": return "е изпратена 📦";
+            case "done": return "е предадена. Благодаря! 💜";
+            case "no": return "е отказана";
+            default: return null;
+        }
+    }
+
+    static void checkTracked(Context c) throws Exception {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        JSONObject t = new JSONObject(sp.getString("track", "{}"));
+        if (t.length() == 0) return;
+        HttpURLConnection h = (HttpURLConnection) new URL("https://nakataz6.github.io/dyshop3d/orders.json?t=" + System.currentTimeMillis()).openConnection();
+        h.setUseCaches(false);
+        h.setConnectTimeout(15000);
+        h.setReadTimeout(20000);
+        StringBuilder b = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) b.append(l);
+        } finally { h.disconnect(); }
+        org.json.JSONArray list = new JSONObject(b.toString()).optJSONArray("list");
+        if (list == null) return;
+        long old = System.currentTimeMillis() - 90L * 24 * 3600 * 1000;
+        java.util.Iterator<String> it = t.keys();
+        java.util.List<String> drop = new java.util.ArrayList<>();
+        int k = 10;
+        while (it.hasNext()) {
+            String id = it.next();
+            JSONObject me = t.getJSONObject(id);
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.getJSONObject(i);
+                if (!id.equals(o.optString("id"))) continue;
+                String st = o.optString("st", "new");
+                if (!st.equals(me.optString("s"))) {
+                    me.put("s", st);
+                    String l = label(st);
+                    if (l != null) show(c, 100 + k++, "Поръчка #" + id.substring(0, Math.min(6, id.length())).toUpperCase(),
+                            "Поръчката ти " + l, "mine");
+                }
+            }
+            if (me.optLong("at") < old || "done".equals(me.optString("s")) || "no".equals(me.optString("s"))) drop.add(id);
+        }
+        for (String id : drop) t.remove(id);
+        sp.edit().putString("track", t.toString()).apply();
+    }
+
     private static void notify(Context c, int n) {
+        show(c, 1, n == 1 ? "🛒 Нова поръчка!" : "🛒 " + n + " нови поръчки!", "Отвори DY Контрол, за да я видиш.", "orders");
+    }
+
+    private static void show(Context c, int nid, String title, String text, String where) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
-        NotificationChannel ch = new NotificationChannel(CH, "Нови поръчки", NotificationManager.IMPORTANCE_HIGH);
+        NotificationChannel ch = new NotificationChannel(CH, "Поръчки", NotificationManager.IMPORTANCE_HIGH);
         ch.enableLights(true);
         ch.setLightColor(Color.parseColor("#7c5cff"));
         nm.createNotificationChannel(ch);
-        Intent open = new Intent(c, MainActivity.class).putExtra("orders", true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(c, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        nm.notify(1, new Notification.Builder(c, CH)
+        Intent open = new Intent(c, MainActivity.class).putExtra("go", where).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        PendingIntent pi = PendingIntent.getActivity(c, nid, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+        nm.notify(nid, new Notification.Builder(c, CH)
                 .setSmallIcon(R.drawable.ic_stat_order)
                 .setColor(Color.parseColor("#7c5cff"))
-                .setContentTitle(n == 1 ? "🛒 Нова поръчка!" : "🛒 " + n + " нови поръчки!")
-                .setContentText("Отвори DY Контрол, за да я видиш.")
+                .setContentTitle(title)
+                .setContentText(text)
                 .setContentIntent(pi)
                 .setAutoCancel(true)
                 .build());

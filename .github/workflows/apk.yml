@@ -26,4 +26,6 @@ jobs:
           cp android/app/build/outputs/apk/shop/release/app-shop-release.apk DY-SHOP-3D.apk
           cp android/app/build/outputs/apk/admin/release/app-admin-release.apk DY-Kontrol.apk
           gh release view app >/dev/null 2>&1 || gh release create app --title "Приложения за Android" --notes "DY-SHOP-3D.apk – сайтът. DY-Kontrol.apk – контролният център."
-          gh release upload app DY-SHOP-3D.apk DY-Kontrol.apk --clobber
+          NOTES="$(git log -1 --format=%s)" node -e 'require("fs").writeFileSync("version.json", JSON.stringify({ code: +process.env.GITHUB_RUN_NUMBER, notes: process.env.NOTES, date: new Date().toISOString() }))'
+          cat version.json
+          gh release upload app DY-SHOP-3D.apk DY-Kontrol.apk version.json --clobber

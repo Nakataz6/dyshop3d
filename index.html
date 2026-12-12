@@ -210,6 +210,15 @@ dialog.side[open]{animation:slide .25s ease-out}
 .done .ok{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,#5f8bff,#7c5cff);box-shadow:0 0 30px #7c5cff88;color:#fff}
 .done code{font:800 20px Manrope,sans-serif;color:var(--hot2);letter-spacing:.06em}
 .btn[disabled]{opacity:.6;pointer-events:none}
+.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.mo{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
+.mo .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.mo b{font:800 17px Manrope,sans-serif;letter-spacing:.04em}
+.mo small{color:var(--mute)}
+.pill{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--line);white-space:nowrap}
+.pill.go{background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;box-shadow:0 0 16px #7c5cff66}
+.pill.fin{background:#1f6b40;color:#fff}
+.steps5{display:flex;gap:4px}.steps5 i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps5 i.on{background:linear-gradient(90deg,#5f8bff,#7c5cff)}
 dialog.prod{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:24px;box-shadow:var(--glow);overflow:auto}
 dialog.prod[open]{animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
@@ -357,6 +366,11 @@ dialog.prod[open]{animation:pop .22s ease-out}
       <p class="mute" style="margin-top:6px">Бледите идват скоро – събирам за още макари.</p>
       <div class="spools" id="spools"></div>
     </div>
+  </section>
+
+  <section class="sec" id="mine" hidden>
+    <div class="shead"><h2>Моите поръчки</h2></div>
+    <div class="mlist" id="mlist"></div>
   </section>
 
   <section class="sec two" id="order">
@@ -723,10 +737,12 @@ async function sendOnline(obj) {
   const r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body });
   if (!r.ok) throw new Error('net');
   const j = await r.json().catch(() => ({}));
-  return String(j.id || '').slice(0, 6).toUpperCase();
+  const no = String(j.id || '').slice(0, 6).toUpperCase();
+  remember(j.id, no, obj.k);
+  return no;
 }
 function doneHTML(no, tel) {
-  return `<div class="done"><div class="ok">✓</div><h3 style="font-size:22px">Поръчката е изпратена!</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p></div>`;
+  return `<div class="done"><div class="ok">✓</div><h3 style="font-size:22px">Поръчката е изпратена!</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p>${no ? '<p class="mute" style="font-size:14px">Можеш да следиш състоянието ѝ в „Моите поръчки“ на сайта' + (window.DYApp ? ' – и ще ти дойде известие, когато я изпратя 📦' : '') + '.</p>' : ''}</div>`;
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 function renderSend() {
@@ -854,6 +870,35 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
 ['hero-spy', 'products', 'order'].forEach(id => { const el = id === 'hero-spy' ? document.querySelector('.hero') : $(id); if (el) spy.observe(el); });
 document.querySelector('.hero').id = 'top-hero';
 tabs[0].dataset.tab = 'top-hero';
+
+/* ---------- моите поръчки (номерата се пазят само на това устройство) ---------- */
+const MST = { new: ['Получена', 1], ok: ['Приета ✅', 2], print: ['Печата се 🖨️', 3], ready: ['Готова 🎁', 4], sent: ['Изпратена 📦', 4], done: ['Предадена 💜', 5], no: ['Отказана', 0], gone: ['Приключена', 5] };
+let mine = store('dy_orders') || [];
+function remember(id, no, k) {
+  if (!id) return;
+  mine = [{ id, no, k, at: Date.now() }].concat(mine.filter(o => o.id !== id)).slice(0, 20); store('dy_orders', mine);
+  if (window.DYApp && DYApp.track) try { DYApp.track(id); } catch {}
+  renderMine();
+}
+async function renderMine(fetchIt) {
+  mine = mine.filter(o => Date.now() - o.at < 90 * 864e5);
+  $('mine').hidden = !mine.length; if (!mine.length) return;
+  let st = {};
+  if (fetchIt !== false) try {
+    const j = await (await fetch('orders.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    (j.list || []).forEach(o => st[o.id] = o.st || 'new'); (j.gone || []).forEach(id => st[id] = 'gone');
+    renderMine.last = st;
+  } catch { st = renderMine.last || {}; } else st = renderMine.last || {};
+  $('mlist').innerHTML = mine.map(o => {
+    const s = st[o.id] || 'new', [t, n] = MST[s] || MST.new;
+    return `<div class="mo"><div class="t"><b>#${esc(o.no || o.id.slice(0, 6).toUpperCase())}</b><span class="pill${s === 'sent' || s === 'ready' ? ' go' : s === 'done' ? ' fin' : ''}">${t}</span></div>
+      <small>${o.k === 'custom' ? 'Персонална поръчка' : 'Поръчка от кошницата'} · ${new Date(o.at).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long' })}</small>
+      ${s === 'no' ? '' : `<div class="steps5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>`}</div>`;
+  }).join('');
+}
+renderMine(false); renderMine();
+setInterval(() => { if (!document.hidden && mine.length) renderMine(); }, 120000);
+if (location.hash === '#mine') setTimeout(() => $('mine').scrollIntoView(), 600);
 
 /* ---------- DY ---------- */
 const buddy = $('buddy'), bubble = $('bubble');

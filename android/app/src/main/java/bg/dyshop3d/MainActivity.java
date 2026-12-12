@@ -121,16 +121,60 @@ public class MainActivity extends Activity {
             });
         }
 
-        if ("admin".equals(BuildConfig.FLAVOR)) web.addJavascriptInterface(new Bridge(getApplicationContext()), "DYApp");
+        web.addJavascriptInterface(new Bridge(this), "DYApp");
 
         if (state != null) { web.restoreState(state); splash.setVisibility(View.GONE); }
-        else web.loadUrl(BuildConfig.START + (getIntent().getBooleanExtra("orders", false) ? "#orders" : ""));
+        else web.loadUrl(BuildConfig.START + hashFor(getIntent()));
+        checkUpdate();
+    }
+
+    private static String hashFor(Intent i) {
+        String g = i == null ? null : i.getStringExtra("go");
+        return g != null && g.matches("[a-z]{1,12}") ? "#" + g : "";
+    }
+
+    /** Проверява дали в GitHub има по-нова версия на приложението и пита дали да я изтегли. */
+    private void checkUpdate() {
+        final android.content.SharedPreferences sp = getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE);
+        if (System.currentTimeMillis() < sp.getLong("later", 0)) return;
+        new Thread(() -> {
+            try {
+                java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(
+                        "https://github.com/Nakataz6/dyshop3d/releases/download/app/version.json?t=" + System.currentTimeMillis()).openConnection();
+                h.setUseCaches(false);
+                h.setConnectTimeout(15000);
+                h.setReadTimeout(20000);
+                StringBuilder b = new StringBuilder();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                    for (String l; (l = r.readLine()) != null; ) b.append(l).append('\n');
+                } finally { h.disconnect(); }
+                org.json.JSONObject v = new org.json.JSONObject(b.toString());
+                int code = v.optInt("code");
+                if (code <= BuildConfig.VERSION_CODE) return;
+                String notes = v.optString("notes", "");
+                long wait = Math.max(0, 4600 - (SystemClock.uptimeMillis() - started));
+                web.postDelayed(() -> askUpdate(code, notes, sp), wait);
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
+    private void askUpdate(int code, String notes, android.content.SharedPreferences sp) {
+        if (isFinishing()) return;
+        new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle("Има нова версия 🎉")
+                .setMessage("Версия 1." + code + " е готова (сега имаш 1." + BuildConfig.VERSION_CODE + ")."
+                        + (notes.isEmpty() ? "" : "\n\nКакво е новото:\n" + notes)
+                        + "\n\nИзтегли я и я инсталирай върху старата – нищо няма да се загуби.")
+                .setPositiveButton("Изтегли", (d, w) -> openOutside(Uri.parse("https://github.com/Nakataz6/dyshop3d/releases/download/app/" + BuildConfig.APK)))
+                .setNegativeButton("По-късно", (d, w) -> sp.edit().putLong("later", System.currentTimeMillis() + 24L * 3600 * 1000).apply())
+                .show();
     }
 
     /** Мост за контролния център: коя тема да следим за поръчки и до кога вече са видени. */
     static class Bridge {
         private final Context c;
-        Bridge(Context c) { this.c = c; }
+        private final java.lang.ref.WeakReference<MainActivity> act;
+        Bridge(MainActivity a) { this.c = a.getApplicationContext(); this.act = new java.lang.ref.WeakReference<>(a); }
 
         @JavascriptInterface
         public void watch(String topic) {
@@ -138,6 +182,17 @@ public class MainActivity extends Activity {
             c.getSharedPreferences(OrderJob.PREFS, Context.MODE_PRIVATE).edit().putString("topic", topic).apply();
             OrderJob.schedule(c);
         }
+
+        @JavascriptInterface
+        public void track(String id) {
+            if (id == null || !id.matches("[A-Za-z0-9]{1,32}")) return;
+            OrderJob.track(c, id);
+            MainActivity a = act.get();
+            if (a != null) a.runOnUiThread(a::askNotify);
+        }
+
+        @JavascriptInterface
+        public int version() { return BuildConfig.VERSION_CODE; }
 
         @JavascriptInterface
         public void seen(double time) {
@@ -149,13 +204,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (i.getBooleanExtra("orders", false)) web.loadUrl(BuildConfig.START + "#orders");
+        String h = hashFor(i);
+        if (!h.isEmpty()) web.loadUrl(BuildConfig.START + h);
     }
 
     @Override
     protected void onStart() {
         super.onStart();
-        if ("admin".equals(BuildConfig.FLAVOR) && Build.VERSION.SDK_INT >= 33
+        askNotify();
+    }
+
+    void askNotify() {
+        if (Build.VERSION.SDK_INT >= 33 && ("admin".equals(BuildConfig.FLAVOR) || getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).contains("track"))
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
                 && !getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).getBoolean("asked", false)) {
             getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).edit().putBoolean("asked", true).apply();
