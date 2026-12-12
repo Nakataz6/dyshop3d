@@ -71,5 +71,14 @@
     "facebook": "",
     "phone": ""
   },
-  "delivery": "Обикновено 1–3 дни, според опашката и размера."
+  "delivery": "Обикновено 1–3 дни, според опашката и размера.",
+  "orders": {
+    "topic": "dyshop3d-OBeqMKHB5tlMW60jqqZjNgqx",
+    "pub": "BLziI-w4fgHEDrnYtIKikfHC-AROzm278KJ2uPy-48avut9jQm9dmY0wJG0f_hUe2qfo1D3rcVgQQ6hwD6RCYr0",
+    "key": {
+      "s": "FqfKh9cVVYZR8BeAx8o-jQ",
+      "i": "jpzYnTRI3f842RIv",
+      "c": "wrgeP-Chs1M_A_HA80-MjoFO5QnHV6QML_Iqqi65YUUpfKd0UiOYPt4WT8TmQkrgKuOcMloGl_xDYKDZtPNuaAnExzj6h-Lp6SvhD--LnUmrybLYdbP55JNMywKspTIfKe4glSonpp9J4UVa6KPSep4YR12KFucl6iUnkRxrW4lua9FXKWlgr40jBglhO6zC75y_Bdjepwdbkw"
+    }
+  }
 }
