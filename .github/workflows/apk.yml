@@ -1,0 +1,29 @@
+name: APK
+
+on:
+  push:
+    paths: ['android/**', '.github/workflows/apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - name: Build
+        working-directory: android
+        run: gradle --no-daemon assembleShopRelease assembleAdminRelease
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cp android/app/build/outputs/apk/shop/release/app-shop-release.apk DY-SHOP-3D.apk
+          cp android/app/build/outputs/apk/admin/release/app-admin-release.apk DY-Kontrol.apk
+          gh release view app >/dev/null 2>&1 || gh release create app --title "Приложения за Android" --notes "DY-SHOP-3D.apk – сайтът. DY-Kontrol.apk – контролният център."
+          gh release upload app DY-SHOP-3D.apk DY-Kontrol.apk --clobber
