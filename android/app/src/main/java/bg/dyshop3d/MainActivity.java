@@ -106,7 +106,7 @@ public class MainActivity extends Activity {
         splash = buildSplash();
         root.addView(splash, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         setContentView(root);
-        root.postDelayed(this::hideSplash, 8000);   // за всеки случай
+        root.postDelayed(this::hideSplash, 9000);   // за всеки случай
 
         // Android 15 рисува под лентите: оставяме място за часа/батерията, долната лента и клавиатурата
         if (Build.VERSION.SDK_INT >= 30) {
@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
 
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }
 
-    /** Начален екран: кубът пада, надписът изплува, отдолу тече оранжева линия. */
+    /** Начален екран: DY пада, маха, отпечатва кубче и подскача от радост. */
     private View buildSplash() {
         FrameLayout f = new FrameLayout(this);
         f.setBackgroundColor(Color.parseColor("#17181c"));
@@ -132,10 +132,28 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setClipChildren(false);
+        f.setClipChildren(false);
 
-        ImageView cube = new ImageView(this);
-        cube.setImageResource(R.drawable.splash_cube);
-        box.addView(cube, new LinearLayout.LayoutParams(dp(96), dp(96)));
+        // сцена: сянка, човечето (ръка, тяло, очи, зеници) и кубчето до него
+        FrameLayout stage = new FrameLayout(this);
+        stage.setClipChildren(false);
+        ImageView shadow = img(R.drawable.buddy_shadow);
+        stage.addView(shadow, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        FrameLayout buddy = new FrameLayout(this);
+        buddy.setClipChildren(false);
+        ImageView arm = img(R.drawable.buddy_arm);
+        ImageView body = img(R.drawable.buddy_body);
+        ImageView eyes = img(R.drawable.buddy_eyes);
+        ImageView pupils = img(R.drawable.buddy_pupils);
+        for (View v : new View[]{arm, body, eyes, pupils}) buddy.addView(v, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        stage.addView(buddy, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        ImageView cube = img(R.drawable.cube_clip);
+        FrameLayout.LayoutParams cp = new FrameLayout.LayoutParams(dp(44), dp(44), Gravity.BOTTOM | Gravity.START);
+        cp.leftMargin = dp(128);
+        cp.bottomMargin = dp(10);
+        stage.addView(cube, cp);
+        box.addView(stage, new LinearLayout.LayoutParams(dp(180), dp(150)));
 
         Typeface font = Typeface.DEFAULT_BOLD;
         try { font = getResources().getFont(R.font.unbounded); } catch (Exception ignored) {}
@@ -161,8 +179,7 @@ public class MainActivity extends Activity {
         sp.topMargin = dp(6);
         box.addView(sub, sp);
 
-        FrameLayout.LayoutParams bp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
-        f.addView(box, bp);
+        f.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
 
         // линия за зареждане
         FrameLayout track = new FrameLayout(this);
@@ -176,15 +193,52 @@ public class MainActivity extends Activity {
         tp.bottomMargin = dp(96);
         f.addView(track, tp);
 
-        // анимации
-        cube.setAlpha(0f); cube.setTranslationY(-dp(60)); cube.setScaleX(.6f); cube.setScaleY(.6f);
-        cube.animate().alpha(1f).translationY(0).scaleX(1f).scaleY(1f)
-                .setInterpolator(new OvershootInterpolator(2.2f)).setDuration(650).start();
-        for (View v : new View[]{title, sub}) {
-            v.setAlpha(0f); v.setTranslationY(dp(14));
-        }
-        title.animate().alpha(1f).translationY(0).setStartDelay(300).setDuration(450).setInterpolator(new DecelerateInterpolator()).start();
-        sub.animate().alpha(1f).translationY(0).setStartDelay(450).setDuration(450).setInterpolator(new DecelerateInterpolator()).start();
+        // --- представлението ---
+        buddy.setPivotX(dp(60)); buddy.setPivotY(dp(140));
+        eyes.setPivotY(dp(76)); pupils.setPivotY(dp(76));
+        arm.setPivotX(dp(101)); arm.setPivotY(dp(86));
+        shadow.setPivotX(dp(60)); shadow.setPivotY(dp(144));
+        cube.getDrawable().setLevel(0);
+
+        // 1) пада отгоре и каца с „пльос“
+        buddy.setTranslationY(-dp(260));
+        shadow.setScaleX(.2f); shadow.setAlpha(0f);
+        buddy.animate().translationY(0).setDuration(520).setInterpolator(new android.view.animation.AccelerateInterpolator(1.6f))
+                .withEndAction(() -> squash(buddy)).start();
+        shadow.animate().scaleX(1f).alpha(1f).setDuration(520).start();
+
+        // 2) маха с ръка
+        ObjectAnimator wave = ObjectAnimator.ofFloat(arm, "rotation", 0f, -16f, 24f, -16f, 24f, -10f, 0f);
+        wave.setStartDelay(800);
+        wave.setDuration(1100);
+        wave.start();
+
+        // 3) мига
+        for (long d : new long[]{1150, 3300}) blink(eyes, pupils, d);
+
+        // 4) поглежда надясно и отпечатва кубче, слой по слой
+        pupils.animate().translationX(dp(3)).translationY(dp(2)).setStartDelay(1900).setDuration(200).start();
+        ValueAnimator print = ValueAnimator.ofFloat(0f, 1f);
+        print.setStartDelay(2000);
+        print.setDuration(1100);
+        print.addUpdateListener(v -> cube.getDrawable().setLevel(Math.min(10000, ((int) ((float) v.getAnimatedValue() * 5)) * 2500)));
+        print.start();
+
+        // 5) поглежда към нас и подскача от радост
+        f.postDelayed(() -> {
+            pupils.animate().translationX(0).translationY(0).setStartDelay(0).setDuration(200).start();
+            buddy.animate().translationY(-dp(36)).setDuration(260).setInterpolator(new DecelerateInterpolator())
+                    .withEndAction(() -> buddy.animate().translationY(0).setDuration(240)
+                            .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                            .withEndAction(() -> squash(buddy)).start()).start();
+            shadow.animate().scaleX(.6f).setDuration(260).withEndAction(() -> shadow.animate().scaleX(1f).setDuration(240).start()).start();
+            cube.animate().rotationBy(360f).setDuration(600).start();
+        }, 3250);
+
+        // надписите
+        for (View v : new View[]{title, sub}) { v.setAlpha(0f); v.setTranslationY(dp(14)); }
+        title.animate().alpha(1f).translationY(0).setStartDelay(450).setDuration(450).setInterpolator(new DecelerateInterpolator()).start();
+        sub.animate().alpha(1f).translationY(0).setStartDelay(600).setDuration(450).setInterpolator(new DecelerateInterpolator()).start();
         ObjectAnimator a = ObjectAnimator.ofFloat(bar, "scaleX", 0f, 1f);
         a.setDuration(1100);
         a.setRepeatCount(ValueAnimator.INFINITE);
@@ -195,9 +249,29 @@ public class MainActivity extends Activity {
         return f;
     }
 
+    private ImageView img(int res) {
+        ImageView v = new ImageView(this);
+        v.setImageResource(res);
+        return v;
+    }
+
+    /** „Пльос“: сплесква се и се връща. */
+    private void squash(View v) {
+        v.animate().scaleX(1.14f).scaleY(.86f).setDuration(90).withEndAction(() ->
+                v.animate().scaleX(1f).scaleY(1f).setDuration(260).setInterpolator(new OvershootInterpolator(3f))
+                        .start()).start();
+    }
+
+    private void blink(View eyes, View pupils, long delay) {
+        for (View v : new View[]{eyes, pupils}) {
+            v.postDelayed(() -> v.animate().scaleY(.1f).setStartDelay(0).setDuration(70).withEndAction(() ->
+                    v.animate().scaleY(1f).setDuration(90).start()).start(), delay);
+        }
+    }
+
     private void hideSplash() {
         if (splash == null || splash.getVisibility() != View.VISIBLE || splashHiding) return;
-        long wait = Math.max(0, 1400 - (SystemClock.uptimeMillis() - started));   // да се види поне за миг
+        long wait = Math.max(0, 4000 - (SystemClock.uptimeMillis() - started));   // да се види поне за миг
         splashHiding = true;
         splash.animate().alpha(0f).setStartDelay(wait).setDuration(350).withEndAction(() -> {
             splash.setVisibility(View.GONE);

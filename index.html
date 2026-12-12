@@ -176,7 +176,7 @@ dialog.cart::backdrop{background:#0009}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--deep);color:#f1eee8;padding:12px 14px 12px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0005;transition:.25s;z-index:20;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:var(--hot);color:#fff;font:800 14px Manrope,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
-/* Слойчо – човечето */
+/* DY – човечето */
 #buddy{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;width:84px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:translateY(140%);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
 #buddy.in{transform:none}
 #buddy svg{width:100%;height:auto;display:block;overflow:visible}
@@ -449,7 +449,7 @@ dialog.cart::backdrop{background:#0009}
 </dialog>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" type="button">Виж</button></div>
 
-<div id="buddy" role="button" tabindex="0" aria-label="Слойчо – натисни го">
+<div id="buddy" role="button" tabindex="0" aria-label="DY – натисни го">
   <div class="bubble" id="bubble" aria-live="polite"></div>
   <span class="z">z</span><span class="z">z</span>
   <div class="print" aria-hidden="true"><i style="background:#2ec4b6"></i><i style="background:#ffc83d"></i><i style="background:#ff5a1f"></i><i style="background:#f1eee8"></i></div>
@@ -721,7 +721,7 @@ function openCart() { renderCart(); $('cart').showModal(); }
 $('cartbtn').addEventListener('click', openCart);
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
-/* ---------- Слойчо ---------- */
+/* ---------- DY ---------- */
 const buddy = $('buddy'), bubble = $('bubble');
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let bt, busyB = false, idle = 0;
@@ -740,7 +740,7 @@ const tricks = [
   () => { act('printing', 2600); say('Печатам слой по слой… 🧱', 2600); }
 ];
 const tips = [
-  'Аз съм Слойчо и печатам слой по слой 😄',
+  'Аз съм DY и печатам слой по слой 😄',
   'Харесва ли ти нещо? Натисни „Добави в кошницата“!',
   'Мога да печатам до 4 цвята наведнъж 🎨',
   'Имаш идея? Пиши ми от „Направи поръчка“.',
@@ -762,7 +762,7 @@ addEventListener('pointermove', e => {
   const r = buddy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
   buddy.querySelector('.pup').style.transform = `translate(${(dx / d * 3).toFixed(1)}px,${(dy / d * 3).toFixed(1)}px)`;
 }, { passive: true });
-setTimeout(() => { buddy.classList.add('in'); if (!still) setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм Слойчо 👋'); }, 700); }, 1200);
+setTimeout(() => { buddy.classList.add('in'); if (!still) setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋'); }, 700); }, 1200);
 if (!still) setInterval(() => {
   if (document.hidden || $('cart').open) return;
   idle += 9;
