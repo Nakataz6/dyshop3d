@@ -161,7 +161,7 @@ public class MainActivity extends Activity {
 
         TextView title = new TextView(this);
         SpannableString t = new SpannableString("DY SHOP 3D");
-        t.setSpan(new ForegroundColorSpan(Color.parseColor("#ff5a1f")), 8, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        t.setSpan(new ForegroundColorSpan(Color.parseColor("#7c5cff")), 8, 10, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         title.setText(t);
         title.setTypeface(font);
         title.setTextSize(30);
@@ -186,7 +186,7 @@ public class MainActivity extends Activity {
         FrameLayout track = new FrameLayout(this);
         track.setBackgroundColor(Color.parseColor("#2c2f37"));
         View bar = new View(this);
-        bar.setBackgroundColor(Color.parseColor("#ff5a1f"));
+        bar.setBackgroundColor(Color.parseColor("#7c5cff"));
         bar.setPivotX(0);
         bar.setScaleX(0);
         track.addView(bar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));

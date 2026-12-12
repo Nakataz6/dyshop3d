@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f3ee,#121317);--ink:light-dark(#17181c,#f1eee8);--mute:light-dark(#5b5d66,#a7a9b2);
---panel:light-dark(#ffffff,#1c1e24);--line:light-dark(#e2ddd4,#2c2f37);--hot:#ff5a1f;--hot2:light-dark(#d9480f,#ff7a45);--ok:light-dark(#1f8a4c,#4cc985);--bad:light-dark(#c62828,#ff6b6b)}
+--panel:light-dark(#ffffff,#1c1e24);--line:light-dark(#e2ddd4,#2c2f37);--hot:#7c5cff;--hot2:light-dark(#6a3cf0,#a596ff);--ok:light-dark(#1f8a4c,#4cc985);--bad:light-dark(#c62828,#ff6b6b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -23,7 +23,7 @@ p{margin:0}a{color:var(--hot2)}
 header{background:#17181c;color:#f1eee8;padding:14px max(5vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header svg{width:34px;height:34px;flex:none}
 header .sp{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
-header a{color:#ffb38f;font-weight:600}
+header a{color:#b3a6ff;font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 80px;display:grid;gap:22px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,26px);display:grid;gap:14px}
 .mute{color:var(--mute)}
@@ -33,7 +33,7 @@ input[type=color]{padding:4px;width:56px;min-width:56px}
 input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--hot)}
 textarea{min-height:90px;resize:vertical}
 button{font:800 15px Manrope,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid transparent;cursor:pointer;background:var(--line);color:var(--ink)}
-button.go{background:var(--hot);color:#fff}button.go:hover{background:#e44a12}
+button.go{background:var(--hot);color:#fff}button.go:hover{background:#6a3cf0}
 button.ghost{background:transparent;border-color:var(--line)}
 button.sm{min-height:40px;min-width:40px;padding:0 12px;font-size:14px}
 button.del{color:var(--bad)}
@@ -69,7 +69,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
 </head>
 <body>
 <header>
-  <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12v16L20 37 4 28V12z" fill="#ff5a1f"/><path d="M20 3 36 12 20 21 4 12z" fill="#ff8a5c"/><path d="M20 21v16L4 28V12z" fill="#c8400f"/></svg>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12v16L20 37 4 28V12z" fill="#7c5cff"/><path d="M20 3 36 12 20 21 4 12z" fill="#a594ff"/><path d="M20 21v16L4 28V12z" fill="#4a35b5"/></svg>
   <h1>Контролен център</h1>
   <div class="sp"><a href="./" target="_blank" rel="noopener">Отвори сайта</a><button class="sm ghost" id="logout" hidden style="color:#f1eee8;border-color:#3a3d46">Изход</button></div>
 </header>
@@ -114,6 +114,10 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
           <div style="display:grid;gap:12px">
             <label for="i-title">Име<input id="i-title" placeholder="напр. Дракон"></label>
             <label for="i-details">Материал, размер, цветове<input id="i-details" placeholder="напр. PLA, 9 см, 2 цвята"></label>
+            <label for="i-cat">Категория<select id="i-cat">
+              <option value="">– без категория –</option><option value="decor">Декорация и интериор</option><option value="stand">Поставки и стойки</option>
+              <option value="org">Органайзери и кутии</option><option value="auto">Авто аксесоари</option><option value="key">Ключодържатели</option>
+              <option value="gift">Подаръци и персонални</option><option value="part">Резервни части</option></select></label>
             <label for="i-price">Цена<input id="i-price" placeholder="напр. 6" inputmode="decimal"></label>
             <label class="bar" style="font-weight:600"><input type="checkbox" id="i-buy" checked> Може да се добави в кошницата</label>
           </div>
@@ -288,7 +292,7 @@ function renderItems() {
 }
 function resetForm() {
   editing = null; photo = null; $('file').value = '';
-  ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = ''); $('i-buy').checked = true;
+  ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = ''); $('i-buy').checked = true; $('i-cat').value = '';
   showPhoto(''); $('ftitle').textContent = 'Ново изделие'; $('save-item').textContent = 'Качи на сайта'; $('cancel-edit').hidden = true;
 }
 $('cancel-edit').addEventListener('click', resetForm);
@@ -322,6 +326,7 @@ $('save-item').addEventListener('click', () => {
     it.price = $('i-price').value.trim();
     it.desc = $('i-desc').value.trim();
     if ($('i-buy').checked) delete it.buy; else it.buy = false;
+    if ($('i-cat').value) it.cat = $('i-cat').value; else delete it.cat;
     if (!editing) data.items.unshift(it);
     await saveData((editing ? 'Промяна: ' : 'Ново изделие: ') + title);
     resetForm(); renderItems();
@@ -333,7 +338,7 @@ $('ilist').addEventListener('click', e => {
   const k = +b.dataset.k, it = data.items[k];
   if (b.dataset.a === 'edit') {
     editing = it.id; photo = null;
-    $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || ''; $('i-buy').checked = it.buy !== false;
+    $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || ''; $('i-buy').checked = it.buy !== false; $('i-cat').value = it.cat || '';
     showPhoto(imgSrc(it)); $('ftitle').textContent = 'Промяна: ' + it.title; $('save-item').textContent = 'Запази промените'; $('cancel-edit').hidden = false;
     $('ftitle').scrollIntoView({ behavior: 'smooth' });
     return;
@@ -389,7 +394,7 @@ function renderColors() {
 }
 $('clist').addEventListener('input', e => { const i = e.target; if (i.dataset.f) data.colors[+i.dataset.k][i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; });
 $('clist').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; data.colors.splice(+b.dataset.k, 1); renderColors(); });
-$('add-color').addEventListener('click', () => { data.colors.push({ name: '', hex: '#ff5a1f', have: true }); renderColors(); });
+$('add-color').addEventListener('click', () => { data.colors.push({ name: '', hex: '#7c5cff', have: true }); renderColors(); });
 
 /* ---------- контакти ---------- */
 const CK = ['instagram', 'tiktok', 'facebook', 'viber', 'phone'];
