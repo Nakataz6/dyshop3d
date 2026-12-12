@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DY SHOP 3D</title>
+<meta name="claude:search" content="Сайт на малка работилница за 3D печат по поръчка: галерия с изделия, примерни цени, стъпки за поръчка и форма, която подготвя съобщение за поръчка. Изглежда като ярък плакат с нарисуван 3D принтер, който печата фигурка, и цветни макари с пластмаса. Портфолио, онлайн витрина, landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#121317);--ink:light-dark(#17181c,#f1eee8);--mute:light-dark(#5b5d66,#a7a9b2);
+--panel:light-dark(#ffffff,#1c1e24);--line:light-dark(#e2ddd4,#2c2f37);
+--hot:#ff5a1f;--hot2:light-dark(#e44a12,#ff7a45);--deep:#17181c;--sun:#ffc83d;--sky:light-dark(#dff0ff,#1a2a3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,system-ui,sans-serif;line-height:1.08;margin:0}
+h1{font-size:clamp(34px,5.4vw,58px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,42px);font-weight:800}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+a{color:inherit}
+img,svg{max-width:100%;display:block}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:999px;font-weight:800;text-decoration:none;border:2px solid transparent;font-size:16px;cursor:pointer;font-family:inherit}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,nav a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.b1{background:var(--hot);color:#fff}.b1:hover{background:#e44a12}
+.b2{border-color:currentColor;background:transparent;color:inherit}
+
+/* навигация */
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;min-height:66px;padding-inline:max(5vw,16px);max-width:none}
+.logo{display:flex;align-items:center;gap:10px;font-family:Unbounded,sans-serif;font-weight:800;font-size:19px;text-decoration:none;white-space:nowrap}
+.logo svg{width:34px;height:34px}
+nav{display:flex;gap:4px;margin-inline-start:auto;overflow-x:auto}
+nav a{flex:none;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--mute)}
+nav a:hover{color:var(--ink);background:var(--line)}
+nav a.cta{background:var(--ink);color:var(--bg)}
+@media(max-width:720px){nav a:not(.cta){display:none}}
+
+/* начало */
+.hero{background:var(--hot);color:#fff;padding-top:clamp(32px,5vw,64px);padding-bottom:0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:end}
+.hero .txt{padding-bottom:clamp(40px,6vw,88px);display:grid;gap:20px;align-self:center}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);max-width:34em;color:#fff3ec}
+.hero .row{display:flex;flex-wrap:wrap;gap:12px}
+.hero .b1{background:var(--deep)}.hero .b1:hover{background:#000}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;font-weight:600;color:#ffe4d8}
+.facts b{color:#fff}
+.art svg{width:100%;height:auto}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.hero .txt{padding-bottom:8px}}
+
+/* какво печатам */
+.cats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:16px;margin-top:32px}
+.cat{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:10px;align-content:start}
+.cat svg{width:64px;height:64px}
+.cat p{color:var(--mute)}
+.head{display:grid;gap:12px;max-width:760px}
+.head p{color:var(--mute);font-size:17px}
+
+/* галерия */
+.gal{background:var(--deep);color:#f1eee8}
+.gal .head p{color:#a7a9b2}
+.strip{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:28px 2px 8px;scrollbar-width:thin}
+.card{flex:0 0 min(78%,300px);scroll-snap-align:start;background:#22242b;border-radius:22px;overflow:hidden;display:grid}
+.card .pic{aspect-ratio:1;display:grid;place-items:center}
+.card .pic svg{width:70%;height:70%}
+.card .cap{padding:14px 18px 18px;display:grid;gap:2px}
+.card .cap span{color:#a7a9b2;font-size:14px}
+.gnav{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.gnav button{width:48px;height:48px;border-radius:50%;border:2px solid #f1eee8;background:transparent;color:#f1eee8;font-size:20px;cursor:pointer}
+.gnav button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.note{font-size:14px;color:var(--mute)}
+.gal .note{color:#a7a9b2}
+
+/* стъпки */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:0;margin-top:32px;border-radius:22px;overflow:hidden;border:1px solid var(--line)}
+.step{background:var(--panel);padding:24px;display:grid;gap:10px;align-content:start;border-inline-end:1px solid var(--line)}
+.step .n{width:44px;height:44px;border-radius:50%;background:var(--hot);color:#fff;display:grid;place-items:center;font-family:Unbounded,sans-serif;font-weight:800}
+.step p{color:var(--mute)}
+
+/* цени */
+.prices{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;margin-top:32px}
+.plist{display:grid;gap:10px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.prow b{font-size:17px}
+.prow .v{font-family:Unbounded,sans-serif;font-weight:800;font-size:20px;color:var(--hot2);white-space:nowrap}
+.prow .bar{grid-column:1/-1;height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+.prow .bar i{display:block;height:100%;background:var(--hot);border-radius:8px}
+.prow small{grid-column:1/-1;color:var(--mute);font-size:14px}
+.box{background:var(--sky);border-radius:22px;padding:24px;display:grid;gap:14px}
+.box ul{margin:0;padding-inline-start:20px;display:grid;gap:6px}
+@media(max-width:820px){.prices{grid-template-columns:1fr}}
+
+/* цветове */
+.colors{background:var(--sun);color:#17181c}
+.colors .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.colors p{color:#3b3420;font-size:17px}
+.spools{display:flex;flex-wrap:wrap;gap:14px}
+.sp{display:grid;justify-items:center;gap:6px;font-weight:600;font-size:14px}
+.sp svg{width:74px;height:74px}
+.sp.want{opacity:.55}
+.legend2{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-top:8px}
+@media(max-width:820px){.colors .wrap{grid-template-columns:1fr}}
+
+/* поръчка */
+.order .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px)}
+form{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;min-height:48px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:520px){.two{grid-template-columns:1fr}}
+#out{white-space:pre-wrap;background:var(--bg);border:1.5px dashed var(--hot);border-radius:12px;padding:14px;font-size:15px;display:none}
+#out.on{display:block}
+#msg{font-weight:600;color:var(--hot2);min-height:1.5em}
+.contact{display:grid;gap:12px;margin-top:22px}
+.ch{display:flex;align-items:center;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.ch svg{width:34px;height:34px;flex:none}
+.ch span{color:var(--mute);font-size:15px}
+@media(max-width:820px){.order .wrap{grid-template-columns:1fr}}
+
+footer{background:var(--deep);color:#a7a9b2;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer .logo{color:#f1eee8}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="DY SHOP 3D – начало">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12v16L20 37 4 28V12z" fill="#ff5a1f"/><path d="M20 3 36 12 20 21 4 12z" fill="#ff8a5c"/><path d="M20 21v16L4 28V12z" fill="#c8400f"/><path d="M9 15.5 20 21.8l11-6.3M9 19.5l11 6.3 11-6.3M9 23.5l11 6.3 11-6.3" stroke="#fff" stroke-opacity=".45" stroke-width="1.2" fill="none"/></svg>
+      DY SHOP 3D
+    </a>
+    <nav aria-label="Раздели">
+      <a href="#what">Какво печатам</a>
+      <a href="#gallery">Галерия</a>
+      <a href="#how">Как се поръчва</a>
+      <a href="#prices">Цени</a>
+      <a href="#colors">Цветове</a>
+      <a class="cta" href="#order">Поръчай</a>
+    </nav>
+  </div>
+</header>
+
+<section class="band hero" id="top">
+  <div class="wrap">
+    <div class="txt">
+      <h1>3D печат по поръчка</h1>
+      <p class="lead">Фигурки, подаръци, ключодържатели, поставки и резервни части, отпечатани слой по слой от здрава PLA и PETG пластмаса. Кажи ми какво ти трябва и ще го направя.</p>
+      <div class="row">
+        <a class="btn b1" href="#order">Направи поръчка</a>
+        <a class="btn b2" href="#gallery">Виж изделията</a>
+      </div>
+      <div class="facts"><span>Принтер: <b>Bambu Lab A1 Combo</b></span><span>Печат до <b>4 цвята</b> наведнъж</span><span>Поле до <b>25,6 см</b></span></div>
+    </div>
+    <div class="art" aria-label="Рисунка: 3D принтер печата фигурка на дракон, отгоре има четири макари с цветна пластмаса">
+      <svg viewBox="0 0 560 470" role="img">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3d46"/><stop offset="1" stop-color="#22242b"/></linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9dbe0"/><stop offset="1" stop-color="#9da1aa"/></linearGradient>
+          <linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+        </defs>
+        <!-- светлина зад принтера -->
+        <circle cx="300" cy="250" r="210" fill="#ff7a45"/>
+        <circle cx="300" cy="250" r="150" fill="#ff9466"/>
+        <!-- маса -->
+        <rect x="0" y="430" width="560" height="40" fill="#c8400f"/>
+        <ellipse cx="300" cy="432" rx="230" ry="14" fill="#a33509"/>
+        <!-- AMS lite: стойка с 4 макари -->
+        <rect x="120" y="44" width="320" height="10" rx="5" fill="#22242b"/>
+        <g>
+          <g transform="translate(150 20)"><circle r="34" cy="34" fill="#22242b"/><circle r="28" cy="34" fill="#2ec4b6"/><circle r="28" cy="34" fill="url(#gl)"/><circle r="9" cy="34" fill="#22242b"/></g>
+          <g transform="translate(230 20)"><circle r="34" cy="34" fill="#22242b"/><circle r="28" cy="34" fill="#ffffff"/><circle r="9" cy="34" fill="#22242b"/></g>
+          <g transform="translate(310 20)"><circle r="34" cy="34" fill="#22242b"/><circle r="28" cy="34" fill="#ffc83d"/><circle r="28" cy="34" fill="url(#gl)"/><circle r="9" cy="34" fill="#22242b"/></g>
+          <g transform="translate(390 20)"><circle r="34" cy="34" fill="#22242b"/><circle r="28" cy="34" fill="#17181c"/><circle r="9" cy="34" fill="#3a3d46"/></g>
+        </g>
+        <!-- нишки към главата -->
+        <path d="M150 88 C150 150 250 120 292 178" stroke="#2ec4b6" stroke-width="3" fill="none"/>
+        <path d="M230 88 C230 140 270 140 296 178" stroke="#fff" stroke-width="3" fill="none"/>
+        <path d="M310 88 C310 140 305 140 300 178" stroke="#ffc83d" stroke-width="3" fill="none"/>
+        <path d="M390 88 C390 150 330 130 304 178" stroke="#17181c" stroke-width="3" fill="none"/>
+        <!-- рамка: колона и портал -->
+        <rect x="430" y="120" width="30" height="300" rx="6" fill="url(#g1)"/>
+        <rect x="436" y="126" width="6" height="288" rx="3" fill="#4a4e59"/>
+        <rect x="150" y="186" width="300" height="18" rx="7" fill="url(#g2)"/>
+        <rect x="150" y="186" width="300" height="5" rx="2.5" fill="#eef0f3"/>
+        <!-- печатаща глава -->
+        <g transform="translate(266 168)">
+          <rect width="68" height="62" rx="10" fill="#22242b"/>
+          <rect x="6" y="6" width="56" height="20" rx="5" fill="#3a3d46"/>
+          <circle cx="50" cy="16" r="4" fill="#2ec4b6"/>
+          <path d="M26 62h16l-4 12h-8z" fill="#9da1aa"/>
+          <path d="M31 74h6l-3 5z" fill="#ff5a1f"/>
+        </g>
+        <!-- основа и маса за печат -->
+        <rect x="100" y="404" width="370" height="26" rx="8" fill="url(#g1)"/>
+        <rect x="120" y="364" width="320" height="14" rx="4" fill="#3a3d46"/>
+        <rect x="120" y="358" width="320" height="8" rx="3" fill="#c9ccd3"/>
+        <rect x="140" y="378" width="18" height="26" fill="#22242b"/><rect x="402" y="378" width="18" height="26" fill="#22242b"/>
+        <!-- отпечатваната фигурка: малък дракон, слоевете личат -->
+        <g>
+          <path d="M226 358c-2-24 10-46 34-52 8-20 30-26 44-14 16-6 30 4 30 18 12 8 14 28 4 48z" fill="#2ec4b6"/>
+          <path d="M226 358c-2-24 10-46 34-52 4 20-2 36-14 52z" fill="#1f9e92"/>
+          <path d="M300 300c6-14 22-18 30-8-8 2-14 6-16 14z" fill="#ffc83d"/>
+          <path d="M262 306l-10-20 20 12zM286 296l-2-22 14 18z" fill="#ffc83d"/>
+          <circle cx="318" cy="314" r="5" fill="#17181c"/><circle cx="319.5" cy="312.5" r="1.6" fill="#fff"/>
+          <g stroke="#17181c" stroke-opacity=".16" stroke-width="1">
+            <path d="M232 352h104M230 344h108M231 336h107M234 328h102M240 320h94M250 312h82"/>
+          </g>
+          <path d="M228 340c0-14 6-26 18-32" stroke="#fff" stroke-opacity=".5" stroke-width="3" fill="none" stroke-linecap="round"/>
+        </g>
+        <!-- топъл слой под дюзата -->
+        <path d="M290 254h20" stroke="#ff5a1f" stroke-width="4" stroke-linecap="round"/>
+        <!-- надписи -->
+        <g font-family="Manrope, sans-serif" font-size="14" font-weight="800" fill="#fff">
+          <text x="446" y="40">цветна</text><text x="446" y="56">пластмаса</text>
+          <text x="20" y="300">слой</text><text x="20" y="316">по слой</text>
+          <path d="M70 312 C120 320 170 330 222 336" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="4 5"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="what">
+  <div class="wrap">
+    <div class="head">
+      <h2>Какво мога да отпечатам</h2>
+      <p>Почти всичко, което се побира в 25,6 × 25,6 × 25,6 см. Ако нямаш готов модел, ще намерим или нарисуваме такъв заедно.</p>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+</section>
+
+<section class="band gal" id="gallery">
+  <div class="wrap">
+    <div class="head">
+      <h2>Галерия</h2>
+      <p>Неща, които съм печатал. Прелисти настрани.</p>
+    </div>
+    <div class="strip" id="strip" tabindex="0" aria-label="Изделия"></div>
+    <div class="gnav">
+      <button id="prev" aria-label="Предишно">←</button>
+      <button id="next" aria-label="Следващо">→</button>
+      <span class="note">Рисунките тук са примерни; на тяхно място ще влязат снимки на твоите изделия.</span>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how">
+  <div class="wrap">
+    <div class="head">
+      <h2>Как се поръчва</h2>
+      <p>Четири стъпки от идеята до готовото изделие в ръцете ти.</p>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</section>
+
+<section class="band" id="prices" style="padding-top:0">
+  <div class="wrap">
+    <div class="head">
+      <h2>Цени</h2>
+      <p>Цената зависи от размера, количеството пластмаса и часовете печат. Ето за ориентир:</p>
+    </div>
+    <div class="prices">
+      <div>
+        <div class="plist" id="plist"></div>
+        <p class="note" style="margin-top:10px">Цените са примерни – смени ги със своите.</p>
+      </div>
+      <div class="box">
+        <h3>Какво влиза в цената</h3>
+        <ul>
+          <li>подготовка на модела за печат</li>
+          <li>пластмаса и време на принтера</li>
+          <li>почистване на подпорите</li>
+          <li>до 4 цвята в едно изделие</li>
+        </ul>
+        <h3>Срок</h3>
+        <p>Обикновено 1–3 дни, според опашката и размера.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band colors" id="colors">
+  <div class="wrap">
+    <div class="head">
+      <h2>Цветове</h2>
+      <p>Принтерът може да смесва до 4 цвята в едно изделие. В момента събирам пари за още макари, за да имам повече цветове за твоите поръчки. Всяка поръчка помага.</p>
+      <div class="legend2"><span>● в наличност</span><span style="opacity:.6">● идват скоро</span></div>
+    </div>
+    <div>
+      <div class="spools" id="spools"></div>
+      <p class="note" style="margin-top:12px;color:#3b3420">Списъкът с цветове е примерен – смени го с твоя.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band order" id="order">
+  <div class="wrap">
+    <div class="head" style="align-content:start">
+      <h2>Направи поръчка</h2>
+      <p>Попълни формата. Тя ще подготви готово съобщение, което копираш и ми изпращаш, където ти е удобно.</p>
+      <div class="contact">
+        <div class="ch"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="3" y="3" width="28" height="28" rx="9" fill="none" stroke="#ff5a1f" stroke-width="3"/><circle cx="17" cy="17" r="6.5" fill="none" stroke="#ff5a1f" stroke-width="3"/><circle cx="25" cy="9" r="2" fill="#ff5a1f"/></svg><div><b>Instagram</b><br><span>профилът ще бъде добавен</span></div></div>
+        <div class="ch"><svg viewBox="0 0 34 34" aria-hidden="true"><path d="M17 4C9.8 4 5 8.4 5 15c0 3.8 1.6 6.6 4.3 8.3V30l5-3.2c.9.1 1.8.2 2.7.2 7.2 0 12-4.4 12-11S24.2 4 17 4z" fill="none" stroke="#7360f2" stroke-width="3"/><path d="M13 11c1 3 4 7 8 9" stroke="#7360f2" stroke-width="3" stroke-linecap="round" fill="none"/></svg><div><b>Viber</b><br><span>номерът ще бъде добавен</span></div></div>
+      </div>
+    </div>
+    <form id="f" novalidate>
+      <label for="o-name">Твоето име
+        <input id="o-name" autocomplete="name" placeholder="напр. Мария">
+      </label>
+      <label for="o-what">Какво да отпечатам
+        <textarea id="o-what" placeholder="напр. 3 ключодържателя с името на кучето ми, около 5 см"></textarea>
+      </label>
+      <div class="two">
+        <label for="o-type">Вид
+          <select id="o-type"></select>
+        </label>
+        <label for="o-qty">Брой
+          <input id="o-qty" type="number" min="1" value="1" inputmode="numeric">
+        </label>
+      </div>
+      <div class="two">
+        <label for="o-color">Цвят
+          <select id="o-color"></select>
+        </label>
+        <label for="o-when">До кога ти трябва
+          <input id="o-when" type="date">
+        </label>
+      </div>
+      <label for="o-link">Линк към модел (ако имаш)
+        <input id="o-link" type="url" placeholder="напр. от MakerWorld или Printables">
+      </label>
+      <button class="btn b1" type="submit">Подготви съобщението</button>
+      <div id="out" aria-live="polite"></div>
+      <button class="btn b2" type="button" id="copy" hidden>Копирай съобщението</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<footer class="band" style="padding-block:28px">
+  <div class="wrap">
+    <a class="logo" href="#top">DY SHOP 3D</a>
+    <span>3D печат по поръчка · Bambu Lab A1 Combo · PLA и PETG</span>
+  </div>
+</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* иконки за видовете изделия (прости обемни форми) */
+const ico = {
+  fig: '<svg viewBox="0 0 64 64"><ellipse cx="32" cy="56" rx="20" ry="5" fill="#e2ddd4"/><path d="M18 54c-2-16 4-30 14-32 10 2 16 16 14 32z" fill="#2ec4b6"/><path d="M18 54c-2-16 4-30 14-32-4 10-6 20-4 32z" fill="#1f9e92"/><circle cx="32" cy="16" r="10" fill="#2ec4b6"/><circle cx="35" cy="14" r="2" fill="#17181c"/></svg>',
+  key: '<svg viewBox="0 0 64 64"><rect x="10" y="20" width="40" height="28" rx="8" fill="#ff5a1f"/><rect x="10" y="20" width="40" height="8" rx="4" fill="#ff8a5c"/><circle cx="18" cy="28" r="4" fill="var(--panel)"/><circle cx="18" cy="16" r="9" fill="none" stroke="#9da1aa" stroke-width="3"/><path d="M24 40h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>',
+  home: '<svg viewBox="0 0 64 64"><path d="M8 52h48" stroke="#9da1aa" stroke-width="3"/><path d="M16 52V30l16-12 16 12v22z" fill="#ffc83d"/><path d="M16 30l16-12v34H16z" fill="#e5a91d"/><rect x="28" y="38" width="8" height="14" fill="#17181c"/></svg>',
+  part: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="20" fill="#5b5d66"/><circle cx="32" cy="32" r="20" fill="none" stroke="#3a3d46" stroke-width="8" stroke-dasharray="6 5"/><circle cx="32" cy="32" r="8" fill="var(--panel)"/><path d="M22 18a20 20 0 0 1 20 0" stroke="#c9ccd3" stroke-width="3" fill="none"/></svg>',
+  gift: '<svg viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="26" rx="4" fill="#e0115f"/><rect x="10" y="20" width="44" height="10" rx="3" fill="#ff4f8b"/><rect x="29" y="20" width="6" height="34" fill="#ffc83d"/><path d="M32 20c-4-10-14-10-12-2 2 4 8 2 12 2zM32 20c4-10 14-10 12-2-2 4-8 2-12 2z" fill="#ffc83d"/></svg>',
+  tool: '<svg viewBox="0 0 64 64"><rect x="10" y="38" width="44" height="14" rx="4" fill="#2ec4b6"/><rect x="16" y="18" width="12" height="22" rx="3" fill="#17181c"/><rect x="34" y="12" width="14" height="28" rx="3" fill="#ff5a1f"/><path d="M10 42h44" stroke="#fff" stroke-opacity=".4" stroke-width="2"/></svg>'
+};
+
+const cats = [
+  ['fig','Фигурки и декорация','Герои от игри и филми, статуетки, вази и неща за рафта.'],
+  ['key','Ключодържатели и имена','С име, лого или надпис – подходящи и за подарък на много хора.'],
+  ['gift','Подаръци','Подарък по идея: за рожден ден, имен ден или празник.'],
+  ['tool','Поставки и органайзери','За телефон, слушалки, контролер, бюро и инструменти.'],
+  ['part','Резервни части','Копче, щипка или капаче, което се е счупило и вече не се продава.'],
+  ['home','Дом и училище','Модели за проекти, макети, табелки и малки помощници у дома.']
+];
+$('cats').innerHTML = cats.map(([i,t,d]) => `<div class="cat">${ico[i]}<h3>${t}</h3><p>${d}</p></div>`).join('');
+
+/* галерия: примерни изделия */
+const items = [
+  ['fig','#2ec4b6','Дракон','PLA, 2 цвята, 9 см'],
+  ['key','#ff5a1f','Ключодържатели с имена','PLA, 10 бр.'],
+  ['tool','#ffc83d','Поставка за контролер','PETG, 14 см'],
+  ['gift','#e0115f','Подаръчна кутийка','PLA, 3 цвята'],
+  ['part','#9da1aa','Зъбно колело','PETG, резервна част'],
+  ['home','#5b8def','Макет на къща','PLA, 4 цвята']
+];
+$('strip').innerHTML = items.map(([i,c,t,s]) => `<article class="card"><div class="pic" style="background:${c}22">${ico[i]}</div><div class="cap"><b>${t}</b><span>${s}</span></div></article>`).join('');
+const strip = $('strip');
+const step = dir => { const c = strip.querySelector('.card'); strip.scrollBy({left: dir * ((c ? c.offsetWidth : 300) + 16), behavior: 'smooth'}); };
+$('prev').addEventListener('click', () => step(-1));
+$('next').addEventListener('click', () => step(1));
+strip.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
+
+/* стъпки */
+const steps = [
+  ['Пишеш ми','Разказваш какво искаш, с размер и цвят. Снимка или линк към модел помагат много.'],
+  ['Казвам цена','Подготвям модела, пресмятам пластмасата и часовете и ти казвам цена и срок.'],
+  ['Печатам','Принтерът печата слой по слой. Почиствам подпорите и проверявам всичко.'],
+  ['Получаваш','Взимаш го лично или го изпращам с куриер до теб.']
+];
+$('steps').innerHTML = steps.map(([t,d],k) => `<div class="step"><div class="n">${k+1}</div><h3>${t}</h3><p>${d}</p></div>`).join('');
+
+/* цени: лентата показва колко голямо е изделието */
+const prices = [
+  ['Ключодържател','около 4–6 см','от 4 лв',15],
+  ['Малка фигурка','до 8 см','от 10 лв',35],
+  ['Поставка или органайзер','до 15 см','от 15 лв',60],
+  ['Голяма фигурка','до 25 см','от 30 лв',100]
+];
+$('plist').innerHTML = prices.map(([t,s,v,w]) => `<div class="prow"><b>${t}</b><span class="v">${v}</span><div class="bar"><i style="width:${w}%"></i></div><small>Размер: ${s}</small></div>`).join('');
+
+/* цветове */
+const colors = [
+  ['Тюркоаз','#2ec4b6',1],['Бял','#ffffff',1],['Жълт','#ffc83d',1],['Черен','#17181c',1],
+  ['Червен','#e0262f',0],['Син','#2f6fe0',0],['Зелен','#3aa655',0],['Сребърен','#b9bdc6',0]
+];
+const spool = c => `<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="35" fill="#17181c"/><circle cx="37" cy="37" r="28" fill="${c}"/><path d="M17 26a24 24 0 0 1 26-14" stroke="#fff" stroke-opacity=".5" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="37" cy="37" r="9" fill="#17181c"/></svg>`;
+$('spools').innerHTML = colors.map(([n,c,h]) => `<div class="sp${h ? '' : ' want'}">${spool(c)}<span>${n}</span></div>`).join('');
+
+/* форма за поръчка: подготвя текст за копиране */
+const types = ['Фигурка / декорация','Ключодържател','Подарък','Поставка / органайзер','Резервна част','Друго'];
+$('o-type').innerHTML = types.map(t => `<option>${esc(t)}</option>`).join('');
+$('o-color').innerHTML = ['Без значение'].concat(colors.map(c => c[0] + (c[2] ? '' : ' (скоро)')), ['Няколко цвята']).map(t => `<option>${esc(t)}</option>`).join('');
+let text = '';
+$('f').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim();
+  if (!v('o-what')) { $('msg').textContent = 'Опиши какво да отпечатам.'; $('o-what').focus(); return; }
+  const lines = ['Здравей! Искам поръчка от DY SHOP 3D.', ''];
+  if (v('o-name')) lines.push('Име: ' + v('o-name'));
+  lines.push('Какво: ' + v('o-what'));
+  lines.push('Вид: ' + v('o-type'));
+  lines.push('Брой: ' + (v('o-qty') || '1'));
+  lines.push('Цвят: ' + v('o-color'));
+  if (v('o-when')) { const [y,m,d] = v('o-when').split('-'); lines.push('Трябва ми до: ' + d + '.' + m + '.' + y); }
+  if (v('o-link')) lines.push('Модел: ' + v('o-link'));
+  text = lines.join('\n');
+  $('out').textContent = text;
+  $('out').classList.add('on');
+  $('copy').hidden = false;
+  $('msg').textContent = 'Готово – копирай съобщението и ми го изпрати.';
+});
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(text); $('msg').textContent = 'Копирано.'; }
+  catch { $('msg').textContent = 'Маркирай текста отгоре и го копирай ръчно.'; }
+});
+}
+</script>
+</body>
+</html>
