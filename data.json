@@ -1,21 +1,85 @@
 {
-  "items": [],
+  "items": [
+    {
+      "id": "mxkel32m",
+      "img": "images/mxkel32m.jpg",
+      "v": 1797079255404,
+      "title": "Органайзер",
+      "details": "PLA",
+      "price": "8",
+      "desc": "Шарка тип дърво"
+    }
+  ],
   "prices": [
-    { "name": "Ключодържател", "size": "около 4–6 см", "price": "от 2 €" },
-    { "name": "Малка фигурка", "size": "до 8 см", "price": "от 5 €" },
-    { "name": "Поставка или органайзер", "size": "до 15 см", "price": "от 8 €" },
-    { "name": "Голяма фигурка", "size": "до 25 см", "price": "от 15 €" }
+    {
+      "name": "Ключодържател",
+      "size": "около 4–6 см",
+      "price": "от 2 €"
+    },
+    {
+      "name": "Малка фигурка",
+      "size": "до 8 см",
+      "price": "от 5 €"
+    },
+    {
+      "name": "Поставка или органайзер",
+      "size": "до 15 см",
+      "price": "от 8 €"
+    },
+    {
+      "name": "Голяма фигурка",
+      "size": "до 25 см",
+      "price": "от 15 €"
+    }
   ],
   "colors": [
-    { "name": "Тюркоаз", "hex": "#2ec4b6", "have": true },
-    { "name": "Бял", "hex": "#ffffff", "have": true },
-    { "name": "Жълт", "hex": "#ffc83d", "have": true },
-    { "name": "Черен", "hex": "#17181c", "have": true },
-    { "name": "Червен", "hex": "#e0262f", "have": false },
-    { "name": "Син", "hex": "#2f6fe0", "have": false },
-    { "name": "Зелен", "hex": "#3aa655", "have": false },
-    { "name": "Сребърен", "hex": "#b9bdc6", "have": false }
+    {
+      "name": "Тюркоаз",
+      "hex": "#2ec4b6",
+      "have": true
+    },
+    {
+      "name": "Бял",
+      "hex": "#ffffff",
+      "have": true
+    },
+    {
+      "name": "Жълт",
+      "hex": "#ffc83d",
+      "have": true
+    },
+    {
+      "name": "Черен",
+      "hex": "#17181c",
+      "have": true
+    },
+    {
+      "name": "Червен",
+      "hex": "#e0262f",
+      "have": false
+    },
+    {
+      "name": "Син",
+      "hex": "#2f6fe0",
+      "have": false
+    },
+    {
+      "name": "Зелен",
+      "hex": "#3aa655",
+      "have": false
+    },
+    {
+      "name": "Сребърен",
+      "hex": "#b9bdc6",
+      "have": false
+    }
   ],
-  "contacts": { "instagram": "", "viber": "", "tiktok": "", "facebook": "", "phone": "" },
+  "contacts": {
+    "instagram": "",
+    "viber": "",
+    "tiktok": "",
+    "facebook": "",
+    "phone": ""
+  },
   "delivery": "Обикновено 1–3 дни, според опашката и размера."
 }
