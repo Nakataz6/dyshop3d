@@ -1,5 +1,16 @@
 {
-  "items": [],
+  "items": [
+    {
+      "id": "mxktu8ob",
+      "img": "images/mxktu8ob.jpg",
+      "v": 1797104880365,
+      "title": "ДРАКОН",
+      "details": "PLA",
+      "price": "3",
+      "desc": "",
+      "cat": "key"
+    }
+  ],
   "prices": [
     {
       "name": "Ключодържател",
