@@ -18,6 +18,9 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.JavascriptInterface;
+import android.content.Context;
+import android.content.pm.PackageManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -118,8 +121,46 @@ public class MainActivity extends Activity {
             });
         }
 
+        if ("admin".equals(BuildConfig.FLAVOR)) web.addJavascriptInterface(new Bridge(getApplicationContext()), "DYApp");
+
         if (state != null) { web.restoreState(state); splash.setVisibility(View.GONE); }
-        else web.loadUrl(BuildConfig.START);
+        else web.loadUrl(BuildConfig.START + (getIntent().getBooleanExtra("orders", false) ? "#orders" : ""));
+    }
+
+    /** Мост за контролния център: коя тема да следим за поръчки и до кога вече са видени. */
+    static class Bridge {
+        private final Context c;
+        Bridge(Context c) { this.c = c; }
+
+        @JavascriptInterface
+        public void watch(String topic) {
+            if (topic == null || !topic.matches("[A-Za-z0-9_-]{1,64}")) return;
+            c.getSharedPreferences(OrderJob.PREFS, Context.MODE_PRIVATE).edit().putString("topic", topic).apply();
+            OrderJob.schedule(c);
+        }
+
+        @JavascriptInterface
+        public void seen(double time) {
+            android.content.SharedPreferences sp = c.getSharedPreferences(OrderJob.PREFS, Context.MODE_PRIVATE);
+            if ((long) time > sp.getLong("seen", 0)) sp.edit().putLong("seen", (long) time).apply();
+        }
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (i.getBooleanExtra("orders", false)) web.loadUrl(BuildConfig.START + "#orders");
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        if ("admin".equals(BuildConfig.FLAVOR) && Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                && !getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).getBoolean("asked", false)) {
+            getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).edit().putBoolean("asked", true).apply();
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+        }
     }
 
     private int dp(float v) { return (int) (v * getResources().getDisplayMetrics().density + .5f); }

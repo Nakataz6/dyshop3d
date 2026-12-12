@@ -1,0 +1,31 @@
+name: Поръчки
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: orders
+
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Запази новите поръчки
+        run: |
+          for i in 1 2 3 4; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            node tools/pull-orders.mjs
+            git add orders.json
+            git diff --cached --quiet && exit 0
+            git -c user.name='DY поръчки' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -qm 'Нови поръчки'
+            git push -q origin HEAD:main && exit 0
+            sleep $((i*5))
+          done
+          exit 1

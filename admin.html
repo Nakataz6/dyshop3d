@@ -65,6 +65,20 @@ button:disabled{opacity:.5;cursor:default}
 #status.ok{background:#1f6b40}#status.err{background:#9c1f1f}
 ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
 code{background:var(--line);padding:1px 6px;border-radius:6px}
+.tabs .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:12px}
+.olist{display:grid;gap:12px}
+.ord{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--bg)}
+.ord.new{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot),0 0 22px #7c5cff44}
+.ord .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ord .h b{font-family:Unbounded,Manrope,sans-serif;font-size:15px}
+.ord .h .mute{font-size:14px}
+.ord .k{font-size:12px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--line)}
+.ord select{width:auto;min-height:40px;padding:6px 10px;margin-inline-start:auto}
+.ord pre{margin:0;white-space:pre-wrap;font:15px/1.5 Manrope,system-ui,sans-serif}
+.ord .acts{flex-wrap:wrap}
+.ord a.sm{display:inline-grid;place-items:center;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);font-weight:800;font-size:14px;text-decoration:none}
+.filt{display:flex;gap:6px;flex-wrap:wrap}
+.filt button{min-height:36px;font-size:13px}.filt button[aria-pressed=true]{background:var(--hot);color:#fff}
 </style>
 </head>
 <body>
@@ -97,13 +111,38 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
   <!-- работа -->
   <section id="app" hidden style="display:grid;gap:22px">
     <div class="tabs" role="tablist">
-      <button role="tab" aria-selected="true" data-t="items">Изделия</button>
+      <button role="tab" aria-selected="true" data-t="orders">Поръчки<span class="cnt" id="ocnt" hidden></span></button>
+      <button role="tab" aria-selected="false" data-t="items">Изделия</button>
       <button role="tab" aria-selected="false" data-t="prices">Цени</button>
       <button role="tab" aria-selected="false" data-t="colors">Цветове</button>
       <button role="tab" aria-selected="false" data-t="contacts">Контакти</button>
     </div>
 
-    <div data-p="items" style="display:grid;gap:22px">
+    <div data-p="orders" style="display:grid;gap:22px">
+      <div class="card" id="o-setup" hidden>
+        <h2>Включи онлайн поръчките</h2>
+        <p class="mute">Клиентите ще натискат „Изпрати поръчката“ и тя ще идва тук. Поръчките се заключват с парола, така че само ти да можеш да ги четеш – имената и телефоните не се виждат от никой друг.</p>
+        <div class="grid2">
+          <label for="op1">Измисли парола (поне 8 знака)<input id="op1" type="password" autocomplete="new-password"></label>
+          <label for="op2">Повтори паролата<input id="op2" type="password" autocomplete="new-password"></label>
+        </div>
+        <p class="mute" style="font-size:14px">Запиши си я. Трябва ти, когато отвориш DY Контрол на друго устройство. Ако я забравиш, старите поръчки не могат да се прочетат.</p>
+        <div class="bar"><button class="go" id="o-on">Включи поръчките</button></div>
+      </div>
+      <div class="card" id="o-lock" hidden>
+        <h2>Отключи поръчките</h2>
+        <p class="mute">На това устройство още не си въвеждал паролата за поръчките.</p>
+        <label for="op3">Парола за поръчките<input id="op3" type="password" autocomplete="current-password"></label>
+        <div class="bar"><button class="go" id="o-unlock">Отключи</button><button class="ghost sm del" id="o-reset">Забравих паролата</button></div>
+      </div>
+      <div class="card" id="o-main" hidden>
+        <div class="bar"><h2 style="margin-inline-end:auto">Поръчки</h2><button class="ghost sm" id="o-ref">↻ Обнови</button></div>
+        <div class="filt" id="o-filt"></div>
+        <div class="olist" id="olist"></div>
+      </div>
+    </div>
+
+    <div data-p="items" hidden style="display:grid;gap:22px">
       <div class="card">
         <h2 id="ftitle">Ново изделие</h2>
         <div class="grid2">
@@ -298,11 +337,11 @@ function resetForm() {
 $('cancel-edit').addEventListener('click', resetForm);
 
 let busy = false;
-async function run(label, fn) {
+async function run(label, fn, done) {
   if (busy) return; busy = true;
   document.querySelectorAll('button.go').forEach(b => b.disabled = true);
   say(label);
-  try { await fn(); say('Готово! Сайтът се обновява до 1–2 минути.', 'ok'); }
+  try { await fn(); say(done || 'Готово! Сайтът се обновява до 1–2 минути.', 'ok'); }
   catch (e) { say(e.status === 401 ? 'Ключът е изтекъл – излез и влез с нов.' : 'Не стана (' + (e.message || 'грешка') + '). Опитай пак.', 'err'); }
   finally { busy = false; document.querySelectorAll('button.go').forEach(b => b.disabled = false); }
 }
@@ -407,7 +446,158 @@ document.querySelectorAll('button.save').forEach(b => b.addEventListener('click'
   run('Запазвам...', async () => { await saveData('Обновени цени, цветове и контакти'); renderPrices(); renderColors(); });
 }));
 
-function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); }
+
+/* ---------- поръчки ---------- */
+const SUB = crypto.subtle;
+const b64u = b => { let s = ''; b = new Uint8Array(b); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ub64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const EC = { name: 'ECDH', namedCurve: 'P-256' };
+async function passKey(pass, salt) {
+  const base = await SUB.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return SUB.deriveKey({ name: 'PBKDF2', salt, iterations: 310000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+let okey = null, ords = { last: 0, lastIds: [], list: [], gone: [] }, ordSha = '', plain = {}, ofilt = 'open', otimer = 0;
+const ST = [['new', 'Нова'], ['ok', 'Приета'], ['print', 'Печата се'], ['ready', 'Готова'], ['done', 'Предадена'], ['no', 'Отказана']];
+const OPEN = new Set(['new', 'ok', 'print', 'ready']);
+try { okey = localStorage.getItem('dy_okey') || null; } catch {}
+
+async function openMsg(msg) {
+  const [tag, e, iv, ct] = msg.split('.');
+  const priv = await SUB.importKey('pkcs8', ub64u(okey), EC, false, ['deriveKey']);
+  const epk = await SUB.importKey('raw', ub64u(e), EC, false, []);
+  const k = await SUB.deriveKey({ name: 'ECDH', public: epk }, priv, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let pt = new Uint8Array(await SUB.decrypt({ name: 'AES-GCM', iv: ub64u(iv) }, k, ub64u(ct)));
+  if (tag === 'dy1z') pt = new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$('o-on').addEventListener('click', () => {
+  const p1 = $('op1').value, p2 = $('op2').value;
+  if (p1.length < 8) { say('Паролата трябва да е поне 8 знака.', 'err'); return; }
+  if (p1 !== p2) { say('Двете пароли не са еднакви.', 'err'); return; }
+  run('Включвам поръчките...', async () => {
+    const kp = await SUB.generateKey(EC, true, ['deriveKey']);
+    const pk = new Uint8Array(await SUB.exportKey('pkcs8', kp.privateKey));
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const c = await SUB.encrypt({ name: 'AES-GCM', iv }, await passKey(p1, salt), pk);
+    const rnd = b64u(crypto.getRandomValues(new Uint8Array(18))).replace(/[-_]/g, 'x');
+    data.orders = { topic: 'dyshop3d-' + rnd, pub: b64u(await SUB.exportKey('raw', kp.publicKey)), key: { s: b64u(salt), i: b64u(iv), c: b64u(c) } };
+    await saveData('Включени онлайн поръчки');
+    okey = b64u(pk); try { localStorage.setItem('dy_okey', okey); } catch {}
+    $('op1').value = $('op2').value = '';
+    await loadOrders();
+  }, 'Поръчките са включени! Сайтът ще покаже бутона „Изпрати поръчката“ до 1–2 минути.');
+});
+async function unlock() {
+  const w = data.orders.key;
+  try {
+    const pk = await SUB.decrypt({ name: 'AES-GCM', iv: ub64u(w.i) }, await passKey($('op3').value, ub64u(w.s)), ub64u(w.c));
+    okey = b64u(pk); try { localStorage.setItem('dy_okey', okey); } catch {}
+    $('op3').value = ''; say('Отключено.', 'ok'); loadOrders();
+  } catch { say('Грешна парола.', 'err'); }
+}
+$('o-unlock').addEventListener('click', unlock);
+$('op3').addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+$('o-reset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Старите поръчки ще станат нечетими. Сигурен ли си?'; return; }
+  run('Изключвам старите ключове...', async () => { delete data.orders; await saveData('Нулирани ключове за поръчките'); okey = null; try { localStorage.removeItem('dy_okey'); } catch {} b.dataset.sure = ''; b.textContent = 'Забравих паролата'; showOrders(); });
+});
+
+async function fetchOrdersFile() {
+  try { const f = await gh('orders.json?ref=' + BRANCH); ordSha = f.sha; const o = JSON.parse(b64dec(f.content)); return { last: o.last || 0, lastIds: o.lastIds || [], list: Array.isArray(o.list) ? o.list : [], gone: o.gone || [] }; }
+  catch (e) { if (e.status !== 404) throw e; ordSha = ''; return { last: 0, lastIds: [], list: [], gone: [] }; }
+}
+function mergeInto(base, other) {
+  const ids = new Map(base.list.map(o => [o.id, o])), gone = new Set([...base.gone, ...other.gone]);
+  other.list.forEach(o => { if (!ids.has(o.id)) ids.set(o.id, o); });
+  base.gone = [...gone].slice(-300);
+  base.list = [...ids.values()].filter(o => !gone.has(o.id)).sort((a, b) => b.time - a.time);
+  if (other.last > base.last) { base.last = other.last; base.lastIds = other.lastIds; }
+}
+async function saveOrders(msg) {
+  const body = sha => JSON.stringify({ message: msg, content: b64enc(JSON.stringify(ords) + '\n'), branch: BRANCH, ...(sha ? { sha } : {}) });
+  try { ordSha = (await gh('orders.json', { method: 'PUT', body: body(ordSha) })).content.sha; }
+  catch (e) {
+    if (e.status !== 409 && e.status !== 422) throw e;
+    const mine = ords; const theirs = await fetchOrdersFile();
+    mergeInto(mine, theirs); ords = mine;
+    ordSha = (await gh('orders.json', { method: 'PUT', body: body(ordSha) })).content.sha;
+  }
+}
+async function pollNtfy() {
+  const r = await fetch('https://ntfy.sh/' + encodeURIComponent(data.orders.topic) + '/json?poll=1&since=12h', { cache: 'no-store' });
+  if (!r.ok) return 0;
+  const known = new Set([...ords.list.map(o => o.id), ...ords.gone]); let n = 0;
+  (await r.text()).split('\n').forEach(l => {
+    let m; try { m = JSON.parse(l); } catch { return; }
+    if (m.event !== 'message' || !/^dy1z?\./.test(m.message || '') || known.has(m.id)) return;
+    ords.list.push({ id: m.id, time: m.time, enc: m.message, st: 'new' }); known.add(m.id); n++;
+  });
+  ords.list.sort((a, b) => b.time - a.time);
+  return n;
+}
+async function loadOrders(quiet) {
+  showOrders();
+  if (!data.orders || !okey) return;
+  if (window.DYApp && DYApp.watch) try { DYApp.watch(data.orders.topic); } catch {}
+  try {
+    if (!quiet) { const f = await fetchOrdersFile(); mergeInto(f, ords); ords = f; }
+    let n = 0; try { n = await pollNtfy(); } catch {}
+    await decryptAll(); renderOrders();
+    if (n) { if (quiet) say(n === 1 ? 'Нова поръчка!' : n + ' нови поръчки!', 'ok'); await saveOrders('Нови поръчки: ' + n); }
+  } catch (e) { if (!quiet) say('Поръчките не се заредиха (' + (e.message || 'грешка') + ').', 'err'); }
+}
+async function decryptAll() {
+  for (const o of ords.list) if (!plain[o.id]) { try { plain[o.id] = await openMsg(o.enc); } catch { plain[o.id] = { bad: 1 }; } }
+}
+function showOrders() {
+  const on = !!data.orders;
+  $('o-setup').hidden = on; $('o-lock').hidden = !on || !!okey; $('o-main').hidden = !on || !okey;
+  if (on && okey) renderOrders();
+}
+const when = t => new Date(t * 1000).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+const telOf = p => String(p || '').replace(/[^\d+]/g, '');
+function renderOrders() {
+  const cnt = ords.list.filter(o => o.st === 'new').length;
+  $('ocnt').textContent = cnt; $('ocnt').hidden = !cnt;
+  const F = [['open', 'Активни', o => OPEN.has(o.st || 'new')], ['new', 'Нови', o => (o.st || 'new') === 'new'], ['closed', 'Приключени', o => !OPEN.has(o.st || 'new')], ['all', 'Всички', () => true]];
+  $('o-filt').innerHTML = F.map(([k, t, f]) => `<button class="sm ghost" data-f="${k}" aria-pressed="${ofilt === k}">${t} (${ords.list.filter(f).length})</button>`).join('');
+  const list = ords.list.filter(F.find(x => x[0] === ofilt)[2]);
+  $('olist').innerHTML = list.length ? list.map(o => {
+    const d = plain[o.id] || {}, st = o.st || 'new', tel = telOf(d.p);
+    return `<div class="ord${st === 'new' ? ' new' : ''}">
+      <div class="h"><b>#${esc(o.id.slice(0, 6).toUpperCase())}</b><span class="k">${d.k === 'custom' ? 'Персонална' : d.k === 'cart' ? 'Кошница' : '?'}</span><span class="mute">${esc(when(o.time))}</span>
+        <select data-st="${esc(o.id)}" aria-label="Състояние">${ST.map(([k, t]) => `<option value="${k}"${k === st ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
+      <pre>${d.bad ? 'Тази поръчка не може да се отвори (заключена е с друг ключ).' : esc(d.t || '')}</pre>
+      <div class="acts">${tel ? `<a class="sm" href="tel:${esc(tel)}">📞 Обади се</a><a class="sm" href="viber://chat?number=${encodeURIComponent(tel.replace(/^0/, '+359'))}">Viber</a>` : ''}
+        <button class="sm ghost" data-cp="${esc(o.id)}">Копирай</button><button class="sm ghost del" data-rm="${esc(o.id)}">Изтрий</button></div>
+    </div>`;
+  }).join('') : `<p class="mute">${ords.list.length ? 'Няма поръчки тук.' : 'Още няма поръчки. Когато клиент натисне „Изпрати поръчката“, тя ще се появи тук.'}</p>`;
+  const max = ords.list.reduce((a, o) => Math.max(a, o.time), 0);
+  if (max && window.DYApp && DYApp.seen) try { DYApp.seen(max); } catch {}
+}
+$('o-filt').addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { ofilt = b.dataset.f; renderOrders(); } });
+$('o-ref').addEventListener('click', () => loadOrders());
+$('olist').addEventListener('change', e => {
+  const s = e.target.closest('[data-st]'); if (!s) return;
+  const o = ords.list.find(x => x.id === s.dataset.st); o.st = s.value; renderOrders();
+  run('Запазвам...', () => saveOrders('Поръчка #' + o.id.slice(0, 6).toUpperCase() + ': ' + s.selectedOptions[0].text), 'Запазено.');
+});
+$('olist').addEventListener('click', async e => {
+  const c = e.target.closest('[data-cp]');
+  if (c) { const d = plain[c.dataset.cp] || {}; try { await navigator.clipboard.writeText(d.t || ''); say('Копирано.', 'ok'); } catch { say('Не стана.', 'err'); } return; }
+  const b = e.target.closest('[data-rm]'); if (!b) return;
+  if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Сигурен ли си?'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Изтрий'; } }, 4000); return; }
+  const id = b.dataset.rm;
+  ords.list = ords.list.filter(o => o.id !== id); ords.gone = [...ords.gone, id].slice(-300); renderOrders();
+  run('Изтривам...', () => saveOrders('Изтрита поръчка'), 'Изтрита.');
+});
+setInterval(() => { if (!document.hidden && data && data.orders && okey && !busy) loadOrders(true); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && data && data.orders && okey && !busy) loadOrders(true); });
+const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
+addEventListener('hashchange', toOrders); toOrders();
+
+function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); }
 
 /* автоматичен вход със запомнения ключ */
 let saved = '';

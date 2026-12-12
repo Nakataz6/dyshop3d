@@ -205,6 +205,11 @@ dialog.side[open]{animation:slide .25s ease-out}
 .send{display:grid;gap:8px}
 .send .btn{width:100%}
 #cart-msg{font-weight:700;color:var(--hot2);min-height:1.2em}
+.send .or{text-align:center;color:var(--mute);font-size:13px;margin:4px 0 -2px}
+.done{display:grid;gap:12px;justify-items:center;text-align:center;padding:30px 10px}
+.done .ok{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,#5f8bff,#7c5cff);box-shadow:0 0 30px #7c5cff88;color:#fff}
+.done code{font:800 20px Manrope,sans-serif;color:var(--hot2);letter-spacing:.06em}
+.btn[disabled]{opacity:.6;pointer-events:none}
 dialog.prod{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:24px;box-shadow:var(--glow);overflow:auto}
 dialog.prod[open]{animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
@@ -357,12 +362,15 @@ dialog.prod[open]{animation:pop .22s ease-out}
   <section class="sec two" id="order">
     <div>
       <div class="shead"><h2>Персонална поръчка</h2></div>
-      <p class="mute">Опиши какво искаш. Формата ще подготви съобщение, което копираш и ми изпращаш, където ти е удобно.</p>
+      <p class="mute">Опиши какво искаш и натисни „Изпрати поръчката“ – тя идва направо при мен. Ще ти се обадя да уточним цена и срок.</p>
       <div class="contact" id="contact"></div>
     </div>
     <form class="panel" id="f" novalidate>
-      <label for="o-name">Твоето име<input id="o-name" autocomplete="name" placeholder="напр. Мария"></label>
-      <label for="o-what">Какво да отпечатам<textarea id="o-what" placeholder="напр. 3 ключодържателя с името на кучето ми, около 5 см"></textarea></label>
+      <div class="pair">
+        <label for="o-name">Твоето име<input id="o-name" autocomplete="name" placeholder="напр. Мария"></label>
+        <label for="o-tel">Телефон<input id="o-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="напр. 0888 123 456"></label>
+      </div>
+      <label for="o-what">Какво да отпечатам<textarea id="o-what" maxlength="700" placeholder="напр. 3 ключодържателя с името на кучето ми, около 5 см"></textarea></label>
       <div class="pair">
         <label for="o-type">Вид<select id="o-type"></select></label>
         <label for="o-qty">Брой<input id="o-qty" type="number" min="1" value="1" inputmode="numeric"></label>
@@ -372,7 +380,7 @@ dialog.prod[open]{animation:pop .22s ease-out}
         <label for="o-when">До кога ти трябва<input id="o-when" type="date"></label>
       </div>
       <label for="o-link">Линк към модел (ако имаш)<input id="o-link" type="url" placeholder="напр. от MakerWorld или Printables"></label>
-      <button class="btn" type="submit">Подготви съобщението</button>
+      <button class="btn" type="submit" id="o-send">Изпрати поръчката</button>
       <div id="out" hidden aria-live="polite"></div>
       <button class="btn ghost" type="button" id="copy" hidden>Копирай съобщението</button>
       <p id="msg" role="status"></p>
@@ -424,7 +432,7 @@ dialog.prod[open]{animation:pop .22s ease-out}
     <label for="c-tel">Телефон<input id="c-tel" type="tel" autocomplete="tel" inputmode="tel" placeholder="напр. 0888 123 456"></label>
     <label for="c-ship">Как да го получиш<select id="c-ship"><option>Лично взимане</option><option>Еконт – до офис</option><option>Спиди – до офис</option><option>До адрес</option></select></label>
     <label for="c-addr" id="c-addr-l" hidden>Град и офис или адрес<input id="c-addr" autocomplete="street-address" placeholder="напр. София, офис Еконт Младост"></label>
-    <label for="c-note">Бележка (по желание)<input id="c-note" placeholder="напр. надпис, размер, срок"></label>
+    <label for="c-note">Бележка (по желание)<input id="c-note" maxlength="300" placeholder="напр. надпис, размер, срок"></label>
     <p id="cart-msg" role="status"></p>
     <div class="send" id="send"></div>
   </div>
@@ -464,7 +472,7 @@ const safeHex = h => /^#[0-9a-fA-F]{3,8}$/.test(h || '') ? h : '#999999';
 const svgUse = id => `<svg class="ico" aria-hidden="true"><use href="#${id}"/></svg>`;
 
 /* ---------- състояние ---------- */
-let catalog = [], colors = [], contacts = {}, loaded = false;
+let catalog = [], colors = [], contacts = {}, loaded = false, ORD = null;
 let cart = store('dy_cart'); if (!Array.isArray(cart)) cart = [];
 let favs = store('dy_fav'); if (!Array.isArray(favs)) favs = [];
 let view = { cat: 'all', fav: false, q: '' };
@@ -668,6 +676,7 @@ $('cart-body').addEventListener('click', e => {
   saveCart(); paintCart(); renderCart();
 });
 $('cart-body').addEventListener('change', e => { const s = e.target.closest('[data-color]'); if (s) { cart[+s.dataset.color].color = s.value; saveCart(); } });
+[['o-name', 'c-name'], ['o-tel', 'c-tel']].forEach(([a, b]) => { const v = store('dy_' + b); if (v) $(a).value = v; });
 ['c-name', 'c-tel', 'c-ship', 'c-addr'].forEach(id => {
   const v = store('dy_' + id); if (v) $(id).value = v;
   $(id).addEventListener('change', () => store('dy_' + id, $(id).value));
@@ -694,6 +703,31 @@ function check() {
   $('cart-msg').textContent = '';
   return true;
 }
+/* ---------- онлайн поръчка: криптира се така, че само DY Контрол може да я прочете ---------- */
+const SUB = crypto.subtle;
+const b64u = b => { let s = ''; b = new Uint8Array(b); for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const ub64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+async function seal(obj) {
+  const pub = await SUB.importKey('raw', ub64u(ORD.pub), { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const eph = await SUB.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveKey']);
+  const k = await SUB.deriveKey({ name: 'ECDH', public: pub }, eph.privateKey, { name: 'AES-GCM', length: 256 }, false, ['encrypt']);
+  let pt = new TextEncoder().encode(JSON.stringify(obj)), tag = 'dy1';
+  try { const z = new Uint8Array(await new Response(new Blob([pt]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); if (z.length < pt.length) { pt = z; tag = 'dy1z'; } } catch {}
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return [tag, b64u(await SUB.exportKey('raw', eph.publicKey)), b64u(iv), b64u(await SUB.encrypt({ name: 'AES-GCM', iv }, k, pt))].join('.');
+}
+async function sendOnline(obj) {
+  if (!ORD || !window.crypto || !SUB) throw new Error('off');
+  const body = await seal({ ...obj, at: new Date().toISOString() });
+  if (body.length > 4000) throw new Error('long');
+  const r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body });
+  if (!r.ok) throw new Error('net');
+  const j = await r.json().catch(() => ({}));
+  return String(j.id || '').slice(0, 6).toUpperCase();
+}
+function doneHTML(no, tel) {
+  return `<div class="done"><div class="ok">✓</div><h3 style="font-size:22px">Поръчката е изпратена!</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p></div>`;
+}
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 function renderSend() {
   const c = contacts, digits = s => String(s || '').replace(/[^\d+]/g, '').replace(/^0/, '+359');
@@ -702,13 +736,29 @@ function renderSend() {
   if (c.instagram) ways.push(['instagram', 'Изпрати в Instagram', /^https:/.test(c.instagram) ? c.instagram : 'https://ig.me/m/' + encodeURIComponent(c.instagram.replace(/^@/, ''))]);
   if (c.facebook && !/^https:/.test(c.facebook)) ways.push(['facebook', 'Изпрати във Facebook', 'https://m.me/' + encodeURIComponent(c.facebook)]);
   if (c.phone) ways.push(['sms', 'Изпрати като SMS', 'sms:' + digits(c.phone)]);
-  $('send').innerHTML = ways.map(([k, t, u], i) => `<a class="btn${i ? ' ghost' : ''}" data-way="${k}" href="${esc(u)}" rel="noopener">${t}</a>`).join('')
-    + `<button class="btn${ways.length ? ' ghost' : ''}" type="button" data-way="copy">${ways.length ? 'Само копирай поръчката' : 'Копирай поръчката'}</button>`;
+  const on = !!ORD;
+  $('send').innerHTML = (on ? '<button class="btn" type="button" data-way="online">Изпрати поръчката</button><p class="or">или я прати сам:</p>' : '')
+    + ways.map(([k, t, u], i) => `<a class="btn${i || on ? ' ghost' : ''}" data-way="${k}" href="${esc(u)}" rel="noopener">${t}</a>`).join('')
+    + `<button class="btn${ways.length || on ? ' ghost' : ''}" type="button" data-way="copy">${ways.length || on ? 'Само копирай поръчката' : 'Копирай поръчката'}</button>`;
 }
 $('send').addEventListener('click', async e => {
   const a = e.target.closest('[data-way]'); if (!a) return;
   if (!check()) { e.preventDefault(); return; }
   const t = orderText();
+  if (a.dataset.way === 'online') {
+    a.disabled = true; a.textContent = 'Изпращам…'; $('cart-msg').textContent = '';
+    try {
+      const v = id => $(id).value.trim();
+      const no = await sendOnline({ k: 'cart', n: v('c-name'), p: v('c-tel'), t });
+      cart = []; saveCart(); paintCart(); $('c-note').value = '';
+      $('cart-foot').hidden = true; $('cart-body').innerHTML = doneHTML(no, v('c-tel'));
+      buddyCheer(['Ура! Поръчката е при мен 🎉', 'Благодаря! Захващам се 🧱']);
+    } catch (err) {
+      a.disabled = false; a.textContent = 'Изпрати поръчката';
+      $('cart-msg').textContent = err.message === 'long' ? 'Бележката е твърде дълга – съкрати я.' : 'Не успях да изпратя. Провери интернета и опитай пак, или прати поръчката по долните начини.';
+    }
+    return;
+  }
   if (a.dataset.way === 'sms') { a.href = a.href.split('?')[0] + '?body=' + encodeURIComponent(t); return; }
   e.preventDefault();
   const ok = await copy(t);
@@ -725,7 +775,7 @@ $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart')
 /* ---------- стъпки, цени, цветове, контакти ---------- */
 const steps = [
   ['Избираш', 'Готов продукт от магазина или описваш своя идея.'],
-  ['Пишеш ми', 'Поръчката отива при мен по Viber, Instagram или SMS.'],
+  ['Изпращаш', 'С един бутон поръчката идва направо при мен. Обаждам се да потвърдя.'],
   ['Печатам', 'Принтерът печата слой по слой, почиствам и проверявам всичко.'],
   ['Получаваш', 'Взимаш го лично или го изпращам с куриер до теб.']
 ];
@@ -772,15 +822,28 @@ $('f').addEventListener('submit', e => {
   e.preventDefault();
   const v = id => $(id).value.trim();
   if (!v('o-what')) { $('msg').textContent = 'Опиши какво да отпечатам.'; $('o-what').focus(); return; }
+  if (ORD && !v('o-tel')) { $('msg').textContent = 'Напиши телефон, за да ти се обадя.'; $('o-tel').focus(); return; }
   const lines = ['Здравей! Искам персонална поръчка от DY SHOP 3D.', ''];
   if (v('o-name')) lines.push('Име: ' + v('o-name'));
+  if (v('o-tel')) lines.push('Телефон: ' + v('o-tel'));
   lines.push('Какво: ' + v('o-what'), 'Вид: ' + v('o-type'), 'Брой: ' + (v('o-qty') || '1'), 'Цвят: ' + v('o-color'));
   if (v('o-when')) { const [y, m, d] = v('o-when').split('-'); lines.push('Трябва ми до: ' + d + '.' + m + '.' + y); }
   if (v('o-link')) lines.push('Модел: ' + v('o-link'));
   text = lines.join('\n');
-  $('out').textContent = text; $('out').hidden = false; $('copy').hidden = false;
-  $('msg').textContent = 'Готово – копирай съобщението и ми го изпрати.';
+  if (ORD) sendPersonal(v); else showText();
 });
+function showText(m) { $('out').textContent = text; $('out').hidden = false; $('copy').hidden = false; $('msg').textContent = m || 'Готово – копирай съобщението и ми го изпрати.'; }
+async function sendPersonal(v) {
+  const b = $('o-send'); b.disabled = true; b.textContent = 'Изпращам…'; $('msg').textContent = '';
+  try {
+    const no = await sendOnline({ k: 'custom', n: v('o-name'), p: v('o-tel'), t: text });
+    $('f').innerHTML = doneHTML(no, v('o-tel'));
+    buddyCheer(['Ура! Поръчката е при мен 🎉', 'Страхотна идея! 💡']);
+  } catch (err) {
+    b.disabled = false; b.textContent = 'Изпрати поръчката';
+    showText(err.message === 'long' ? 'Описанието е твърде дълго – съкрати го или копирай съобщението.' : 'Не успях да изпратя. Опитай пак, или копирай съобщението и ми го прати.');
+  }
+}
 $('copy').addEventListener('click', async () => { $('msg').textContent = await copy(text) ? 'Копирано.' : 'Маркирай текста отгоре и го копирай ръчно.'; });
 
 /* долна лента: коя част се вижда */
@@ -839,6 +902,8 @@ function render(d) {
   renderColors(Array.isArray(d.colors) ? d.colors : []);
   renderPrices(Array.isArray(d.prices) ? d.prices : []);
   renderContacts(d.contacts || {});
+  ORD = d.orders && d.orders.topic && d.orders.pub ? d.orders : null;
+  if ($('o-send')) $('o-send').textContent = ORD ? 'Изпрати поръчката' : 'Подготви съобщението';
   if (d.delivery) $('delivery').textContent = d.delivery;
   cleanCart(); renderCats(); renderGrid(); renderSlides(); paintCart(); paintFav();
 }
