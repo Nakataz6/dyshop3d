@@ -68,6 +68,9 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
 .tabs .cnt{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;margin-inline-start:6px;border-radius:999px;background:#ff4d6d;color:#fff;font-size:12px}
 .olist{display:grid;gap:12px}
 .ord{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;background:var(--bg)}
+.st-new{--sc:#8a90a6}.st-ok{--sc:#22a861}.st-print{--sc:#3b82f6}.st-ready{--sc:#f2a516}.st-sent{--sc:#7c5cff}.st-done{--sc:#13a89e}.st-no{--sc:#e5484d}
+.ord{box-shadow:inset 5px 0 0 var(--sc,transparent)}
+.ord select{color:var(--sc);font-weight:800;border-color:color-mix(in srgb,var(--sc) 55%,transparent);background:color-mix(in srgb,var(--sc) 10%,var(--bg))}
 .ord.new{border-color:var(--hot);box-shadow:0 0 0 1px var(--hot),0 0 22px #7c5cff44}
 .ord .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ord .h b{font-family:Unbounded,Manrope,sans-serif;font-size:15px}
@@ -80,6 +83,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
 .filt{display:flex;gap:6px;flex-wrap:wrap}
 .tell{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--hot) 12%,transparent);font-size:14px;font-weight:600}
 .tell span{flex:1 1 220px}
+.shipf select{width:auto;min-height:40px;padding:6px 10px}.shipf input{flex:1 1 160px;min-height:40px;width:auto;padding:6px 12px}
 .ord a.sm.go{background:var(--hot);border-color:var(--hot);color:#fff}
 .filt button{min-height:36px;font-size:13px}.filt button[aria-pressed=true]{background:var(--hot);color:#fff}
 </style>
@@ -553,6 +557,7 @@ async function loadOrders(quiet) {
 }
 async function decryptAll() {
   for (const o of ords.list) if (!plain[o.id]) { try { plain[o.id] = await openMsg(o.enc); } catch { plain[o.id] = { bad: 1 }; } }
+  for (const o of ords.list) await readShip(o, plain[o.id] || {});
 }
 function showOrders() {
   const on = !!data.orders;
@@ -561,6 +566,23 @@ function showOrders() {
 }
 const when = t => new Date(t * 1000).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const telOf = p => String(p || '').replace(/[^\d+]/g, '');
+/* пратка: куриер и номер, заключени с ключа на клиента (само той ги вижда на сайта) */
+const TRACK = { 'Еконт': n => 'https://www.econt.com/services/track-shipment/' + encodeURIComponent(n), 'Спиди': n => 'https://www.speedy.bg/bg/track-shipment?shipmentNumber=' + encodeURIComponent(n) };
+const COUR = ['Еконт', 'Спиди', 'Box Now', 'Български пощи', 'Друг'];
+const shipSeen = {};
+async function shipKey(sk, use) { return SUB.importKey('raw', ub64u(sk), 'AES-GCM', false, [use]); }
+async function readShip(o, d) {
+  if (!o.ship || !d.s || shipSeen[o.id]) return;
+  try { const [iv, ct] = o.ship.split('.'); shipSeen[o.id] = JSON.parse(new TextDecoder().decode(await SUB.decrypt({ name: 'AES-GCM', iv: ub64u(iv) }, await shipKey(d.s, 'decrypt'), ub64u(ct)))); } catch {}
+}
+function shipForm(o, d) {
+  if (!d.s) return '<div class="tell"><span>Тази поръчка е от по-стара версия на сайта – номера на пратката прати на клиента с SMS.</span></div>';
+  const v = shipSeen[o.id] || {};
+  return `<div class="tell shipf"><span style="flex-basis:100%">📦 Пратка – клиентът ще види куриера и номера в камбанката на сайта:</span>
+    <select data-sc="${esc(o.id)}" aria-label="Куриер">${COUR.map(c => `<option${c === (v.c || 'Еконт') ? ' selected' : ''}>${c}</option>`).join('')}</select>
+    <input data-sn="${esc(o.id)}" value="${esc(v.n || '')}" placeholder="Номер на пратката" inputmode="numeric" aria-label="Номер на пратката">
+    <button class="sm go" data-ship="${esc(o.id)}">${v.n ? 'Обнови' : 'Запази'}</button></div>`;
+}
 function renderOrders() {
   const cnt = ords.list.filter(o => o.st === 'new').length;
   $('ocnt').textContent = cnt; $('ocnt').hidden = !cnt;
@@ -569,11 +591,12 @@ function renderOrders() {
   const list = ords.list.filter(F.find(x => x[0] === ofilt)[2]);
   $('olist').innerHTML = list.length ? list.map(o => {
     const d = plain[o.id] || {}, st = o.st || 'new', tel = telOf(d.p);
-    return `<div class="ord${st === 'new' ? ' new' : ''}">
+    return `<div class="ord st-${esc(st)}${st === 'new' ? ' new' : ''}">
       <div class="h"><b>#${esc(o.id.slice(0, 6).toUpperCase())}</b><span class="k">${d.k === 'custom' ? 'Персонална' : d.k === 'cart' ? 'Кошница' : '?'}</span><span class="mute">${esc(when(o.time))}</span>
         <select data-st="${esc(o.id)}" aria-label="Състояние">${ST.map(([k, t]) => `<option value="${k}"${k === st ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <pre>${d.bad ? 'Тази поръчка не може да се отвори (заключена е с друг ключ).' : esc(d.t || '')}</pre>
-      ${TELL[st] && tel ? `<div class="tell"><span>Клиентът вижда „${esc(ST.find(x => x[0] === st)[1])}“ на сайта${st === 'sent' ? ' и получава известие в приложението' : ''}. Прати му и SMS:</span><a class="sm go" href="sms:${esc(tel)}?body=${encodeURIComponent('Здравей' + (d.n ? ', ' + d.n : '') + '! Поръчката ти #' + o.id.slice(0, 6).toUpperCase() + ' от DY SHOP 3D ' + TELL[st] + '.')}">✉ Уведоми клиента</a></div>` : ''}
+      ${st === 'sent' ? shipForm(o, d) : ''}
+      ${TELL[st] && tel ? `<div class="tell"><span>Клиентът вижда „${esc(ST.find(x => x[0] === st)[1])}“ на сайта${st === 'sent' ? ' и получава известие в приложението' : ''}. Прати му и SMS:</span><a class="sm go" href="sms:${esc(tel)}?body=${encodeURIComponent('Здравей' + (d.n ? ', ' + d.n : '') + '! Поръчката ти #' + o.id.slice(0, 6).toUpperCase() + ' от DY SHOP 3D ' + TELL[st] + (st === 'sent' && shipSeen[o.id] ? ` с ${shipSeen[o.id].c}, № ${shipSeen[o.id].n}` + (TRACK[shipSeen[o.id].c] ? '. Проследи я: ' + TRACK[shipSeen[o.id].c](shipSeen[o.id].n) : '') : '') + '.')}">✉ Уведоми клиента</a></div>` : ''}
       <div class="acts">${tel ? `<a class="sm" href="tel:${esc(tel)}">📞 Обади се</a><a class="sm" href="viber://chat?number=${encodeURIComponent(tel.replace(/^0/, '+359'))}">Viber</a>` : ''}
         <button class="sm ghost" data-cp="${esc(o.id)}">Копирай</button><button class="sm ghost del" data-rm="${esc(o.id)}">Изтрий</button></div>
     </div>`;
@@ -589,6 +612,17 @@ $('olist').addEventListener('change', e => {
   run('Запазвам...', () => saveOrders('Поръчка #' + o.id.slice(0, 6).toUpperCase() + ': ' + s.selectedOptions[0].text), 'Запазено.');
 });
 $('olist').addEventListener('click', async e => {
+  const sb = e.target.closest('[data-ship]');
+  if (sb) {
+    const id = sb.dataset.ship, o = ords.list.find(x => x.id === id), d = plain[id] || {};
+    const c = document.querySelector(`[data-sc="${id}"]`).value, n = document.querySelector(`[data-sn="${id}"]`).value.trim();
+    if (!n) { say('Напиши номера на пратката.', 'err'); return; }
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    o.ship = b64u(iv) + '.' + b64u(await SUB.encrypt({ name: 'AES-GCM', iv }, await shipKey(d.s, 'encrypt'), new TextEncoder().encode(JSON.stringify({ c, n }))));
+    shipSeen[id] = { c, n }; renderOrders();
+    run('Запазвам пратката...', () => saveOrders('Поръчка #' + id.slice(0, 6).toUpperCase() + ': пратка'), 'Запазено! Клиентът ще види куриера и номера до 1–2 минути.');
+    return;
+  }
   const c = e.target.closest('[data-cp]');
   if (c) { const d = plain[c.dataset.cp] || {}; try { await navigator.clipboard.writeText(d.t || ''); say('Копирано.', 'ok'); } catch { say('Не стана.', 'err'); } return; }
   const b = e.target.closest('[data-rm]'); if (!b) return;

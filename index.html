@@ -59,7 +59,7 @@ header{position:sticky;top:0;z-index:30;background:#0e0f12e6;backdrop-filter:blu
 #hbell.ring{box-shadow:0 0 0 0 #7c5cffaa;animation:pulse 1s ease-out 2}
 @keyframes pulse{to{box-shadow:0 0 0 14px #7c5cff00}}
 .icons{position:relative}
-.npanel{position:absolute;right:0;top:calc(100% + 12px);z-index:50;width:min(370px,calc(100vw - 24px));max-height:min(480px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#16171cf8;backdrop-filter:blur(14px);border:1px solid #8f7bff55;border-radius:18px;box-shadow:0 18px 50px #000c,0 0 30px #7c5cff33;overflow:hidden;animation:chatIn .22s ease-out;transform-origin:100% 0}
+.npanel{position:absolute;right:0;top:calc(100% + 12px);z-index:50;width:min(370px,calc(100vw - 24px));max-height:min(480px,calc(100dvh - 120px));display:flex;flex-direction:column;background:#16171c;border:1px solid #8f7bff55;border-radius:18px;box-shadow:0 18px 50px #000c,0 0 30px #7c5cff33;overflow:hidden;animation:chatIn .22s ease-out;transform-origin:100% 0}
 .npanel[hidden]{display:none}
 .npanel .nh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
 .npanel .nh b{font:800 16px Unbounded,sans-serif}
@@ -75,6 +75,35 @@ header{position:sticky;top:0;z-index:30;background:#0e0f12e6;backdrop-filter:blu
 .ndev{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .ndev span{flex:1}
 .ndev button{flex:none;border:1px solid #8f7bff77;background:#7c5cff1f;color:var(--hot2);font:800 13px Manrope,sans-serif;border-radius:999px;padding:7px 12px;cursor:pointer}
+
+/* класически цветове по състояние */
+.st-new{--sc:#8a90a6}.st-ok{--sc:#22a861}.st-print{--sc:#3b82f6}.st-ready{--sc:#f2a516}.st-sent{--sc:#7c5cff}.st-done{--sc:#13a89e}.st-no{--sc:#e5484d}.st-gone{--sc:#6b7080}
+.nsec h4{margin:0;padding:12px 16px 6px;font:800 11px Manrope,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.mo{display:flex;align-items:center;gap:12px;width:100%;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer;box-shadow:inset 4px 0 0 var(--sc)}
+.mo:hover,.ni:hover{background:#ffffff08}
+.mo .tx{flex:1}.mo b{display:block;font:800 15px Manrope,sans-serif;letter-spacing:.04em}.mo small{color:var(--mute);font-size:12px}
+.pill{font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;white-space:nowrap;color:var(--sc);background:color-mix(in srgb,var(--sc) 16%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent)}
+.ni .ic{background:color-mix(in srgb,var(--sc) 18%,transparent)!important;border:1.5px solid var(--sc);box-shadow:none!important}
+.ni.new{background:color-mix(in srgb,var(--sc) 9%,transparent)}
+.ni.new b::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--sc);margin-left:8px;vertical-align:middle}
+.nback{border:0;background:none;color:var(--ink);font:800 26px/1 Manrope,sans-serif;cursor:pointer;padding:0 10px 0 0}
+.nh b{flex:1}
+#ndet{padding:16px;display:grid;gap:14px}
+.dst{display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;background:color-mix(in srgb,var(--sc) 13%,transparent);border:1px solid color-mix(in srgb,var(--sc) 45%,transparent)}
+.dst .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:var(--sc);flex:none}
+.dst b{display:block;font:800 17px Manrope,sans-serif;color:var(--sc)}.dst small{color:var(--mute)}
+.tl{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.tl li{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;font-size:14px;color:var(--mute);position:relative;padding-bottom:12px}
+.tl li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--panel);margin-top:2px;position:relative;z-index:1}
+.tl li:not(:last-child)::after{content:"";position:absolute;left:8px;top:16px;bottom:-2px;width:2px;background:var(--line)}
+.tl li.on{color:var(--ink);font-weight:700}.tl li.on::before{background:var(--sc);border-color:var(--sc)}.tl li.on:not(:last-child)::after{background:var(--sc)}
+.tl li.cur::before{box-shadow:0 0 0 4px color-mix(in srgb,var(--sc) 30%,transparent)}
+.ship{border-radius:14px;padding:14px;background:var(--panel2);border:1px solid var(--line);display:grid;gap:10px}
+.ship .h{font-weight:800}.ship code{font:800 20px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;color:var(--ink);word-break:break-all}
+.ship .bt{display:flex;gap:8px;flex-wrap:wrap}
+.ship a,.ship button{flex:1;min-width:120px;text-align:center;text-decoration:none;border-radius:999px;padding:10px 12px;font:800 13px Manrope,sans-serif;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.ship a{background:linear-gradient(135deg,#5f8bff,#7c5cff);border:0;color:#fff}
+.dmsg{font-size:14px;color:var(--mute);line-height:1.5}
 @media(max-width:820px){.npanel{position:fixed;left:12px;right:12px;width:auto;top:74px}}
 .badge{position:absolute;top:-5px;right:-5px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--hot);color:#fff;font:800 12px/22px Manrope,sans-serif;text-align:center;box-shadow:0 0 10px #7c5cff99}
 .badge:empty{display:none}
@@ -242,15 +271,6 @@ dialog.side[open]{animation:slide .25s ease-out}
 .bell .sw{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
 .bell .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .bell.on .sw{background:linear-gradient(90deg,#5f8bff,#7c5cff);box-shadow:0 0 14px #7c5cff88}.bell.on .sw i{left:23px}
-.mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.mo{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
-.mo .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.mo b{font:800 17px Manrope,sans-serif;letter-spacing:.04em}
-.mo small{color:var(--mute)}
-.pill{font-size:13px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--line);white-space:nowrap}
-.pill.go{background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;box-shadow:0 0 16px #7c5cff66}
-.pill.fin{background:#1f6b40;color:#fff}
-.steps5{display:flex;gap:4px}.steps5 i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps5 i.on{background:linear-gradient(90deg,#5f8bff,#7c5cff)}
 dialog.prod{width:min(860px,calc(100% - 24px));max-height:calc(100dvh - 24px);border-radius:24px;box-shadow:var(--glow);overflow:auto}
 dialog.prod[open]{animation:pop .22s ease-out}
 @keyframes pop{from{transform:scale(.96);opacity:0}}
@@ -375,8 +395,14 @@ body.chatting #buddy .talk,body.chatting #buddy .bubble{display:none}
       <div class="search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Търси готов продукт…" aria-label="Търси продукт"></div>
       <div class="icons">
         <div class="npanel" id="npanel" hidden role="dialog" aria-label="Известия">
-          <div class="nh"><b>Известия</b><button type="button" class="nclr" id="nclr">Изчисти</button></div>
-          <div class="nlist" id="nlist"></div>
+          <div class="nh"><button type="button" class="nback" id="nback" hidden aria-label="Назад">‹</button><b id="ntitle">Известия</b><button type="button" class="nclr" id="nclr">Изчисти</button></div>
+          <div class="nlist" id="nbody">
+            <div id="nmain">
+              <div class="nsec" id="mine" hidden><h4>Моите поръчки</h4><div id="mlist"></div></div>
+              <div class="nsec"><h4>Известия</h4><div id="nlist"></div></div>
+            </div>
+            <div id="ndet" hidden></div>
+          </div>
           <div class="ndev"><span id="ndev-t"></span><button type="button" id="ndev-b"></button></div>
         </div>
         <button class="ib hide-m" id="favbtn" aria-label="Любими"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
@@ -454,10 +480,6 @@ body.chatting #buddy .talk,body.chatting #buddy .bubble{display:none}
     </div>
   </section>
 
-  <section class="sec" id="mine" hidden>
-    <div class="shead"><h2>Моите поръчки</h2></div>
-    <div class="mlist" id="mlist"></div>
-  </section>
 
   <section class="sec two" id="order">
     <div>
@@ -830,13 +852,14 @@ async function seal(obj) {
 }
 async function sendOnline(obj) {
   if (!ORD || !window.crypto || !SUB) throw new Error('off');
-  const body = await seal({ ...obj, at: new Date().toISOString() });
+  const sk = b64u(crypto.getRandomValues(new Uint8Array(16)));
+  const body = await seal({ ...obj, s: sk, at: new Date().toISOString() });
   if (body.length > 4000) throw new Error('long');
   const r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body });
   if (!r.ok) throw new Error('net');
   const j = await r.json().catch(() => ({}));
   const no = String(j.id || '').slice(0, 6).toUpperCase();
-  remember(j.id, no, obj.k);
+  remember(j.id, no, obj.k, sk);
   return no;
 }
 const THX_SVG = `<svg class="dyth" viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="thx-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb648"/><stop offset="1" stop-color="#ff5e8a"/></radialGradient></defs>
@@ -851,7 +874,7 @@ const THX_SVG = `<svg class="dyth" viewBox="0 0 120 150" aria-hidden="true"><def
 <circle cx="33" cy="93" r="6" fill="#ff2e6a" opacity=".45"/><circle cx="87" cy="93" r="6" fill="#ff2e6a" opacity=".45"/>
 <path d="M46 92Q60 116 74 92Z" fill="#17181c"/><path d="M53 104Q60 99 67 104Q60 110 53 104Z" fill="#ff5e8a"/></g></svg>`;
 function doneHTML(no, tel) {
-  return `<div class="done">${THX_SVG}<p class="thx">Благодарим за поръчката!</p><h3 style="font-size:18px">Поръчката е изпратена ✓</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p>${no ? '<p class="mute" style="font-size:14px">Можеш да следиш състоянието ѝ в „Моите поръчки“ на сайта' + (window.DYApp ? ' – и ще ти дойде известие, когато я изпратя 📦' : '') + '.</p>' : ''}</div>`;
+  return `<div class="done">${THX_SVG}<p class="thx">Благодарим за поръчката!</p><h3 style="font-size:18px">Поръчката е изпратена ✓</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p>${no ? '<p class="mute" style="font-size:14px">Можеш да следиш състоянието ѝ от 🔔 камбанката горе' + (window.DYApp ? ' – и ще ти дойде известие, когато я изпратя 📦' : '') + '.</p>' : ''}</div>`;
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 function renderSend() {
@@ -1009,14 +1032,14 @@ async function webBell() {
 }
 if (webOn()) swReg();
 
-/* ---------- моите поръчки (номерата се пазят само на това устройство) ---------- */
-const MST = { new: ['Получена', 1], ok: ['Приета ✅', 2], print: ['Печата се 🖨️', 3], ready: ['Готова 🎁', 4], sent: ['Изпратена 📦', 4], done: ['Предадена 💜', 5], no: ['Отказана', 0], gone: ['Приключена', 5] };
-let mine = store('dy_orders') || [];
-/* известия в сайта (камбанката) */
-let notes = store('dy_notes') || [];
-const ICO = { ok: '✅', print: '🖨️', ready: '🎁', sent: '📦', done: '💜', no: '❌', new: '🛒' };
-function addNote(st, no, body) {
-  notes = [{ st, no, b: body, at: Date.now(), read: false }].concat(notes).slice(0, 30); store('dy_notes', notes);
+/* ---------- моите поръчки (номерата се пазят само на това устройство) и известията в камбанката ---------- */
+const MST = { new: ['Получена', 1], ok: ['Приета', 2], print: ['Печата се', 3], ready: ['Готова за взимане', 4], sent: ['Изпратена', 4], done: ['Предадена', 5], no: ['Отказана', 0], gone: ['Приключена', 5] };
+const ICO = { ok: '✅', print: '🖨️', ready: '🎁', sent: '📦', done: '💜', no: '✖', new: '🛒', gone: '✓' };
+const TRACK = { 'Еконт': n => 'https://www.econt.com/services/track-shipment/' + encodeURIComponent(n), 'Спиди': n => 'https://www.speedy.bg/bg/track-shipment?shipmentNumber=' + encodeURIComponent(n) };
+let mine = store('dy_orders') || [], notes = store('dy_notes') || [], ships = store('dy_ship') || {};
+const noOf = o => o.no || o.id.slice(0, 6).toUpperCase();
+function addNote(st, no, body, id) {
+  notes = [{ st, no, id, b: body, at: Date.now(), read: false }].concat(notes).slice(0, 30); store('dy_notes', notes);
   paintNotes(); ringBell();
 }
 function ringBell() { const h = $('hbell'); h.classList.remove('ring'); void h.offsetWidth; h.classList.add('ring'); setTimeout(() => h.classList.remove('ring'), 2100); }
@@ -1024,45 +1047,79 @@ const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 
 function paintNotes() {
   const n = notes.filter(x => !x.read).length;
   $('noten').textContent = n || '';
-  $('nlist').innerHTML = notes.length ? notes.map(x => `<button type="button" class="ni${x.read ? '' : ' new'}"><span class="ic">${ICO[x.st] || '🔔'}</span><span><b>Поръчка #${esc(x.no)}</b><span>${esc(x.b)}</span><small>${ago(x.at)}</small></span></button>`).join('')
+  $('nlist').innerHTML = notes.length ? notes.map((x, k) => `<button type="button" class="ni st-${esc(x.st)}${x.read ? '' : ' new'}" data-n="${k}"><span class="ic">${ICO[x.st] || '🔔'}</span><span><b>Поръчка #${esc(x.no)}</b><span>${esc(x.b)}</span><small>${ago(x.at)}</small></span></button>`).join('')
     : '<div class="nempty">Още нямаш известия 🔔<br>Когато поръчаш, тук ще виждаш кога поръчката е приета, готова или изпратена.</div>';
-  $('nclr').hidden = !notes.length;
+  $('nclr').hidden = !notes.length || !$('ndet').hidden;
 }
-function openNotes() {
-  const p = $('npanel'); p.hidden = !p.hidden;
+function showList() { $('ndet').hidden = true; $('nmain').hidden = false; $('nback').hidden = true; $('ntitle').textContent = 'Известия'; paintNotes(); }
+function openNotes(force) {
+  const p = $('npanel'); p.hidden = force === true ? false : !p.hidden;
   $('hbell').setAttribute('aria-expanded', !p.hidden);
-  if (!p.hidden) { paintNotes(); paintDev(); setTimeout(() => { notes.forEach(x => x.read = true); store('dy_notes', notes); $('noten').textContent = ''; }, 1500); }
+  if (!p.hidden) { showList(); paintDev(); setTimeout(() => { notes.forEach(x => x.read = true); store('dy_notes', notes); $('noten').textContent = ''; }, 1500); }
 }
-document.addEventListener('click', e => { const p = $('npanel'); if (!p.hidden && !p.contains(e.target) && !e.target.closest('#hbell')) p.hidden = true; });
-$('nlist').addEventListener('click', e => { if (e.target.closest('.ni')) { $('npanel').hidden = true; $('mine').hidden = false; $('mine').scrollIntoView({ behavior: 'smooth' }); } });
+function showOrder(id) {
+  const o = mine.find(x => x.id === id); if (!o) return;
+  const st = (renderMine.last || store('dy_mst') || {})[id] || 'new', [t, n] = MST[st] || MST.new, sh = ships[id];
+  const steps = [['Получена', 1], ['Приета', 2], ['Печата се', 3], [st === 'sent' ? 'Изпратена' : st === 'ready' ? 'Готова за взимане' : 'Готова / изпратена', 4], ['Предадена', 5]];
+  const mynotes = notes.filter(x => x.id === id || x.no === noOf(o));
+  $('ntitle').textContent = 'Поръчка #' + noOf(o); $('nback').hidden = false; $('nclr').hidden = true;
+  $('nmain').hidden = true; $('ndet').hidden = false; $('ndet').className = 'st-' + st; $('ndet').dataset.id = id;
+  $('ndet').innerHTML = `<div class="dst"><span class="ic">${ICO[st] || '🛒'}</span><span><b>${esc(t)}</b><small>${o.k === 'custom' ? 'Персонална поръчка' : 'Поръчка от кошницата'} · ${new Date(o.at).toLocaleString('bg-BG', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}</small></span></div>
+    ${sh ? `<div class="ship"><div class="h">📦 Изпратена с ${esc(sh.c)}</div><div class="dmsg">Номер на пратката:</div><code>${esc(sh.n)}</code>
+      <div class="bt">${TRACK[sh.c] ? `<a href="${esc(TRACK[sh.c](sh.n))}" target="_blank" rel="noopener">Проследи пратката</a>` : ''}<button type="button" data-copy="${esc(sh.n)}">Копирай номера</button></div></div>` : ''}
+    ${st === 'no' ? '<div class="dmsg">Поръчката е отказана. Ще ти се обадя, за да уточним – или ми пиши, ако имаш въпрос.</div>'
+      : `<ul class="tl">${steps.map(([l, k]) => `<li class="${k <= n ? 'on' : ''}${k === n ? ' cur' : ''}">${esc(l)}</li>`).join('')}</ul>`}
+    ${st === 'new' ? '<div class="dmsg">Получих поръчката. Скоро ще ти се обадя, за да потвърдим цена и срок 📞</div>' : ''}
+    ${mynotes.length ? `<div class="dmsg"><b>История</b><br>${mynotes.map(x => `${ICO[x.st] || '•'} ${esc(x.b)} <small>(${ago(x.at)})</small>`).join('<br>')}</div>` : ''}`;
+}
+document.addEventListener('click', e => { const p = $('npanel'); if (!p.hidden && !p.contains(e.target) && !e.target.closest('#hbell') && !e.target.closest('[data-ca]')) p.hidden = true; });
+$('nlist').addEventListener('click', e => { const b = e.target.closest('.ni'); if (!b) return; const x = notes[+b.dataset.n]; const o = mine.find(m => m.id === x.id || noOf(m) === x.no); if (o) showOrder(o.id); });
+$('mlist').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) showOrder(b.dataset.o); });
+$('nback').addEventListener('click', showList);
+$('ndet').addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (b) { b.textContent = await copy(b.dataset.copy) ? 'Копирано ✓' : 'Не стана'; } });
 $('nclr').addEventListener('click', () => { notes = []; store('dy_notes', notes); paintNotes(); });
-function remember(id, no, k) {
+function remember(id, no, k, sk) {
   if (!id) return;
-  addNote('new', no || id.slice(0, 6).toUpperCase(), 'Изпратена е. Очаквай потвърждение – ще ти се обадя 📞');
-  mine = [{ id, no, k, at: Date.now() }].concat(mine.filter(o => o.id !== id)).slice(0, 20); store('dy_orders', mine);
+  mine = [{ id, no, k, s: sk, at: Date.now() }].concat(mine.filter(o => o.id !== id)).slice(0, 20); store('dy_orders', mine);
+  addNote('new', no || id.slice(0, 6).toUpperCase(), 'Изпратена е. Очаквай потвърждение – ще ти се обадя 📞', id);
   if (window.DYApp && DYApp.track) try { DYApp.track(id); } catch {}
   renderMine();
 }
+async function openShip(o, enc) {
+  try {
+    const [iv, ct] = enc.split('.');
+    const k = await SUB.importKey('raw', ub64u(o.s), 'AES-GCM', false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await SUB.decrypt({ name: 'AES-GCM', iv: ub64u(iv) }, k, ub64u(ct))));
+  } catch { return null; }
+}
 async function renderMine(fetchIt) {
   mine = mine.filter(o => Date.now() - o.at < 90 * 864e5);
-  $('mine').hidden = !mine.length; if (!mine.length) return;
+  $('mine').hidden = !mine.length;
   let st = {};
-  if (fetchIt !== false) try {
+  if (fetchIt !== false && mine.length) try {
     const j = await (await fetch('orders.json?t=' + Date.now(), { cache: 'no-store' })).json();
-    (j.list || []).forEach(o => st[o.id] = o.st || 'new'); (j.gone || []).forEach(id => st[id] = 'gone');
+    const enc = {};
+    (j.list || []).forEach(o => { st[o.id] = o.st || 'new'; if (o.ship) enc[o.id] = o.ship; }); (j.gone || []).forEach(id => st[id] = 'gone');
     const prev = store('dy_mst') || {};
     if (window.DYApp && DYApp.orderStatus) mine.forEach(o => { if (st[o.id]) try { DYApp.orderStatus(o.id, st[o.id]); } catch {} });
-    mine.forEach(o => { const c = st[o.id], b = prev[o.id]; if (b && c && c !== b && TELLC[c]) addNote(c, o.no || o.id.slice(0, 6).toUpperCase(), 'Поръчката ти ' + TELLC[c]); });
-    if (webOn()) mine.forEach(o => { const c = st[o.id], b = prev[o.id]; if (b && c && c !== b && TELLC[c]) showNote('Поръчка #' + (o.no || o.id.slice(0, 6).toUpperCase()), 'Поръчката ти ' + TELLC[c], './#mine'); });
+    mine.forEach(o => { const c = st[o.id], b = prev[o.id]; if (b && c && c !== b && TELLC[c]) addNote(c, noOf(o), 'Поръчката ти ' + TELLC[c], o.id); });
+    if (webOn()) mine.forEach(o => { const c = st[o.id], b = prev[o.id]; if (b && c && c !== b && TELLC[c]) showNote('Поръчка #' + noOf(o), 'Поръчката ти ' + TELLC[c], './#mine'); });
+    for (const o of mine) if (o.s && enc[o.id]) {
+      const sh = await openShip(o, enc[o.id]);
+      if (sh && (!ships[o.id] || ships[o.id].n !== sh.n)) {
+        ships[o.id] = sh; store('dy_ship', ships);
+        addNote('sent', noOf(o), `Изпратена с ${sh.c} · № ${sh.n}`, o.id);
+        if (webOn()) showNote('Поръчка #' + noOf(o), `Изпратена с ${sh.c} · № ${sh.n}`, './#mine');
+      }
+    }
     store('dy_mst', Object.fromEntries(mine.map(o => [o.id, st[o.id] || 'new'])));
     renderMine.last = st;
-  } catch { st = renderMine.last || {}; } else st = renderMine.last || {};
+  } catch { st = renderMine.last || store('dy_mst') || {}; } else st = renderMine.last || store('dy_mst') || {};
   $('mlist').innerHTML = mine.map(o => {
-    const s = st[o.id] || 'new', [t, n] = MST[s] || MST.new;
-    return `<div class="mo"><div class="t"><b>#${esc(o.no || o.id.slice(0, 6).toUpperCase())}</b><span class="pill${s === 'sent' || s === 'ready' ? ' go' : s === 'done' ? ' fin' : ''}">${t}</span></div>
-      <small>${o.k === 'custom' ? 'Персонална поръчка' : 'Поръчка от кошницата'} · ${new Date(o.at).toLocaleDateString('bg-BG', { day: 'numeric', month: 'long' })}</small>
-      ${s === 'no' ? '' : `<div class="steps5">${[1, 2, 3, 4, 5].map(k => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</div>`}</div>`;
+    const s = st[o.id] || 'new';
+    return `<button type="button" class="mo st-${s}" data-o="${esc(o.id)}"><span class="tx"><b>#${esc(noOf(o))}</b><small>${o.k === 'custom' ? 'Персонална' : 'Кошница'} · ${new Date(o.at).toLocaleDateString('bg-BG', { day: 'numeric', month: 'short' })}${ships[o.id] ? ' · ' + esc(ships[o.id].c) : ''}</small></span><span class="pill">${ICO[s] || ''} ${esc((MST[s] || MST.new)[0])}</span></button>`;
   }).join('');
+  if (!$('ndet').hidden) { const id = $('ndet').dataset.id; if (id) showOrder(id); }
 }
 renderMine(false); renderMine();
 /* бутон за известия – само в приложението DY SHOP 3D */
@@ -1094,7 +1151,7 @@ const _dn = window.dyNotify; window.dyNotify = () => { _dn(); if (!$('npanel').h
 dyNotify(); paintNotes();
 if (notes.some(x => !x.read)) setTimeout(ringBell, 1500);
 setInterval(() => { if (mine.length && (!document.hidden || webOn())) renderMine(); }, 45000);
-if (location.hash === '#mine') setTimeout(() => $('mine').scrollIntoView(), 600);
+if (location.hash === '#mine') setTimeout(() => openNotes(true), 600);
 
 /* ---------- DY ---------- */
 const buddy = $('buddy'), bubble = $('bubble');
@@ -1193,10 +1250,10 @@ function answer(q) {
   const haveC = colors.filter(c => c.have).map(c => c.name), soon = colors.filter(c => !c.have).map(c => c.name);
   const named = colors.filter(c => c.name && has(t, [stem(norm(c.name).split(' ')[0])]));
   if (hit.status) {
-    if (!mine.length) { R.t = 'От това устройство още нямаш изпратени поръчки. Когато поръчаш, ще можеш да я следиш тук и в „Моите поръчки“ 📦'; R.acts = [['Как се поръчва?', 'q:Как да поръчам?']]; return R; }
+    if (!mine.length) { R.t = 'От това устройство още нямаш изпратени поръчки. Когато поръчаш, ще можеш да я следиш от 🔔 камбанката горе 📦'; R.acts = [['Как се поръчва?', 'q:Как да поръчам?']]; return R; }
     const st = renderMine.last || {};
     R.t = 'Ето твоите поръчки:\n' + mine.slice(0, 5).map(o => `• #${o.no || o.id.slice(0, 6).toUpperCase()} – ${(MST[st[o.id] || 'new'] || MST.new)[0]}`).join('\n');
-    R.acts = [['Виж „Моите поръчки“', 'go:mine']]; return R;
+    R.acts = [['Отвори поръчките', 'go:mine']]; return R;
   }
   if (named.length && (hit.colors || hit.price || hit.order || words(q).length <= 4)) {
     R.t = named.map(c => c.have ? `${c.name} – имам го ✅` : `${c.name} – още го нямам, идва скоро ⏳`).join('\n') + (haveC.length ? `\n\nВ момента имам: ${haveC.join(', ')}.` : '');
@@ -1291,6 +1348,7 @@ cmsgs.addEventListener('click', e => {
   else if (k === 'cart') { closeChat(); openCart(); }
   else if (k === 'q') ask(v);
   else if (k === 'link') location.href = v;
+  else if (k === 'go' && v === 'mine') { closeChat(); setTimeout(() => openNotes(true), 50); }
   else if (k === 'go') { closeChat(); const el = $(v); if (el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth' }); } }
   else if (k === 'custom') { closeChat(); const w = $('o-what'); if (w && lastQ && !w.value && words(lastQ).length > 2) w.value = lastQ; $('order').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => w && w.focus({ preventScroll: true }), 700); }
 });
