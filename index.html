@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DY SHOP 3D – готови 3D продукти и печат по поръчка</title>
 <meta name="description" content="DY SHOP 3D – готови 3D отпечатани продукти и изработка по поръчка: декорация, поставки, органайзери, ключодържатели, подаръци и резервни части. Цени в евро.">
-<meta name="theme-color" content="#0e0f12">
+<meta name="theme-color" content="#f7f2e8">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DY SHOP 3D">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta property="og:title" content="DY SHOP 3D">
 <meta property="og:description" content="Готови 3D продукти • Дизайн • Изработка">
 <meta name="claude:search" content="Онлайн магазин на работилница за 3D печат: готови отпечатани продукти по категории, търсене, любими, кошница с поръчка по Viber или Instagram, персонални поръчки по идея на клиента, цени в евро, цветове на пластмасата и анимирано човече-помощник.">
@@ -13,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
+if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
 try { if ((localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme')) !== 'dark') document.documentElement.classList.add('classic'); } catch { document.documentElement.classList.add('classic'); }</script>
 <style>
 :root{color-scheme:dark;
@@ -226,7 +234,8 @@ textarea{min-height:110px;resize:vertical}
 
 footer{margin-top:40px;border-top:1px solid var(--line);padding:26px 0 30px;color:var(--mute);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:center}
-.in-app .applink{display:none}
+.in-app .applink,.ios .applink{display:none}
+header{padding-top:env(safe-area-inset-top)}
 
 /* долна лента (телефон) */
 .tabbar{display:none}
@@ -456,6 +465,12 @@ html.classic .upd{background:linear-gradient(90deg,#1f3a5f,#2c4f7c)}
 html.classic .upd button{background:var(--gold);color:#fff}html.classic .upd .ux{background:none}
 html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
 @media(max-width:380px){.bar .ib{width:42px;height:42px}.icons{gap:6px}}
+.a2hs{width:min(440px,calc(100% - 24px))}
+.a2in{padding:28px 22px 22px;display:grid;gap:12px;justify-items:center;text-align:center}
+.a2in img{border-radius:18px;box-shadow:0 6px 18px #0003}
+.a2in h3{margin:0;font-size:22px}.a2in p{margin:0}
+.a2in ol{text-align:start;margin:0;padding:14px 14px 14px 34px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;gap:8px;width:100%}
+.a2in .btn{width:100%}
 </style>
 </head>
 <body>
@@ -502,6 +517,7 @@ html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
     </div>
     <div class="msearch"><div class="search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q2" type="search" placeholder="Търси готов продукт…" aria-label="Търси продукт"></div></div>
   </div>
+  <div class="upd" id="a2bar" hidden><div class="wrap"><span>📲 Сложи <b>DY SHOP 3D</b> на началния екран – като приложение</span><button type="button" id="a2-go">Как?</button><button type="button" class="ux" id="a2bar-x" aria-label="Скрий">✕</button></div></div>
   <div class="upd" id="upd" hidden><div class="wrap"><span>🎉 <b>Има нова версия</b> – актуализирай, посети Настройки</span><button type="button" id="upd-go">Настройки</button><button type="button" class="ux" id="upd-x" aria-label="Скрий">✕</button></div></div>
 </header>
 
@@ -618,6 +634,23 @@ html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
   <button type="button" id="carttab"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Кошница<span class="badge" id="cartn2"></span></button>
 </nav>
 
+<dialog class="prod a2hs" id="a2hs" aria-labelledby="a2-h">
+  <button class="x pclose" id="a2-x" aria-label="Затвори">✕</button>
+  <div class="a2in">
+    <img src="apple-touch-icon.png" alt="" width="76" height="76">
+    <h3 id="a2-h">DY SHOP 3D на твоя iPhone</h3>
+    <p class="mute">Сложи магазина на началния екран – отваря се на цял екран, като приложение.</p>
+    <ol>
+      <li>Отвори сайта в <b>Safari</b>.</li>
+      <li>Натисни бутона <b>Сподели</b> <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-label="Сподели" style="vertical-align:-4px"><path d="M12 15V3m0 0-4 4m4-4 4 4"/><path d="M8 10H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-2"/></svg> (долу в средата или горе вдясно).</li>
+      <li>Превърти и избери <b>„Добави към начален екран“</b>.</li>
+      <li>Натисни <b>„Добави“</b> – готово! 🎉</li>
+    </ol>
+    <p class="mute" style="font-size:14px">След това отваряй DY SHOP 3D от иконата – там работят и известията за поръчките (iOS 16.4 и по-нов).</p>
+    <button type="button" class="btn" id="a2-ok">Разбрах</button>
+  </div>
+</dialog>
+
 <dialog class="side" id="set" aria-labelledby="set-h">
   <div class="sethd"><h2 id="set-h">⚙ Настройки</h2><button class="x" id="set-x" aria-label="Затвори">✕</button></div>
   <section class="sg"><h3>🎨 Тема</h3><p class="mute">Избери как да изглежда магазинът.</p>
@@ -700,6 +733,8 @@ html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
 {
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IOS = document.documentElement.classList.contains('ios');
+const STANDALONE = document.documentElement.classList.contains('standalone');
 const store = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } };
 const prc = p => /^\s*\d+([.,]\d+)?\s*$/.test(p || '') ? String(p).trim() + ' €' : (p || '');
 const safeImg = u => /^images\/[\w.-]+$/.test(u || '') ? u : '';
@@ -1119,7 +1154,7 @@ async function showNote(title, body, url) {
   try { const n = new Notification(title, o); n.onclick = () => { focus(); location.href = url; }; return 'ok'; } catch (e) { return 'грешка: ' + (e.message || err); }
 }
 async function webBell() {
-  if (!WN) { toast('Този браузър не поддържа известия. На телефона ползвай приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000); return; }
+  if (!WN) { (IOS ? toast('На iPhone известията работят, като сложиш DY SHOP 3D на началния екран 📲', 'Как?', a2hs, 7000) : toast('Този браузър не поддържа известия. На телефона ползвай приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000)); return; }
   if (webOn()) {
     const res = await showNote('DY SHOP 3D 🔔', 'Пробно известие – работи! ' + (mine.length ? 'Ще ти кажа, когато поръчката ти смени състоянието.' : 'Известия идват за поръчки, пуснати от това устройство.'), './#mine');
     toast(res === 'ok' ? 'Chrome пусна пробното известие ✓ Ако не го виждаш долу вдясно, спира го Windows: Настройки → Система → Известия → включи „Известия“ и Google Chrome, изключи „Не безпокойте“.' : 'Известието не тръгна (' + res + '). Пиши ми този текст.', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 15000);
@@ -1243,11 +1278,11 @@ $('bell').addEventListener('click', () => { try { DYApp.notifySettings(); } catc
 $('hbell').addEventListener('click', openNotes);
 function paintDev() {
   const app = inApp(), on = app ? DYApp.notifyState() === 'on' : webOn();
-  $('ndev-t').textContent = (app ? 'Известия на телефона: ' : WN ? 'Известия и извън сайта: ' : 'Известия на телефона – с приложението') + (app || WN ? (on ? 'включени ✓' : 'изключени') : '');
-  $('ndev-b').textContent = app ? 'Настрой' : WN ? (on ? 'Пробвай' : 'Включи') : 'Изтегли';
+  $('ndev-t').textContent = (app ? 'Известия на телефона: ' : WN ? 'Известия и извън сайта: ' : IOS ? 'Известия – сложи сайта на началния екран' : 'Известия на телефона – с приложението') + (app || WN ? (on ? 'включени ✓' : 'изключени') : '');
+  $('ndev-b').textContent = app ? 'Настрой' : WN ? (on ? 'Пробвай' : 'Включи') : IOS ? 'Как?' : 'Изтегли';
 }
 $('ndev-b').addEventListener('click', async () => {
-  if (inApp()) DYApp.notifySettings(); else if (WN) { await webBell(); paintDev(); } else location.href = 'app.html';
+  if (inApp()) DYApp.notifySettings(); else if (WN) { await webBell(); paintDev(); } else goApp();
 });
 const _dn = window.dyNotify; window.dyNotify = () => { _dn(); if (!$('npanel').hidden) paintDev(); };
 dyNotify(); paintNotes();
@@ -1391,6 +1426,7 @@ function answer(q) {
     R.t = l.length ? 'Можеш да ми пишеш тук:\n' + l.join('\n') + '\n\nИли направо натисни „Изпрати поръчката“ – тя идва при мен веднага.' : 'Най-бързо е да натиснеш „Изпрати поръчката“ – тя идва директно при мен и ти се обаждам 📞';
     R.acts = [['Персонална поръчка', 'go:order']]; return R;
   }
+  if (hit.app && IOS) { R.t = STANDALONE ? 'Вече ме имаш на началния екран 😄 Натисни 🔔 горе за известията за поръчките.' : 'На iPhone не трябва нищо за теглене 🙂 Сложи DY SHOP 3D на началния екран и ще се отваря като приложение.'; if (!STANDALONE) R.acts = [['Покажи ми как', 'a2hs']]; return R; }
   if (hit.app) { R.t = window.DYApp ? 'Вече си в приложението 😄 Натисни 🔔 горе, за да получаваш известия за поръчките си.' : 'Има приложение за Android – с него получаваш известие, когато поръчката ти е готова или изпратена 🔔 За iPhone ползвай сайта.'; if (!window.DYApp) R.acts = [['Изтегли приложението', 'link:app.html']]; return R; }
   if (hit.material) { R.t = 'Печатам основно с PLA – здрава, лека пластмаса, подходяща за декорация, поставки, ключодържатели и подаръци. Не е за много горещи места (над ~55 °C, например в колата на слънце лятото). Ако ти трябва по-издръжливо, пиши ми в поръчката 🙂'; return R; }
   if (hit.size) { R.t = 'Мога да печатам до около 25 × 25 × 25 см наведнъж. По-големи неща ги правя на части. Напиши ми размера в поръчката 📏'; return R; }
@@ -1450,11 +1486,22 @@ cmsgs.addEventListener('click', e => {
   else if (k === 'cart') { closeChat(); openCart(); }
   else if (k === 'q') ask(v);
   else if (k === 'link') location.href = v;
+  else if (k === 'a2hs') { closeChat(); a2hs(); }
   else if (k === 'go' && v === 'mine') { closeChat(); setTimeout(() => openNotes(true), 50); }
   else if (k === 'go') { closeChat(); const el = $(v); if (el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth' }); } }
   else if (k === 'custom') { closeChat(); const w = $('o-what'); if (w && lastQ && !w.value && words(lastQ).length > 2) w.value = lastQ; $('order').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => w && w.focus({ preventScroll: true }), 700); }
 });
 cmsgs.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.cp')) e.target.click(); });
+
+/* ---------- iPhone: на началния екран ---------- */
+function a2hs() { if ($('set').open) $('set').close(); $('a2hs').showModal(); }
+function goApp() { if (IOS) a2hs(); else location.href = 'app.html'; }
+$('a2-x').addEventListener('click', () => $('a2hs').close());
+$('a2-ok').addEventListener('click', () => { $('a2hs').close(); store('dy_a2x', 1); $('a2bar').hidden = true; });
+$('a2hs').addEventListener('click', e => { if (e.target === $('a2hs')) $('a2hs').close(); });
+$('a2-go').addEventListener('click', a2hs);
+$('a2bar-x').addEventListener('click', () => { store('dy_a2x', 1); $('a2bar').hidden = true; });
+if (IOS && !STANDALONE && !store('dy_a2x')) setTimeout(() => { $('a2bar').hidden = false; }, 3500);
 
 /* ---------- настройки: тема, известия, обновяване ---------- */
 function applyTheme(t) {
@@ -1487,10 +1534,10 @@ function paintUpd() {
 function paintSet() {
   applyTheme(curTheme());
   const app = inApp(), on = app ? DYApp.notifyState() === 'on' : webOn();
-  $('set-nt').textContent = app ? (on ? 'Включени на телефона ✓' : 'Изключени на телефона') : WN ? (on ? 'Включени в браузъра ✓' : 'Изключени') : 'Само в приложението за Android';
-  $('set-nb').textContent = app ? 'Настрой' : WN ? (on ? 'Пробвай' : 'Включи') : 'Изтегли';
+  $('set-nt').textContent = app ? (on ? 'Включени на телефона ✓' : 'Изключени на телефона') : WN ? (on ? 'Включени в браузъра ✓' : 'Изключени') : IOS ? 'Сложи сайта на началния екран' : 'Само в приложението за Android';
+  $('set-nb').textContent = app ? 'Настрой' : WN ? (on ? 'Пробвай' : 'Включи') : IOS ? 'Как?' : 'Изтегли';
   const ub = $('set-ub');
-  if (!UPD.me) { ub.innerHTML = '<p class="unote">Обновяването е за приложението за Android. На сайта винаги виждаш най-новото – само презареди страницата.</p><a class="btn ghost" href="app.html">📱 Изтегли приложението</a>'; return; }
+  if (!UPD.me) { ub.innerHTML = IOS ? (STANDALONE ? '<p class="unote">На iPhone DY SHOP 3D се обновява сам – винаги имаш най-новото ✓</p>' : '<p class="unote">На iPhone магазинът винаги е най-новият. Сложи го на началния екран, за да се отваря като приложение.</p><button type="button" class="btn ghost" id="set-a2">📲 Добави на началния екран</button>') : '<p class="unote">Обновяването е за приложението за Android. На сайта винаги виждаш най-новото – само презареди страницата.</p><a class="btn ghost" href="app.html">📱 Изтегли приложението</a>'; const a = $('set-a2'); if (a) a.onclick = a2hs; return; }
   const v = UPD.v, has = !!(v && v.code > UPD.me);
   ub.innerHTML = `<dl class="ver"><dt>Твоята версия</dt><dd>1.${UPD.me}</dd><dt>Най-новата</dt><dd>${v ? '1.' + esc(v.code) + (v.date ? ' <small class="mute">(' + new Date(v.date).toLocaleDateString('bg-BG', { day: 'numeric', month: 'short' }) + ')</small>' : '') : UPD.err ? 'не успях да проверя' : 'проверявам…'}</dd></dl>`
     + (has ? `${v.notes ? '<p class="unote"><b>Какво е новото:</b>\n' + esc(v.notes) + '</p>' : ''}<a class="btn" id="set-dl" href="${APKS}DY-SHOP-3D.apk">⬇ Изтегли новата версия</a><p class="unote" style="margin:10px 0 0">След изтеглянето я отвори и натисни „Инсталирай“ – върху старата, нищо няма да се загуби.</p>`
@@ -1501,7 +1548,7 @@ function openSet() { paintSet(); $('set').showModal(); if (UPD.me) checkUpd(); }
 $('setbtn').addEventListener('click', openSet);
 $('set-x').addEventListener('click', () => $('set').close());
 $('set').addEventListener('click', e => { if (e.target === $('set')) $('set').close(); });
-$('set-nb').addEventListener('click', async () => { if (inApp()) DYApp.notifySettings(); else if (WN) { await webBell(); } else location.href = 'app.html'; paintSet(); });
+$('set-nb').addEventListener('click', async () => { if (inApp()) DYApp.notifySettings(); else if (WN) { await webBell(); } else goApp(); paintSet(); });
 $('upd-go').addEventListener('click', openSet);
 $('upd-x').addEventListener('click', () => { try { localStorage.setItem('dy_updx', JSON.stringify(UPD.v && UPD.v.code)); } catch {} paintUpd(); });
 { const _n = window.dyNotify; window.dyNotify = () => { _n(); if ($('set').open) paintSet(); }; }
