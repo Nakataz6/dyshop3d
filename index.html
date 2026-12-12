@@ -43,7 +43,9 @@ nav a{flex:none;text-decoration:none;font-weight:600;padding:10px 12px;border-ra
 nav a:hover{color:var(--ink);background:var(--line)}
 nav a.cta{background:var(--hot);color:#fff;font-weight:800;border-radius:999px;padding:10px 18px}
 nav a.cta:hover{background:#e44a12;color:#fff}
-@media(max-width:720px){nav a:not(.cta){display:none}}
+@media(max-width:720px){nav a:not(.cta){display:none}nav{flex:none;overflow:visible}header .wrap{gap:10px}}
+@media(max-width:420px){.logo{font-size:16px;gap:8px}.logo svg{width:28px;height:28px}nav a.cta{padding:10px 14px}.cartbtn{width:44px;height:44px}}
+.logo svg{flex:none}
 
 /* начало */
 .hero{background:var(--hot);color:#fff;padding-top:clamp(32px,5vw,64px);padding-bottom:0;overflow:hidden}
@@ -174,6 +176,41 @@ dialog.cart::backdrop{background:#0009}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--deep);color:#f1eee8;padding:12px 14px 12px 18px;border-radius:14px;display:flex;gap:12px;align-items:center;box-shadow:0 8px 30px #0005;transition:.25s;z-index:20;pointer-events:none;width:max-content;max-width:calc(100% - 24px)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{border:0;background:var(--hot);color:#fff;font:800 14px Manrope,sans-serif;border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+/* Слойчо – човечето */
+#buddy{position:fixed;left:12px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;width:84px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:translateY(140%);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
+#buddy.in{transform:none}
+#buddy svg{width:100%;height:auto;display:block;overflow:visible}
+#buddy .all{transform-origin:60px 140px}
+#buddy .arm{transform-origin:101px 86px}
+#buddy .eyes{transform-origin:60px 76px;animation:blink 5s infinite}
+#buddy .pup{transition:transform .35s}
+@keyframes blink{0%,46%,50%,100%{transform:none}48%{transform:scaleY(.1)}}
+#buddy.wave .arm{animation:wave .45s ease-in-out 4 alternate}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(22deg)}}
+#buddy.jump .all{animation:jump .7s ease-in-out 2}
+@keyframes jump{0%,100%{transform:none}15%{transform:scale(1.12,.86)}45%{transform:translateY(-34px) scale(.94,1.08)}75%{transform:scale(1.08,.92)}}
+#buddy.spin .all{animation:spin 1s cubic-bezier(.5,0,.3,1)}
+@keyframes spin{30%{transform:translateY(-30px)}70%{transform:translateY(-30px) rotate(360deg)}100%{transform:rotate(360deg)}}
+#buddy.dance .all{animation:dance .5s ease-in-out 6 alternate}
+@keyframes dance{from{transform:rotate(-10deg) translateX(-4px)}to{transform:rotate(10deg) translateX(4px)}}
+#buddy.sleep .eyes{animation:none;transform:scaleY(.12)}
+#buddy.sleep .mouth{d:path("M54 98 Q60 100 66 98")}
+#buddy .z{position:absolute;left:62%;top:0;font:800 16px Unbounded,sans-serif;color:var(--hot2);opacity:0;pointer-events:none}
+#buddy.sleep .z{animation:zz 2.4s infinite}
+#buddy.sleep .z:nth-of-type(2){animation-delay:1.2s}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(18px,-30px) scale(1.2)}}
+#buddy .bubble{position:absolute;left:78%;bottom:84%;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:16px 16px 16px 4px;padding:10px 14px;font-size:14px;font-weight:600;line-height:1.35;width:max-content;max-width:min(240px,calc(100vw - 110px));box-shadow:0 8px 24px #0003;opacity:0;transform:translateY(8px) scale(.9);transform-origin:0 100%;transition:.25s;pointer-events:none}
+#buddy .bubble.on{opacity:1;transform:none}
+/* отпечатано кубче до него */
+#buddy .print{position:absolute;left:100%;bottom:6px;width:30px;height:30px;display:flex;flex-direction:column-reverse;gap:1px;opacity:0}
+#buddy .print i{display:block;height:6px;border-radius:2px;transform:scaleX(0);transform-origin:left}
+#buddy.printing .print{opacity:1}
+#buddy.printing .print i{animation:layer .3s forwards}
+#buddy.printing .print i:nth-child(2){animation-delay:.35s}#buddy.printing .print i:nth-child(3){animation-delay:.7s}#buddy.printing .print i:nth-child(4){animation-delay:1.05s}
+@keyframes layer{to{transform:none}}
+#buddy.printing .pup{transform:translate(4px,4px)}
+@media(max-width:600px){#buddy{width:66px}.toast{left:84px;right:10px;width:auto;max-width:none;transform:translateY(20px)}.toast.on{transform:none}}
+@media(prefers-reduced-motion:reduce){#buddy *{animation:none!important}#buddy{transition:none}}
 </style>
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 </script>
@@ -412,6 +449,27 @@ dialog.cart::backdrop{background:#0009}
 </dialog>
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" type="button">Виж</button></div>
 
+<div id="buddy" role="button" tabindex="0" aria-label="Слойчо – натисни го">
+  <div class="bubble" id="bubble" aria-live="polite"></div>
+  <span class="z">z</span><span class="z">z</span>
+  <div class="print" aria-hidden="true"><i style="background:#2ec4b6"></i><i style="background:#ffc83d"></i><i style="background:#ff5a1f"></i><i style="background:#f1eee8"></i></div>
+  <svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="bud-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffb08a"/><stop offset=".45" stop-color="#ff6a2c"/><stop offset="1" stop-color="#d9480f"/></radialGradient><clipPath id="bud-c"><circle cx="60" cy="84" r="44"/></clipPath></defs>
+  <ellipse cx="60" cy="144" rx="30" ry="4.5" fill="#000" opacity=".18"/>
+  <g class="all">
+  <path d="M60 30C60 18 72 18 70 8 69 3 63 3 64 8" fill="none" stroke="#2ec4b6" stroke-width="4.5" stroke-linecap="round"/>
+  <rect x="47" y="28" width="26" height="14" rx="4" fill="#2b2d35"/><rect x="47" y="28" width="26" height="5" rx="2.5" fill="#3d404a"/><circle cx="67" cy="35" r="2" fill="#2ec4b6"/>
+  <path d="M19 88C8 92 6 104 12 110" fill="none" stroke="#e0500f" stroke-width="8" stroke-linecap="round"/>
+  <g class="arm"><path d="M101 86C112 82 116 70 112 62" fill="none" stroke="#e0500f" stroke-width="8" stroke-linecap="round"/></g>
+  <rect x="40" y="122" width="16" height="16" rx="6" fill="#17181c"/><rect x="64" y="122" width="16" height="16" rx="6" fill="#17181c"/>
+  <circle cx="60" cy="84" r="44" fill="url(#bud-g)"/>
+  <g clip-path="url(#bud-c)" stroke="#fff" stroke-opacity=".16" stroke-width="2"><path d="M10 104h100M10 111h100M10 118h100M10 125h100"/></g>
+  <g class="eyes"><ellipse cx="45" cy="76" rx="11" ry="12.5" fill="#fff"/><ellipse cx="75" cy="76" rx="11" ry="12.5" fill="#fff"/>
+  <g class="pup"><circle cx="47" cy="78" r="6.5" fill="#17181c"/><circle cx="77" cy="78" r="6.5" fill="#17181c"/><circle cx="49.5" cy="75.5" r="2.2" fill="#fff"/><circle cx="79.5" cy="75.5" r="2.2" fill="#fff"/></g></g>
+  <circle cx="33" cy="93" r="6" fill="#ff2e6a" opacity=".35"/><circle cx="87" cy="93" r="6" fill="#ff2e6a" opacity=".35"/>
+  <path class="mouth" d="M52 95Q60 103 68 95" fill="none" stroke="#17181c" stroke-width="3.5" stroke-linecap="round"/>
+  </g></svg>
+</div>
+
 <footer class="band" style="padding-block:28px">
   <div class="wrap">
     <a class="logo" href="#top">DY SHOP 3D</a>
@@ -564,6 +622,7 @@ function add(id) {
   const b = $('cartbtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   const it = findItem(id);
   toast(`„${it ? it.title : 'Изделието'}“ е в кошницата`);
+  busyB = false; buddy.classList.remove('sleep','wave','spin','dance','printing'); act('jump', 1450); say(['Супер избор! 🛒','Уии, още едно! 🎉','Ще го отпечатам с удоволствие 😄'][Math.floor(Math.random()*3)], 2600);
 }
 let tt;
 function toast(t) {
@@ -662,6 +721,56 @@ function openCart() { renderCart(); $('cart').showModal(); }
 $('cartbtn').addEventListener('click', openCart);
 $('cart-x').addEventListener('click', () => $('cart').close());
 $('cart').addEventListener('click', e => { if (e.target === $('cart')) $('cart').close(); });
+/* ---------- Слойчо ---------- */
+const buddy = $('buddy'), bubble = $('bubble');
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let bt, busyB = false, idle = 0;
+function say(t, ms = 4200) { bubble.textContent = t; bubble.classList.add('on'); clearTimeout(bt); bt = setTimeout(() => bubble.classList.remove('on'), ms); }
+function act(name, ms) {
+  if (busyB) return; busyB = true; idle = 0;
+  buddy.classList.remove('sleep');
+  buddy.classList.add(name);
+  setTimeout(() => { buddy.classList.remove(name); busyB = false; }, ms);
+}
+const tricks = [
+  () => act('wave', 1900),
+  () => act('jump', 1450),
+  () => act('spin', 1050),
+  () => act('dance', 3050),
+  () => { act('printing', 2600); say('Печатам слой по слой… 🧱', 2600); }
+];
+const tips = [
+  'Аз съм Слойчо и печатам слой по слой 😄',
+  'Харесва ли ти нещо? Натисни „Добави в кошницата“!',
+  'Мога да печатам до 4 цвята наведнъж 🎨',
+  'Имаш идея? Пиши ми от „Направи поръчка“.',
+  'Счупено копче? Мога да ти отпечатам ново 🔧',
+  'Гъделичкаш ме! 🤭'
+];
+let tipN = 0;
+function poke() {
+  const trick = tricks[Math.floor(Math.random() * tricks.length)];
+  busyB = false; ['wave','jump','spin','dance','printing','sleep'].forEach(c => buddy.classList.remove(c));
+  trick();
+  if (!buddy.classList.contains('printing')) say(tips[tipN++ % tips.length]);
+}
+buddy.addEventListener('click', poke);
+buddy.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+/* очите следят мишката */
+addEventListener('pointermove', e => {
+  if (busyB) return;
+  const r = buddy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+  buddy.querySelector('.pup').style.transform = `translate(${(dx / d * 3).toFixed(1)}px,${(dy / d * 3).toFixed(1)}px)`;
+}, { passive: true });
+setTimeout(() => { buddy.classList.add('in'); if (!still) setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм Слойчо 👋'); }, 700); }, 1200);
+if (!still) setInterval(() => {
+  if (document.hidden || $('cart').open) return;
+  idle += 9;
+  if (idle >= 45) { if (!busyB) buddy.classList.add('sleep'); return; }   /* заспива, ако никой не го закача */
+  if (!busyB && Math.random() < .55) tricks[Math.floor(Math.random() * tricks.length)]();
+}, 9000);
+addEventListener('scroll', () => { if (buddy.classList.contains('sleep')) { buddy.classList.remove('sleep'); idle = 0; say('А? Не спях! 😳', 2500); } }, { passive: true });
+
 /* първо рисуване, после истинските данни */
 render({ items: [], prices: [], colors: [], contacts: {} });
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(render).catch(() => {});
