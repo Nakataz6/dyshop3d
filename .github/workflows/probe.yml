@@ -1,0 +1,16 @@
+name: probe
+on:
+  push:
+    paths: ['.github/workflows/probe.yml']
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          T=dyprobe$RANDOM$RANDOM
+          H=$(curl -s -i -X POST -H 'Origin: https://nakataz6.github.io' -H 'Content-Type: text/plain;charset=UTF-8' --data 'dy1.test' https://ntfy.sh/$T | tr -d '\r' | grep -iE '^(HTTP|access-control)|"id"' | tr '\n' ' ')
+          echo "::notice::POST $H"
+          O=$(curl -s -i -X OPTIONS -H 'Origin: https://nakataz6.github.io' -H 'Access-Control-Request-Method: POST' https://ntfy.sh/$T | tr -d '\r' | grep -iE '^(HTTP|access-control)' | tr '\n' ' ')
+          echo "::notice::OPTIONS $O"
+          G=$(curl -s -i -H 'Origin: https://nakataz6.github.io' "https://ntfy.sh/$T/json?poll=1&since=1h" | tr -d '\r' | grep -iE '^(HTTP|access-control)|event' | tr '\n' ' ')
+          echo "::notice::GET $G"
