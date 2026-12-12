@@ -114,7 +114,8 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
           <div style="display:grid;gap:12px">
             <label for="i-title">Име<input id="i-title" placeholder="напр. Дракон"></label>
             <label for="i-details">Материал, размер, цветове<input id="i-details" placeholder="напр. PLA, 9 см, 2 цвята"></label>
-            <label for="i-price">Цена (по желание)<input id="i-price" placeholder="напр. 6 €"></label>
+            <label for="i-price">Цена<input id="i-price" placeholder="напр. 6" inputmode="decimal"></label>
+            <label class="bar" style="font-weight:600"><input type="checkbox" id="i-buy" checked> Може да се добави в кошницата</label>
           </div>
         </div>
         <label for="i-desc">Описание (по желание)<textarea id="i-desc" placeholder="Кратко за изделието"></textarea></label>
@@ -276,7 +277,7 @@ function renderItems() {
   $('ilist').innerHTML = data.items.length ? data.items.map((it, k) => `
     <div class="it">
       ${it.img ? `<img src="${esc(imgSrc(it))}" alt="">` : '<div class="ph"></div>'}
-      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}</span></div>
+      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}${it.buy === false ? ' · без кошница' : ''}</span></div>
       <div class="acts">
         <button class="sm ghost" data-a="up" data-k="${k}" aria-label="Нагоре" ${k ? '' : 'disabled'}>↑</button>
         <button class="sm ghost" data-a="down" data-k="${k}" aria-label="Надолу" ${k < data.items.length - 1 ? '' : 'disabled'}>↓</button>
@@ -287,7 +288,7 @@ function renderItems() {
 }
 function resetForm() {
   editing = null; photo = null; $('file').value = '';
-  ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = '');
+  ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = ''); $('i-buy').checked = true;
   showPhoto(''); $('ftitle').textContent = 'Ново изделие'; $('save-item').textContent = 'Качи на сайта'; $('cancel-edit').hidden = true;
 }
 $('cancel-edit').addEventListener('click', resetForm);
@@ -320,6 +321,7 @@ $('save-item').addEventListener('click', () => {
     it.details = $('i-details').value.trim();
     it.price = $('i-price').value.trim();
     it.desc = $('i-desc').value.trim();
+    if ($('i-buy').checked) delete it.buy; else it.buy = false;
     if (!editing) data.items.unshift(it);
     await saveData((editing ? 'Промяна: ' : 'Ново изделие: ') + title);
     resetForm(); renderItems();
@@ -331,7 +333,7 @@ $('ilist').addEventListener('click', e => {
   const k = +b.dataset.k, it = data.items[k];
   if (b.dataset.a === 'edit') {
     editing = it.id; photo = null;
-    $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || '';
+    $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || ''; $('i-buy').checked = it.buy !== false;
     showPhoto(imgSrc(it)); $('ftitle').textContent = 'Промяна: ' + it.title; $('save-item').textContent = 'Запази промените'; $('cancel-edit').hidden = false;
     $('ftitle').scrollIntoView({ behavior: 'smooth' });
     return;
