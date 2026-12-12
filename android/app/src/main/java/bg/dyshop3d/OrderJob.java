@@ -95,6 +95,21 @@ public class OrderJob extends JobService {
         schedule(c);
     }
 
+    /** Сайтът (докато приложението е отворено) е видял нова промяна – показваме известие веднага, ако още не е показано. */
+    static void fromWeb(Context c, String id, String st) {
+        SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        try {
+            JSONObject t = new JSONObject(sp.getString("track", "{}"));
+            JSONObject me = t.optJSONObject(id);
+            if (me == null) { me = new JSONObject().put("s", "new").put("at", System.currentTimeMillis()); t.put(id, me); }
+            if (st.equals(me.optString("s"))) return;
+            me.put("s", st);
+            sp.edit().putString("track", t.toString()).apply();
+            String l = label(st);
+            if (l != null) show(c, 100 + Math.abs(id.hashCode() % 1000), "Поръчка #" + id.substring(0, Math.min(6, id.length())).toUpperCase(), "Поръчката ти " + l, "mine");
+        } catch (Exception ignored) { }
+    }
+
     private static String label(String st) {
         switch (st) {
             case "ok": return "приета ✅";

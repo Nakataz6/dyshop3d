@@ -139,7 +139,7 @@ code{background:var(--line);padding:1px 6px;border-radius:6px}
         <div class="bar"><button class="go" id="o-unlock">Отключи</button><button class="ghost sm del" id="o-reset">Забравих паролата</button></div>
       </div>
       <div class="card" id="o-main" hidden>
-        <div class="bar"><h2 style="margin-inline-end:auto">Поръчки</h2><button class="ghost sm" id="o-ref">↻ Обнови</button></div>
+        <div class="bar"><h2 style="margin-inline-end:auto">Поръчки</h2><button class="ghost sm" id="o-note" hidden>🔔 Известия</button><button class="ghost sm" id="o-ref">↻ Обнови</button></div>
         <div class="filt" id="o-filt"></div>
         <div class="olist" id="olist"></div>
       </div>
@@ -548,7 +548,7 @@ async function loadOrders(quiet) {
     if (!quiet) { const f = await fetchOrdersFile(); mergeInto(f, ords); ords = f; }
     let n = 0; try { n = await pollNtfy(); } catch {}
     await decryptAll(); renderOrders();
-    if (n) { if (quiet) say(n === 1 ? 'Нова поръчка!' : n + ' нови поръчки!', 'ok'); await saveOrders('Нови поръчки: ' + n); }
+    if (n) { if (quiet) say(n === 1 ? 'Нова поръчка!' : n + ' нови поръчки!', 'ok'); if (quiet && noteOn()) adminNote(n); await saveOrders('Нови поръчки: ' + n); }
   } catch (e) { if (!quiet) say('Поръчките не се заредиха (' + (e.message || 'грешка') + ').', 'err'); }
 }
 async function decryptAll() {
@@ -597,7 +597,25 @@ $('olist').addEventListener('click', async e => {
   ords.list = ords.list.filter(o => o.id !== id); ords.gone = [...ords.gone, id].slice(-300); renderOrders();
   run('Изтривам...', () => saveOrders('Изтрита поръчка'), 'Изтрита.');
 });
-setInterval(() => { if (!document.hidden && data && data.orders && okey && !busy) loadOrders(true); }, 60000);
+/* известия в браузъра на компютъра (в приложението ги прави самото приложение) */
+const WN = 'Notification' in window && 'serviceWorker' in navigator && !window.DYApp;
+const noteOn = () => WN && Notification.permission === 'granted' && localStorage.getItem('dy_anote') === '1';
+async function adminNote(n) {
+  const t = n === 1 ? '🛒 Нова поръчка!' : '🛒 ' + n + ' нови поръчки!', o = { body: 'Отвори DY Контрол, за да я видиш.', icon: 'icon-192.png', tag: 'dy-orders', renotify: true, data: { url: 'admin.html#orders' } };
+  try { const r = await navigator.serviceWorker.register('sw.js'); await r.showNotification(t, o); }
+  catch { try { new Notification(t, o).onclick = () => focus(); } catch {} }
+}
+function paintNote() { $('o-note').hidden = !WN; $('o-note').textContent = noteOn() ? '🔔 Известия: вкл.' : '🔕 Включи известия'; $('o-note').classList.toggle('go', noteOn()); }
+$('o-note').addEventListener('click', async () => {
+  if (noteOn()) { localStorage.setItem('dy_anote', '0'); paintNote(); say('Известията са изключени.', 'ok'); return; }
+  if (Notification.permission === 'denied') { say('Известията са спрени за сайта: натисни 🔒 до адреса → Известия → Разреши.', 'err'); return; }
+  if (await Notification.requestPermission() !== 'granted') { say('Без разрешение не мога да пращам известия.', 'err'); return; }
+  localStorage.setItem('dy_anote', '1'); paintNote();
+  try { const r = await navigator.serviceWorker.register('sw.js'); await r.showNotification('DY Контрол 🔔', { body: 'Известията са включени! Ще ти кажа, когато дойде нова поръчка (докато DY Контрол е отворен, може и в друг раздел).', icon: 'icon-192.png' }); } catch {}
+  say('Известията са включени. Остави DY Контрол отворен (може в друг раздел).', 'ok');
+});
+paintNote();
+setInterval(() => { if ((!document.hidden || noteOn()) && data && data.orders && okey && !busy) loadOrders(true); }, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && data && data.orders && okey && !busy) loadOrders(true); });
 const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
 addEventListener('hashchange', toOrders); toOrders();

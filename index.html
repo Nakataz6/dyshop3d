@@ -954,6 +954,29 @@ const spy = new IntersectionObserver(es => es.forEach(e => {
 document.querySelector('.hero').id = 'top-hero';
 tabs[0].dataset.tab = 'top-hero';
 
+/* ---------- известия в браузъра (докато сайтът е отворен, дори в друг раздел) ---------- */
+const WN = 'Notification' in window && 'serviceWorker' in navigator;
+const webOn = () => WN && !(window.DYApp && DYApp.notifyState) && Notification.permission === 'granted' && !!store('dy_wnote');
+const TELLC = { ok: 'е приета ✅', print: 'се печата 🖨️', ready: 'е готова за получаване 🎁', sent: 'е изпратена 📦', done: 'е предадена. Благодарим! 💜', no: 'е отказана' };
+async function swReg() { try { return await navigator.serviceWorker.register('sw.js'); } catch { return null; } }
+async function showNote(title, body, url) {
+  const o = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: title, data: { url } };
+  const r = await swReg();
+  if (r) try { await r.showNotification(title, o); return; } catch {}
+  try { const n = new Notification(title, o); n.onclick = () => { focus(); location.href = url; }; } catch {}
+}
+async function webBell() {
+  if (!WN) { toast('Този браузър не поддържа известия. На телефона ползвай приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000); return; }
+  if (webOn()) { toast('Известията са включени 🔔 Идват, докато сайтът е отворен (може и в друг раздел).', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 6000); return; }
+  if (Notification.permission === 'denied') { toast('Известията са спрени за сайта. Натисни 🔒 до адреса горе → Известия → Разреши.', 'OK', () => {}, 8000); return; }
+  const p = await Notification.requestPermission();
+  if (p !== 'granted') { toast('Без разрешение не мога да пращам известия.', 'OK', () => {}); return; }
+  store('dy_wnote', true); dyNotify();
+  showNote('DY SHOP 3D 🔔', 'Известията са включени! Ще ти кажа, когато поръчката ти е приета, готова или изпратена.', './#mine');
+  toast('Готово! 🔔 Известията идват, докато сайтът е отворен. На телефона – и когато е затворен, с приложението.', 'OK', () => {}, 7000);
+}
+if (webOn()) swReg();
+
 /* ---------- моите поръчки (номерата се пазят само на това устройство) ---------- */
 const MST = { new: ['Получена', 1], ok: ['Приета ✅', 2], print: ['Печата се 🖨️', 3], ready: ['Готова 🎁', 4], sent: ['Изпратена 📦', 4], done: ['Предадена 💜', 5], no: ['Отказана', 0], gone: ['Приключена', 5] };
 let mine = store('dy_orders') || [];
@@ -970,6 +993,10 @@ async function renderMine(fetchIt) {
   if (fetchIt !== false) try {
     const j = await (await fetch('orders.json?t=' + Date.now(), { cache: 'no-store' })).json();
     (j.list || []).forEach(o => st[o.id] = o.st || 'new'); (j.gone || []).forEach(id => st[id] = 'gone');
+    const prev = store('dy_mst') || {};
+    if (window.DYApp && DYApp.orderStatus) mine.forEach(o => { if (st[o.id]) try { DYApp.orderStatus(o.id, st[o.id]); } catch {} });
+    if (webOn()) mine.forEach(o => { const c = st[o.id], b = prev[o.id]; if (b && c && c !== b && TELLC[c]) showNote('Поръчка #' + (o.no || o.id.slice(0, 6).toUpperCase()), 'Поръчката ти ' + TELLC[c], './#mine'); });
+    store('dy_mst', Object.fromEntries(mine.map(o => [o.id, st[o.id] || 'new'])));
     renderMine.last = st;
   } catch { st = renderMine.last || {}; } else st = renderMine.last || {};
   $('mlist').innerHTML = mine.map(o => {
@@ -984,7 +1011,11 @@ renderMine(false); renderMine();
 const inApp = () => !!(window.DYApp && DYApp.notifyState);
 window.dyNotify = () => {
   const hb = $('hbell');
-  if (!inApp()) { hb.title = 'Известия – в приложението DY SHOP 3D'; return; }
+  if (!inApp()) {
+    const on = webOn(); hb.classList.toggle('on', on); hb.setAttribute('aria-pressed', on);
+    hb.title = on ? 'Известията са включени' : 'Включи известия за поръчките';
+    return;
+  }
   const on = DYApp.notifyState() === 'on';
   hb.classList.toggle('on', on); hb.classList.toggle('off', !on); hb.setAttribute('aria-pressed', on);
   hb.setAttribute('aria-label', on ? 'Известията са включени' : 'Известията са изключени – натисни, за да ги включиш');
@@ -993,12 +1024,12 @@ window.dyNotify = () => {
 };
 $('bell').addEventListener('click', () => { try { DYApp.notifySettings(); } catch {} });
 $('hbell').addEventListener('click', () => {
-  if (!inApp()) { toast('Известия за поръчките идват в приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000); return; }
+  if (!inApp()) { webBell(); return; }
   if (DYApp.notifyState() === 'on') toast('Известията са включени 🔔 Ще ти кажа, когато поръчката е приета, готова или изпратена.', 'Настрой', () => DYApp.notifySettings(), 5000);
   else DYApp.notifySettings();
 });
 dyNotify();
-setInterval(() => { if (!document.hidden && mine.length) renderMine(); }, 120000);
+setInterval(() => { if (mine.length && (!document.hidden || webOn())) renderMine(); }, 45000);
 if (location.hash === '#mine') setTimeout(() => $('mine').scrollIntoView(), 600);
 
 /* ---------- DY ---------- */

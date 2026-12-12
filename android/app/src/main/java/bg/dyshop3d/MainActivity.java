@@ -194,6 +194,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int version() { return BuildConfig.VERSION_CODE; }
 
+        @JavascriptInterface
+        public void orderStatus(String id, String st) {
+            if (id != null && st != null && id.matches("[A-Za-z0-9]{1,32}") && st.matches("[a-z]{1,10}")) OrderJob.fromWeb(c, id, st);
+        }
+
         /** "on" – известията са разрешени, "off" – не са. */
         @JavascriptInterface
         public String notifyState() {
@@ -470,6 +475,8 @@ public class MainActivity extends Activity {
         super.onResume();
         // ако е стояло на заден план над 5 минути – презареждаме, за да се видят новите изделия
         refreshNotify();
+        final Context app = getApplicationContext();
+        new Thread(() -> { try { OrderJob.checkTracked(app); } catch (Exception ignored) { } }).start();   // веднага при отваряне
         if (pausedAt > 0 && SystemClock.uptimeMillis() - pausedAt > 5 * 60 * 1000 && pending == null) web.reload();
     }
 
