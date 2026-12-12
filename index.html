@@ -967,7 +967,11 @@ async function showNote(title, body, url) {
 }
 async function webBell() {
   if (!WN) { toast('Този браузър не поддържа известия. На телефона ползвай приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000); return; }
-  if (webOn()) { toast('Известията са включени 🔔 Идват, докато сайтът е отворен (може и в друг раздел).', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 6000); return; }
+  if (webOn()) {
+    showNote('DY SHOP 3D 🔔', 'Пробно известие – работи! ' + (mine.length ? 'Ще ти кажа, когато поръчката ти смени състоянието.' : 'Известия идват за поръчки, пуснати от това устройство.'), './#mine');
+    toast('Пратих пробно известие 🔔 Ако не излезе, в Windows: Настройки → Система → Известия → Google Chrome → Вкл. и изключи „Не безпокойте“.', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 12000);
+    return;
+  }
   if (Notification.permission === 'denied') { toast('Известията са спрени за сайта. Натисни 🔒 до адреса горе → Известия → Разреши.', 'OK', () => {}, 8000); return; }
   const p = await Notification.requestPermission();
   if (p !== 'granted') { toast('Без разрешение не мога да пращам известия.', 'OK', () => {}); return; }

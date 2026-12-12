@@ -601,13 +601,16 @@ $('olist').addEventListener('click', async e => {
 const WN = 'Notification' in window && 'serviceWorker' in navigator && !window.DYApp;
 const noteOn = () => WN && Notification.permission === 'granted' && localStorage.getItem('dy_anote') === '1';
 async function adminNote(n) {
-  const t = n === 1 ? '🛒 Нова поръчка!' : '🛒 ' + n + ' нови поръчки!', o = { body: 'Отвори DY Контрол, за да я видиш.', icon: 'icon-192.png', tag: 'dy-orders', renotify: true, data: { url: 'admin.html#orders' } };
+  const t = n === 0 ? '🔔 Пробно известие' : n === 1 ? '🛒 Нова поръчка!' : '🛒 ' + n + ' нови поръчки!', o = { body: 'Отвори DY Контрол, за да я видиш.', icon: 'icon-192.png', tag: 'dy-orders', renotify: true, data: { url: 'admin.html#orders' } };
   try { const r = await navigator.serviceWorker.register('sw.js'); await r.showNotification(t, o); }
   catch { try { new Notification(t, o).onclick = () => focus(); } catch {} }
 }
 function paintNote() { $('o-note').hidden = !WN; $('o-note').textContent = noteOn() ? '🔔 Известия: вкл.' : '🔕 Включи известия'; $('o-note').classList.toggle('go', noteOn()); }
 $('o-note').addEventListener('click', async () => {
-  if (noteOn()) { localStorage.setItem('dy_anote', '0'); paintNote(); say('Известията са изключени.', 'ok'); return; }
+  if (noteOn()) {
+    if ($('o-note').dataset.sure !== '1') { $('o-note').dataset.sure = '1'; adminNote(0); say('Пратих пробно известие. Ако не излезе: Windows → Настройки → Система → Известия → Google Chrome → Вкл. Натисни бутона пак до 5 сек., за да изключиш известията.', 'ok'); setTimeout(() => { $('o-note').dataset.sure = ''; }, 5000); return; }
+    localStorage.setItem('dy_anote', '0'); paintNote(); say('Известията са изключени.', 'ok'); return;
+  }
   if (Notification.permission === 'denied') { say('Известията са спрени за сайта: натисни 🔒 до адреса → Известия → Разреши.', 'err'); return; }
   if (await Notification.requestPermission() !== 'granted') { say('Без разрешение не мога да пращам известия.', 'err'); return; }
   localStorage.setItem('dy_anote', '1'); paintNote();
