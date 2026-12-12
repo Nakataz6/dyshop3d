@@ -961,15 +961,15 @@ const TELLC = { ok: 'е приета ✅', print: 'се печата 🖨️', r
 async function swReg() { try { return await navigator.serviceWorker.register('sw.js'); } catch { return null; } }
 async function showNote(title, body, url) {
   const o = { body, icon: 'icon-192.png', badge: 'icon-192.png', tag: title, data: { url } };
-  const r = await swReg();
-  if (r) try { await r.showNotification(title, o); return; } catch {}
-  try { const n = new Notification(title, o); n.onclick = () => { focus(); location.href = url; }; } catch {}
+  const r = await swReg(); let err = r ? '' : 'sw';
+  if (r) try { await r.showNotification(title, o); return 'ok'; } catch (e) { err = e.message; }
+  try { const n = new Notification(title, o); n.onclick = () => { focus(); location.href = url; }; return 'ok'; } catch (e) { return 'грешка: ' + (e.message || err); }
 }
 async function webBell() {
   if (!WN) { toast('Този браузър не поддържа известия. На телефона ползвай приложението DY SHOP 3D 🔔', 'Изтегли', () => { location.href = 'app.html'; }, 6000); return; }
   if (webOn()) {
-    showNote('DY SHOP 3D 🔔', 'Пробно известие – работи! ' + (mine.length ? 'Ще ти кажа, когато поръчката ти смени състоянието.' : 'Известия идват за поръчки, пуснати от това устройство.'), './#mine');
-    toast('Пратих пробно известие 🔔 Ако не излезе, в Windows: Настройки → Система → Известия → Google Chrome → Вкл. и изключи „Не безпокойте“.', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 12000);
+    const res = await showNote('DY SHOP 3D 🔔', 'Пробно известие – работи! ' + (mine.length ? 'Ще ти кажа, когато поръчката ти смени състоянието.' : 'Известия идват за поръчки, пуснати от това устройство.'), './#mine');
+    toast(res === 'ok' ? 'Chrome пусна пробното известие ✓ Ако не го виждаш долу вдясно, спира го Windows: Настройки → Система → Известия → включи „Известия“ и Google Chrome, изключи „Не безпокойте“.' : 'Известието не тръгна (' + res + '). Пиши ми този текст.', 'Изключи', () => { store('dy_wnote', false); dyNotify(); toast('Известията са изключени.', 'OK', () => {}); }, 15000);
     return;
   }
   if (Notification.permission === 'denied') { toast('Известията са спрени за сайта. Натисни 🔒 до адреса горе → Известия → Разреши.', 'OK', () => {}, 8000); return; }
