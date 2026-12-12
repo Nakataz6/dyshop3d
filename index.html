@@ -275,6 +275,54 @@ dialog.prod[open]{animation:pop .22s ease-out}
 #buddy.printing .print i:nth-child(2){animation-delay:.35s}#buddy.printing .print i:nth-child(3){animation-delay:.7s}#buddy.printing .print i:nth-child(4){animation-delay:1.05s}
 @keyframes layer{to{transform:none}}
 #buddy.printing .pup{transform:translate(4px,4px)}
+
+/* чат с DY */
+#chat{position:fixed;left:108px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:35;width:min(390px,calc(100vw - 124px));height:min(560px,calc(100dvh - 40px));display:flex;flex-direction:column;background:#14151af5;backdrop-filter:blur(14px);border:1px solid #8f7bff55;border-radius:22px;box-shadow:0 18px 50px #000c,0 0 40px #7c5cff33;overflow:hidden;transform-origin:0 100%;animation:chatIn .28s cubic-bezier(.3,1.4,.5,1)}
+#chat[hidden]{display:none}
+@keyframes chatIn{from{opacity:0;transform:scale(.85) translateY(20px)}}
+#chat .ct{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);background:linear-gradient(135deg,#5f8bff22,#7c5cff22)}
+#chat .av{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#b9c6ff,#6f7bff 45%,#5a35d6);display:grid;place-items:center;flex:none;box-shadow:0 0 14px #7c5cff88}
+#chat .av i{display:flex;gap:5px}#chat .av i b{width:8px;height:9px;border-radius:50%;background:#fff;position:relative}#chat .av i b::after{content:"";position:absolute;width:4px;height:4px;border-radius:50%;background:#17181c;left:3px;top:3px}
+#chat .ct div{flex:1}#chat .ct strong{display:block;font:800 16px Unbounded,sans-serif}#chat .ct small{color:#4cc985;font-weight:700;font-size:12px}#chat .ct small::before{content:"● "}
+#chat .cx{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:16px;cursor:pointer}
+#cmsgs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.cm{max-width:88%;padding:10px 13px;border-radius:16px;font-size:15px;line-height:1.45;white-space:pre-line;animation:cmIn .2s ease-out}
+@keyframes cmIn{from{opacity:0;transform:translateY(6px)}}
+.cm.dy{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px;align-self:flex-start}
+.cm.me{background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+.cm .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.cm .acts button{border:1px solid #8f7bff77;background:#7c5cff1f;color:var(--hot2);font:800 13px Manrope,sans-serif;border-radius:999px;padding:7px 12px;cursor:pointer}
+.cprods{display:grid;gap:8px;margin-top:9px}
+.cp{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:6px;cursor:pointer;text-align:start;color:var(--ink);font:inherit}
+.cp img,.cp .ph{width:52px;height:52px;border-radius:9px;object-fit:cover;background:#2a2c34}
+.cp b{display:block;font-size:14px;line-height:1.25}.cp span{font-size:13px;color:var(--hot2);font-weight:800}
+.cp .pl{width:36px;height:36px;border-radius:50%;border:0;background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;font-size:18px;cursor:pointer}
+.typing{display:flex;gap:4px;padding:14px 16px}.typing i{width:7px;height:7px;border-radius:50%;background:var(--hot2);animation:tdot 1s infinite}.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-4px)}}
+#cchips{display:flex;gap:6px;overflow-x:auto;padding:0 12px 10px;scrollbar-width:none}
+#cchips button{flex:none;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 13px Manrope,sans-serif;border-radius:999px;padding:8px 12px;cursor:pointer}
+#cform{display:flex;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#cform input{min-height:46px;border-radius:999px;padding:10px 16px}
+#cform button{flex:none;width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 0 14px #7c5cff77}
+#buddy .talk{position:absolute;right:-4px;top:18%;width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,#5f8bff,#7c5cff);color:#fff;font-size:13px;display:grid;place-items:center;box-shadow:0 0 12px #7c5cffaa;animation:talkp 2.4s infinite}
+@keyframes talkp{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+body.chatting #buddy .talk,body.chatting #buddy .bubble{display:none}
+#buddy .hap,#buddy .conf{display:none}
+#buddy.happy .hap{display:inline}#buddy.happy .eyes,#buddy.happy .mouth,#buddy.happy .talk{display:none}
+#buddy.happy .body{fill:url(#bud-h)}#buddy.happy .limb{stroke:#ff7a59}
+#buddy.happy svg{filter:drop-shadow(0 0 18px #ffb64899)}
+#buddy.happy .arm{animation:wave .4s ease-in-out infinite alternate}
+#buddy.happy .all{animation:jump .7s ease-in-out 3}
+#buddy.happy .bubble{border-color:#ffb648aa;box-shadow:0 0 24px #ffb64855;font-size:15px}
+#buddy.happy .conf{display:block;position:absolute;inset:0;pointer-events:none}
+#buddy .conf i{position:absolute;left:45%;top:40%;font-style:normal;font-size:16px;opacity:0;animation:conf 1.6s ease-out infinite}
+#buddy .conf i:nth-child(1){--x:-46px;--y:-70px}#buddy .conf i:nth-child(2){--x:40px;--y:-80px;animation-delay:.3s}#buddy .conf i:nth-child(3){--x:-20px;--y:-95px;animation-delay:.6s}#buddy .conf i:nth-child(4){--x:56px;--y:-50px;animation-delay:.9s}#buddy .conf i:nth-child(5){--x:-60px;--y:-30px;animation-delay:1.2s}
+@keyframes conf{0%{opacity:0;transform:none scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1.2) rotate(20deg)}}
+.dyth{width:110px;height:auto;overflow:visible;filter:drop-shadow(0 0 20px #ffb64888)}
+.dyth .arm{transform-origin:101px 86px;animation:wave .4s ease-in-out infinite alternate}
+.dyth .all{transform-origin:60px 140px;animation:jump .7s ease-in-out 3}
+.done .thx{font:800 clamp(20px,5vw,24px)/1.2 Unbounded,sans-serif;background:linear-gradient(90deg,#ffd36b,#ff8a5c,#ff5e8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media(max-width:820px){#chat{left:8px;right:8px;width:auto;bottom:calc(84px + env(safe-area-inset-bottom));height:min(560px,calc(100dvh - 110px))}body.chatting #buddy{opacity:0;pointer-events:none}}
 @media(max-width:820px){#buddy{width:62px;bottom:calc(92px + env(safe-area-inset-bottom));left:8px}}
 </style>
 </head>
@@ -465,25 +513,35 @@ dialog.prod[open]{animation:pop .22s ease-out}
 
 <div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-b" type="button">Виж</button></div>
 
-<div id="buddy" role="button" tabindex="0" aria-label="DY – натисни го">
+<section id="chat" hidden aria-label="Чат с DY">
+  <div class="ct"><span class="av" aria-hidden="true"><i><b></b><b></b></i></span><div><strong>DY</strong><small>онлайн · помощник</small></div><button class="cx" type="button" id="cclose" aria-label="Затвори чата">✕</button></div>
+  <div id="cmsgs" aria-live="polite"></div>
+  <div id="cchips"></div>
+  <form id="cform" autocomplete="off"><input id="cin" placeholder="Питай DY нещо…" aria-label="Съобщение до DY" maxlength="300"><button type="submit" aria-label="Изпрати"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5v6.6l12 1.9-12 1.9z"/></svg></button></form>
+</section>
+
+<div id="buddy" role="button" tabindex="0" aria-label="DY – натисни, за да го питаш нещо">
+  <span class="talk" aria-hidden="true">💬</span>
   <div class="bubble" id="bubble" aria-live="polite"></div>
   <span class="z">z</span><span class="z">z</span>
   <div class="print" aria-hidden="true"><i style="background:#2ec4b6"></i><i style="background:#ffc83d"></i><i style="background:#7c5cff"></i><i style="background:#f1eee8"></i></div>
-  <svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="bud-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9c6ff"/><stop offset=".45" stop-color="#6f7bff"/><stop offset="1" stop-color="#5a35d6"/></radialGradient><clipPath id="bud-c"><circle cx="60" cy="84" r="44"/></clipPath></defs>
+  <svg viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="bud-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#b9c6ff"/><stop offset=".45" stop-color="#6f7bff"/><stop offset="1" stop-color="#5a35d6"/></radialGradient><radialGradient id="bud-h" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb648"/><stop offset="1" stop-color="#ff5e8a"/></radialGradient><clipPath id="bud-c"><circle cx="60" cy="84" r="44"/></clipPath></defs>
   <ellipse cx="60" cy="144" rx="30" ry="4.5" fill="#000" opacity=".3"/>
   <g class="all">
   <path d="M60 30C60 18 72 18 70 8 69 3 63 3 64 8" fill="none" stroke="#2ec4b6" stroke-width="4.5" stroke-linecap="round"/>
   <rect x="47" y="28" width="26" height="14" rx="4" fill="#2b2d35"/><rect x="47" y="28" width="26" height="5" rx="2.5" fill="#3d404a"/><circle cx="67" cy="35" r="2" fill="#2ec4b6"/>
-  <path d="M19 88C8 92 6 104 12 110" fill="none" stroke="#5b46e6" stroke-width="8" stroke-linecap="round"/>
-  <g class="arm"><path d="M101 86C112 82 116 70 112 62" fill="none" stroke="#5b46e6" stroke-width="8" stroke-linecap="round"/></g>
+  <path class="limb" d="M19 88C8 92 6 104 12 110" fill="none" stroke="#5b46e6" stroke-width="8" stroke-linecap="round"/>
+  <g class="arm"><path class="limb" d="M101 86C112 82 116 70 112 62" fill="none" stroke="#5b46e6" stroke-width="8" stroke-linecap="round"/></g>
   <rect x="40" y="122" width="16" height="16" rx="6" fill="#2b2d35"/><rect x="64" y="122" width="16" height="16" rx="6" fill="#2b2d35"/>
-  <circle cx="60" cy="84" r="44" fill="url(#bud-g)"/>
+  <circle class="body" cx="60" cy="84" r="44" fill="url(#bud-g)"/>
   <g clip-path="url(#bud-c)" stroke="#fff" stroke-opacity=".16" stroke-width="2"><path d="M10 104h100M10 111h100M10 118h100M10 125h100"/></g>
   <g class="eyes"><ellipse cx="45" cy="76" rx="11" ry="12.5" fill="#fff"/><ellipse cx="75" cy="76" rx="11" ry="12.5" fill="#fff"/>
   <g class="pup"><circle cx="47" cy="78" r="6.5" fill="#17181c"/><circle cx="77" cy="78" r="6.5" fill="#17181c"/><circle cx="49.5" cy="75.5" r="2.2" fill="#fff"/><circle cx="79.5" cy="75.5" r="2.2" fill="#fff"/></g></g>
   <circle cx="33" cy="93" r="6" fill="#ff2e6a" opacity=".35"/><circle cx="87" cy="93" r="6" fill="#ff2e6a" opacity=".35"/>
-  <path d="M52 95Q60 103 68 95" fill="none" stroke="#17181c" stroke-width="3.5" stroke-linecap="round"/>
+  <path class="mouth" d="M52 95Q60 103 68 95" fill="none" stroke="#17181c" stroke-width="3.5" stroke-linecap="round"/>
+  <g class="hap"><path d="M35 79Q45 67 55 79M65 79Q75 67 85 79" fill="none" stroke="#17181c" stroke-width="4.5" stroke-linecap="round"/><path d="M46 92Q60 116 74 92Z" fill="#17181c"/><path d="M53 104Q60 99 67 104Q60 110 53 104Z" fill="#ff5e8a"/></g>
   </g></svg>
+  <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
 <script>
@@ -753,8 +811,19 @@ async function sendOnline(obj) {
   remember(j.id, no, obj.k);
   return no;
 }
+const THX_SVG = `<svg class="dyth" viewBox="0 0 120 150" aria-hidden="true"><defs><radialGradient id="thx-g" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffb648"/><stop offset="1" stop-color="#ff5e8a"/></radialGradient></defs>
+<ellipse cx="60" cy="144" rx="30" ry="4.5" fill="#000" opacity=".3"/><g class="all">
+<path d="M60 30C60 18 72 18 70 8 69 3 63 3 64 8" fill="none" stroke="#2ec4b6" stroke-width="4.5" stroke-linecap="round"/>
+<rect x="47" y="28" width="26" height="14" rx="4" fill="#2b2d35"/><circle cx="67" cy="35" r="2" fill="#2ec4b6"/>
+<path d="M19 88C8 92 6 104 12 110" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round"/>
+<g class="arm"><path d="M101 86C112 82 116 70 112 62" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round"/></g>
+<rect x="40" y="122" width="16" height="16" rx="6" fill="#2b2d35"/><rect x="64" y="122" width="16" height="16" rx="6" fill="#2b2d35"/>
+<circle cx="60" cy="84" r="44" fill="url(#thx-g)"/>
+<path d="M35 79Q45 67 55 79M65 79Q75 67 85 79" fill="none" stroke="#17181c" stroke-width="4.5" stroke-linecap="round"/>
+<circle cx="33" cy="93" r="6" fill="#ff2e6a" opacity=".45"/><circle cx="87" cy="93" r="6" fill="#ff2e6a" opacity=".45"/>
+<path d="M46 92Q60 116 74 92Z" fill="#17181c"/><path d="M53 104Q60 99 67 104Q60 110 53 104Z" fill="#ff5e8a"/></g></svg>`;
 function doneHTML(no, tel) {
-  return `<div class="done"><div class="ok">✓</div><h3 style="font-size:22px">Поръчката е изпратена!</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p>${no ? '<p class="mute" style="font-size:14px">Можеш да следиш състоянието ѝ в „Моите поръчки“ на сайта' + (window.DYApp ? ' – и ще ти дойде известие, когато я изпратя 📦' : '') + '.</p>' : ''}</div>`;
+  return `<div class="done">${THX_SVG}<p class="thx">Благодарим за поръчката!</p><h3 style="font-size:18px">Поръчката е изпратена ✓</h3>${no ? `<p class="mute">Номер на поръчката</p><code>#${esc(no)}</code>` : ''}<p class="mute">Ще ти се обадя${tel ? ' на ' + esc(tel) : ''}, за да потвърдим цена и срок.</p>${no ? '<p class="mute" style="font-size:14px">Можеш да следиш състоянието ѝ в „Моите поръчки“ на сайта' + (window.DYApp ? ' – и ще ти дойде известие, когато я изпратя 📦' : '') + '.</p>' : ''}</div>`;
 }
 async function copy(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 function renderSend() {
@@ -780,7 +849,7 @@ $('send').addEventListener('click', async e => {
       const no = await sendOnline({ k: 'cart', n: v('c-name'), p: v('c-tel'), t });
       cart = []; saveCart(); paintCart(); $('c-note').value = '';
       $('cart-foot').hidden = true; $('cart-body').innerHTML = doneHTML(no, v('c-tel'));
-      buddyCheer(['Ура! Поръчката е при мен 🎉', 'Благодаря! Захващам се 🧱']);
+      celebrate();
     } catch (err) {
       a.disabled = false; a.textContent = 'Изпрати поръчката';
       $('cart-msg').textContent = err.message === 'long' ? 'Бележката е твърде дълга – съкрати я.' : 'Не успях да изпратя. Провери интернета и опитай пак, или прати поръчката по долните начини.';
@@ -808,7 +877,9 @@ const steps = [
   ['Получаваш', 'Взимаш го лично или го изпращам с куриер до теб.']
 ];
 $('steps').innerHTML = steps.map(([t, d], k) => `<div class="step"><div class="n">${k + 1}</div><h3 style="font-size:18px">${t}</h3><p>${d}</p></div>`).join('');
+let priceList = [];
 function renderPrices(prices) {
+  priceList = prices;
   const n = prices.length;
   $('plist').innerHTML = prices.map((p, k) => `<div class="prow"><b>${esc(p.name)}</b><span class="v">${esc(prc(p.price))}</span><div class="barx"><i style="width:${Math.round(15 + 85 * (n > 1 ? k / (n - 1) : 1))}%"></i></div>${p.size ? `<small>Размер: ${esc(p.size)}</small>` : ''}</div>`).join('');
 }
@@ -866,7 +937,7 @@ async function sendPersonal(v) {
   try {
     const no = await sendOnline({ k: 'custom', n: v('o-name'), p: v('o-tel'), t: text });
     $('f').innerHTML = doneHTML(no, v('o-tel'));
-    buddyCheer(['Ура! Поръчката е при мен 🎉', 'Страхотна идея! 💡']);
+    celebrate();
   } catch (err) {
     b.disabled = false; b.textContent = 'Изпрати поръчката';
     showText(err.message === 'long' ? 'Описанието е твърде дълго – съкрати го или копирай съобщението.' : 'Не успях да изпратя. Опитай пак, или копирай съобщението и ми го прати.');
@@ -941,12 +1012,20 @@ function act(name, ms) {
   setTimeout(() => { buddy.classList.remove(name); busyB = false; }, ms);
 }
 function reset() { busyB = false; ['wave', 'jump', 'spin', 'dance', 'printing', 'sleep'].forEach(c => buddy.classList.remove(c)); }
+let happyT;
+function celebrate() {
+  if (typeof closeChat === 'function') closeChat();
+  reset(); clearTimeout(happyT); busyB = true; idle = 0; $('toast').classList.remove('on');
+  buddy.classList.add('in', 'happy');
+  say('Благодарим за поръчката! 💜', 7000);
+  happyT = setTimeout(() => { buddy.classList.remove('happy'); busyB = false; }, 7000);
+}
 function buddyCheer(lines) { reset(); act('jump', 1450); say(lines[Math.floor(Math.random() * lines.length)], 2600); }
 const tricks = [
   () => act('wave', 1900), () => act('jump', 1450), () => act('spin', 1050), () => act('dance', 3050),
   () => { act('printing', 2600); say('Печатам слой по слой… 🧱', 2600); }
 ];
-const tips = ['Аз съм DY и печатам слой по слой 😄', 'Натисни количката на продукт, за да го добавиш!', '♡ запазва продукта в Любими', 'Мога да печатам до 4 цвята наведнъж 🎨', 'Имаш идея? Натисни „Поръчка“.', 'Счупено копче? Мога да отпечатам ново 🔧', 'Гъделичкаш ме! 🤭'];
+const tips = ['Натисни ме и ме питай нещо 💬', 'Аз съм DY и печатам слой по слой 😄', 'Питай ме за цени, цветове или доставка 💬', 'Натисни количката на продукт, за да го добавиш!', '♡ запазва продукта в Любими', 'Мога да печатам до 4 цвята наведнъж 🎨', 'Имаш идея? Натисни „Поръчка“.', 'Счупено копче? Мога да отпечатам ново 🔧', 'Гъделичкаш ме! 🤭'];
 let tipN = 0;
 function poke() {
   reset();
@@ -954,21 +1033,173 @@ function poke() {
   tricks[k]();
   if (k !== 4) say(tips[tipN++ % tips.length]);
 }
-buddy.addEventListener('click', poke);
-buddy.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+buddy.addEventListener('click', () => openChat());
+buddy.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openChat(); } });
 addEventListener('pointermove', e => {
   if (busyB) return;
   const r = buddy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
   buddy.querySelector('.pup').style.transform = `translate(${(dx / d * 3).toFixed(1)}px,${(dy / d * 3).toFixed(1)}px)`;
 }, { passive: true });
-setTimeout(() => { buddy.classList.add('in'); setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋'); }, 700); }, 1200);
+setTimeout(() => { buddy.classList.add('in'); setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋 Натисни ме, ако имаш въпрос.'); }, 700); }, 1200);
 if (!still) setInterval(() => {
-  if (document.hidden || $('cart').open || $('prod').open) return;
+  if (document.hidden || $('cart').open || $('prod').open || !chat.hidden || buddy.classList.contains('happy')) return;
   idle += 9;
   if (idle >= 45) { if (!busyB) buddy.classList.add('sleep'); return; }
   if (!busyB && Math.random() < .55) tricks[Math.floor(Math.random() * tricks.length)]();
 }, 9000);
 addEventListener('scroll', () => { if (buddy.classList.contains('sleep')) { buddy.classList.remove('sleep'); idle = 0; say('А? Не спях! 😳', 2500); } }, { passive: true });
+
+
+/* ---------- чат с DY: отговаря от данните на сайта ---------- */
+const chat = $('chat'), cmsgs = $('cmsgs');
+let chatStarted = false, lastQ = '';
+const norm = t => String(t || '').toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9€#\s]/g, ' ').replace(/\s+/g, ' ').trim();
+const words = t => norm(t).split(' ').filter(w => w.length > 1);
+const stem = w => w.length > 5 ? w.slice(0, Math.max(4, w.length - 2)) : w;
+const has = (t, list) => list.some(k => k.includes(' ') ? t.includes(k) : t.split(' ').some(w => w.startsWith(k)));
+const INT = {
+  hi: ['здрав', 'здрасти', 'хей', 'привет', 'добър ден', 'добро утро', 'добър вечер', 'ехо', 'hello', 'hi', 'ало'],
+  thanks: ['благодар', 'мерси', 'супер', 'браво', 'страхотн', 'готин', 'thanks'],
+  who: ['кой си', 'какво си', 'ти кой', 'как се казваш', 'робот', 'бот', 'изкуствен', ' ai', 'ии'],
+  help: ['помощ', 'какво можеш', 'помогни', 'help'],
+  price: ['цен', 'колко струв', 'струва', 'струват', 'евро', '€', 'лев', 'лв', 'скъп', 'евтин', 'колко е', 'колко са', 'пари'],
+  colors: ['цвят', 'цвет', 'цветов', 'цвят', 'боя', 'шарен', 'многоцвет'],
+  order: ['поръч', 'купя', 'купув', 'взема', 'кошниц', 'заяв', 'как да', 'искам да'],
+  time: ['срок', 'кога', 'колко време', 'колко бързо', 'бързо', 'дни', 'ден', 'готово до', 'спешн'],
+  ship: ['достав', 'еконт', 'спиди', 'куриер', 'пращ', 'изпращ', 'адрес', 'взимане', 'взема лично', 'офис', 'наложен'],
+  custom: ['персонал', 'мой модел', 'по поръчка', 'по мой', 'по моя', 'надпис', 'идея', 'makerworld', 'printables', 'thingiverse', 'stl', 'проект', 'с име', 'по снимка', 'резервн', 'счупен', 'част'],
+  contact: ['контакт', 'телефон', 'вайбър', 'viber', 'инстаграм', 'instagram', 'фейсбук', 'facebook', 'тикток', 'tiktok', 'обадя', 'пиша', 'връзка', 'свържа'],
+  app: ['приложен', 'апп', 'app', 'apk', 'андроид', 'android', 'изтегл', 'iphone', 'айфон'],
+  status: ['моята поръчка', 'моите поръчки', 'статус', 'къде е', 'изпратена ли', 'готова ли', 'номер на поръчка', 'поръчката ми', '#'],
+  material: ['pla', 'petg', 'абс', 'abs', 'материал', 'пластмас', 'издръж', 'здрав ли', 'топлина', 'вода'],
+  size: ['размер', 'голям', 'голямо', 'малко', 'сантим', 'см', 'колко голям', 'височин', 'максимал'],
+  all: ['какво имаш', 'какво предлага', 'продукти', 'каталог', 'покажи', 'всичко', 'какви', 'асортимент', 'изделия']
+};
+function findProds(t) {
+  const ws = words(t).filter(w => w.length > 2 && !['кол', 'има', 'иска', 'как', 'кой', 'кое', 'кои', 'кога', 'дали', 'това', 'тази', 'нещо', 'цена', 'цвят', 'дай', 'мен', 'теб', 'ли', 'за'].includes(w)).map(stem);
+  if (!ws.length) return [];
+  const sc = catalog.map(it => {
+    const cat = (CATS.find(c => c[0] === it.cat) || [])[1] || '';
+    const hay = words([it.title, it.details, it.desc, cat].join(' '));
+    let n = 0; ws.forEach(w => { if (hay.some(h => h.startsWith(w) || (h.length > 3 && w.startsWith(stem(h))))) n++; });
+    if (words(it.title).some(h => ws.some(w => h.startsWith(w)))) n += 2;
+    return [n, it];
+  }).filter(x => x[0] > 0).sort((a, b) => b[0] - a[0]);
+  return sc.length ? sc.filter(x => x[0] >= sc[0][0] - 1).slice(0, 4).map(x => x[1]) : [];
+}
+function catProds(t) {
+  const c = CATS.slice(1).find(([k, name]) => words(name).some(w => w.length > 4 && has(t, [stem(w)])));
+  return c ? [c[1], catalog.filter(it => it.cat === c[0])] : null;
+}
+function answer(q) {
+  const t = ' ' + norm(q) + ' ', R = { t: '', acts: [], prods: [] };
+  const hit = Object.fromEntries(Object.entries(INT).map(([k, l]) => [k, has(t, l)]));
+  const prods = findProds(q), cp = catProds(t);
+  const haveC = colors.filter(c => c.have).map(c => c.name), soon = colors.filter(c => !c.have).map(c => c.name);
+  const named = colors.filter(c => c.name && has(t, [stem(norm(c.name).split(' ')[0])]));
+  if (hit.status) {
+    if (!mine.length) { R.t = 'От това устройство още нямаш изпратени поръчки. Когато поръчаш, ще можеш да я следиш тук и в „Моите поръчки“ 📦'; R.acts = [['Как се поръчва?', 'q:Как да поръчам?']]; return R; }
+    const st = renderMine.last || {};
+    R.t = 'Ето твоите поръчки:\n' + mine.slice(0, 5).map(o => `• #${o.no || o.id.slice(0, 6).toUpperCase()} – ${(MST[st[o.id] || 'new'] || MST.new)[0]}`).join('\n');
+    R.acts = [['Виж „Моите поръчки“', 'go:mine']]; return R;
+  }
+  if (named.length && (hit.colors || hit.price || hit.order || words(q).length <= 4)) {
+    R.t = named.map(c => c.have ? `${c.name} – имам го ✅` : `${c.name} – още го нямам, идва скоро ⏳`).join('\n') + (haveC.length ? `\n\nВ момента имам: ${haveC.join(', ')}.` : '');
+    return R;
+  }
+  if ((prods.length || (cp && cp[1].length)) && !hit.app && !hit.contact && !hit.ship) {
+    const list = prods.length ? prods : cp[1].slice(0, 4);
+    R.prods = list;
+    const one = list.length === 1 ? list[0] : null;
+    R.t = one ? `Имам „${one.title}“${one.price ? ' – ' + prc(one.price) : ''}${one.details ? ' (' + one.details + ')' : ''}.${one.buy === false ? ' Пиши ми за него.' : ' Да го сложа ли в кошницата?'}`
+      : (cp && !prods.length ? `От „${cp[0]}“ имам:` : 'Намерих това:');
+    if (hit.colors && haveC.length) R.t += `\nМога да го направя в: ${haveC.join(', ')}.`;
+    if (hit.custom) R.t += '\nМога да го направя и по твое желание – с име или надпис. Напиши го в бележката към поръчката ✍️';
+    return R;
+  }
+  const want = norm(q).match(/(?:имаш ли|имате ли|има ли|продаваш ли|правиш ли|може ли|можеш ли да направиш|искам)\s+(?:да ми (?:направиш|отпечаташ)\s+)?(.{3,40})/);
+  if (want && !hit.price && !hit.colors && !hit.ship && !hit.app && !hit.contact && !hit.status) {
+    R.t = `Готов „${want[1]}“ в магазина още нямам, но мога да го отпечатам по поръчка 💡\nОпиши го в „Персонална поръчка“ – размер, цвят, ако имаш снимка или линк към модел.`;
+    R.acts = [['Поръчай го', 'custom']]; return R;
+  }
+  if (cp && !cp[1].length && !hit.price) { R.t = `В „${cp[0]}“ още няма готови продукти, но мога да го направя по поръчка 💡`; R.acts = [['Персонална поръчка', 'go:order']]; return R; }
+  if (hit.price) {
+    R.t = (priceList.length ? 'Ориентировъчни цени:\n' + priceList.map(p => `• ${p.name}${p.size ? ' (' + p.size + ')' : ''} – ${prc(p.price)}`).join('\n') : 'Цената зависи от размера и колко време печата.')
+      + '\n\nЦената на готовите продукти я виждаш на всеки от тях. За нещо по твоя идея ти казвам точната цена, след като ми пратиш поръчката.';
+    R.acts = [['Покажи продуктите', 'go:products'], ['Персонална поръчка', 'go:order']]; return R;
+  }
+  if (hit.colors) { R.t = haveC.length ? `В момента имам: ${haveC.join(', ')}.${soon.length ? '\nИдват скоро: ' + soon.join(', ') + '.' : ''}\nМога да печатам до 4 цвята в едно изделие 🎨` : 'Мога да печатам до 4 цвята в едно изделие 🎨 Пиши ми какъв цвят искаш.'; return R; }
+  if (hit.custom) { R.t = 'Да! Печатам и по твоя идея: ключодържател с име, надпис, резервна част, модел от MakerWorld или Printables… 💡\nОпиши ми я в „Персонална поръчка“ и натисни „Изпрати поръчката“ – ще ти се обадя за цена и срок.'; R.acts = [['Опиши идеята', 'custom']]; return R; }
+  if (hit.time) { R.t = ($('delivery').textContent || 'Обикновено 1–3 дни.') + '\nАко ти трябва спешно, напиши го в бележката към поръчката ⏱️'; return R; }
+  if (hit.ship) { R.t = 'Можеш да го получиш:\n• лично\n• с Еконт до офис\n• със Спиди до офис\n• до адрес\nИзбираш в кошницата, когато поръчваш 📦'; R.acts = [['Отвори кошницата', 'cart']]; return R; }
+  if (hit.contact) {
+    const c = contacts, l = Object.entries(cnames).filter(([k]) => c[k]).map(([k, n]) => `• ${n}: ${c[k]}`);
+    R.t = l.length ? 'Можеш да ми пишеш тук:\n' + l.join('\n') + '\n\nИли направо натисни „Изпрати поръчката“ – тя идва при мен веднага.' : 'Най-бързо е да натиснеш „Изпрати поръчката“ – тя идва директно при мен и ти се обаждам 📞';
+    R.acts = [['Персонална поръчка', 'go:order']]; return R;
+  }
+  if (hit.app) { R.t = window.DYApp ? 'Вече си в приложението 😄 Натисни 🔔 горе, за да получаваш известия за поръчките си.' : 'Има приложение за Android – с него получаваш известие, когато поръчката ти е готова или изпратена 🔔 За iPhone ползвай сайта.'; if (!window.DYApp) R.acts = [['Изтегли приложението', 'link:app.html']]; return R; }
+  if (hit.material) { R.t = 'Печатам основно с PLA – здрава, лека пластмаса, подходяща за декорация, поставки, ключодържатели и подаръци. Не е за много горещи места (над ~55 °C, например в колата на слънце лятото). Ако ти трябва по-издръжливо, пиши ми в поръчката 🙂'; return R; }
+  if (hit.size) { R.t = 'Мога да печатам до около 25 × 25 × 25 см наведнъж. По-големи неща ги правя на части. Напиши ми размера в поръчката 📏'; return R; }
+  if (hit.order) { R.t = 'Лесно е:\n1. Натисни количката на продукт, който ти харесва 🛒\n2. Отвори кошницата, напиши име и телефон.\n3. Натисни „Изпрати поръчката“ – идва при мен веднага.\n\nАко искаш нещо по твоя идея – има „Персонална поръчка“.'; R.acts = [['Покажи продуктите', 'go:products'], ['Персонална поръчка', 'go:order']]; return R; }
+  if (hit.all) {
+    if (!catalog.length) { R.t = 'Още качвам готовите продукти 🧱 Но мога да ти направя почти всичко по поръчка!'; R.acts = [['Персонална поръчка', 'go:order']]; return R; }
+    R.t = `Имам ${catalog.length} готови продукта. Ето някои:`; R.prods = catalog.slice(0, 4); R.acts = [['Виж всички', 'go:products']]; return R;
+  }
+  if (hit.who) { R.t = 'Аз съм DY – малкият помощник на DY SHOP 3D 🤖💜 Знам всичко за продуктите, цените, цветовете и поръчките тук. Питай ме!'; return R; }
+  if (hit.thanks) { R.t = ['Моля! 💜', 'Радвам се да помогна 😄', 'Винаги! Ако искаш още нещо – питай.'][Math.floor(Math.random() * 3)]; return R; }
+  if (hit.hi) { R.t = 'Здрасти! 👋 Какво те интересува – продукт, цена, цветове или как да поръчаш?'; return R; }
+  if (hit.help) { R.t = 'Мога да ти кажа:\n• какви продукти има и колко струват\n• в какви цветове печатам\n• как се поръчва и как се доставя\n• какво става с твоята поръчка\nПросто ме питай 🙂'; return R; }
+  R.t = 'Хм, не съм сигурен, че те разбрах 🤔 Ако искаш да ти отпечатам нещо, опиши го в персонална поръчка – ще ти отговоря лично.';
+  R.acts = [['Прати го като поръчка', 'custom'], ['Цени', 'q:Колко струва?'], ['Цветове', 'q:Какви цветове имаш?']];
+  return R;
+}
+function addMsg(who, text, acts, prods) {
+  const m = document.createElement('div'); m.className = 'cm ' + who; m.textContent = text;
+  if (prods && prods.length) {
+    const box = document.createElement('div'); box.className = 'cprods';
+    box.innerHTML = prods.map(it => { const img = safeImg(it.img); return `<div class="cp" role="button" tabindex="0" data-ca="prod:${esc(it.id)}">${img ? `<img src="${esc(img)}" alt="">` : '<div class="ph"></div>'}<div><b>${esc(it.title)}</b><span>${esc(prc(it.price) || 'цена по запитване')}</span></div>${it.buy === false ? '' : `<button class="pl" type="button" data-ca="add:${esc(it.id)}" aria-label="Добави ${esc(it.title)} в кошницата">+</button>`}</div>`; }).join('');
+    m.appendChild(box);
+  }
+  if (acts && acts.length) { const a = document.createElement('div'); a.className = 'acts'; a.innerHTML = acts.map(([t, k]) => `<button type="button" data-ca="${esc(k)}">${esc(t)}</button>`).join(''); m.appendChild(a); }
+  cmsgs.appendChild(m); cmsgs.scrollTop = cmsgs.scrollHeight;
+}
+const CHIPS = [['🛍️ Какво имаш?', 'Какво имаш?'], ['💶 Цени', 'Колко струва?'], ['🎨 Цветове', 'Какви цветове имаш?'], ['🛒 Как да поръчам?', 'Как да поръчам?'], ['📦 Доставка', 'Как се доставя?'], ['💡 По моя идея', 'Може ли по моя идея?'], ['🔎 Моята поръчка', 'Къде е моята поръчка?']];
+function dyReply(q) {
+  const ty = document.createElement('div'); ty.className = 'cm dy typing'; ty.innerHTML = '<i></i><i></i><i></i>'; cmsgs.appendChild(ty); cmsgs.scrollTop = cmsgs.scrollHeight;
+  reset(); act('printing', 1100);
+  const R = answer(q);
+  setTimeout(() => { ty.remove(); addMsg('dy', R.t, R.acts, R.prods); }, 500 + Math.min(900, R.t.length * 6));
+}
+function ask(q) { q = q.trim(); if (!q) return; lastQ = q; addMsg('me', q); dyReply(q); }
+function openChat() {
+  idle = 0; buddy.classList.remove('sleep');
+  if (!chat.hidden) { closeChat(); return; }
+  chat.hidden = false; document.body.classList.add('chatting'); bubble.classList.remove('on');
+  if (!chatStarted) {
+    chatStarted = true;
+    $('cchips').innerHTML = CHIPS.map(([t, q]) => `<button type="button" data-q="${esc(q)}">${t}</button>`).join('');
+    addMsg('dy', 'Здрасти! Аз съм DY 👋 Питай ме за продуктите, цените, цветовете или поръчката си.');
+  }
+  if (matchMedia('(pointer:fine)').matches) $('cin').focus();
+}
+function closeChat() { chat.hidden = true; document.body.classList.remove('chatting'); }
+$('cclose').addEventListener('click', closeChat);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !chat.hidden && !document.querySelector('dialog[open]')) closeChat(); });
+$('cform').addEventListener('submit', e => { e.preventDefault(); const v = $('cin').value; $('cin').value = ''; ask(v); });
+$('cchips').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (b) ask(b.dataset.q); });
+cmsgs.addEventListener('click', e => {
+  const b = e.target.closest('[data-ca]'); if (!b) return; e.stopPropagation();
+  const [k, v] = [b.dataset.ca.split(':')[0], b.dataset.ca.slice(b.dataset.ca.indexOf(':') + 1)];
+  const small = matchMedia('(max-width:820px)').matches;
+  if (k === 'add') { add(v); addMsg('dy', 'Сложих го в кошницата 🛒 Когато си готов, отвори я и натисни „Изпрати поръчката“.', [['Отвори кошницата', 'cart']]); }
+  else if (k === 'prod') { if (small) closeChat(); openProd(v); }
+  else if (k === 'cart') { closeChat(); openCart(); }
+  else if (k === 'q') ask(v);
+  else if (k === 'link') location.href = v;
+  else if (k === 'go') { closeChat(); const el = $(v); if (el) { el.hidden = false; el.scrollIntoView({ behavior: 'smooth' }); } }
+  else if (k === 'custom') { closeChat(); const w = $('o-what'); if (w && lastQ && !w.value && words(lastQ).length > 2) w.value = lastQ; $('order').scrollIntoView({ behavior: 'smooth' }); setTimeout(() => w && w.focus({ preventScroll: true }), 700); }
+});
+cmsgs.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('.cp')) e.target.click(); });
 
 /* ---------- данни ---------- */
 function render(d) {
