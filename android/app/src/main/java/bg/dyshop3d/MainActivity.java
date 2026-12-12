@@ -194,6 +194,20 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int version() { return BuildConfig.VERSION_CODE; }
 
+        /** "on" – известията са разрешени, "off" – не са. */
+        @JavascriptInterface
+        public String notifyState() {
+            android.app.NotificationManager nm = c.getSystemService(android.app.NotificationManager.class);
+            return nm != null && nm.areNotificationsEnabled() ? "on" : "off";
+        }
+
+        /** Иска разрешение, а ако вече е отказано – отваря настройките за известия на приложението. */
+        @JavascriptInterface
+        public void notifySettings() {
+            MainActivity a = act.get();
+            if (a != null) a.runOnUiThread(a::openNotify);
+        }
+
         @JavascriptInterface
         public void seen(double time) {
             android.content.SharedPreferences sp = c.getSharedPreferences(OrderJob.PREFS, Context.MODE_PRIVATE);
@@ -214,8 +228,33 @@ public class MainActivity extends Activity {
         askNotify();
     }
 
+    void openNotify() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
+                && shouldShowRequestPermissionRationale("android.permission.POST_NOTIFICATIONS")) {
+            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+            return;
+        }
+        try {
+            startActivity(new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName()));
+        } catch (ActivityNotFoundException e) {
+            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int req, String[] p, int[] r) {
+        super.onRequestPermissionsResult(req, p, r);
+        refreshNotify();
+    }
+
+    private void refreshNotify() {
+        if (web != null) web.evaluateJavascript("window.dyNotify && dyNotify()", null);
+    }
+
     void askNotify() {
-        if (Build.VERSION.SDK_INT >= 33 && ("admin".equals(BuildConfig.FLAVOR) || getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).contains("track"))
+        OrderJob.channel(this);
+        if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != PackageManager.PERMISSION_GRANTED
                 && !getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).getBoolean("asked", false)) {
             getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE).edit().putBoolean("asked", true).apply();
@@ -430,6 +469,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         // ако е стояло на заден план над 5 минути – презареждаме, за да се видят новите изделия
+        refreshNotify();
         if (pausedAt > 0 && SystemClock.uptimeMillis() - pausedAt > 5 * 60 * 1000 && pending == null) web.reload();
     }
 

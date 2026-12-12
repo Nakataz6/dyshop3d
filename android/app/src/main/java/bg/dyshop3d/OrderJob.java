@@ -149,13 +149,21 @@ public class OrderJob extends JobService {
         show(c, 1, n == 1 ? "🛒 Нова поръчка!" : "🛒 " + n + " нови поръчки!", "Отвори DY Контрол, за да я видиш.", "orders");
     }
 
-    private static void show(Context c, int nid, String title, String text, String where) {
+    /** Каналът „Поръчки“ – създава се веднага, за да се вижда в настройките на телефона. */
+    static void channel(Context c) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
         if (nm == null) return;
         NotificationChannel ch = new NotificationChannel(CH, "Поръчки", NotificationManager.IMPORTANCE_HIGH);
+        ch.setDescription("admin".equals(BuildConfig.FLAVOR) ? "Нови поръчки от сайта" : "Кога поръчката ти е приета, готова или изпратена");
         ch.enableLights(true);
         ch.setLightColor(Color.parseColor("#7c5cff"));
         nm.createNotificationChannel(ch);
+    }
+
+    private static void show(Context c, int nid, String title, String text, String where) {
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        if (nm == null) return;
+        channel(c);
         Intent open = new Intent(c, MainActivity.class).putExtra("go", where).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
         PendingIntent pi = PendingIntent.getActivity(c, nid, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         nm.notify(nid, new Notification.Builder(c, CH)

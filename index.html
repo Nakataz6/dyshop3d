@@ -210,6 +210,12 @@ dialog.side[open]{animation:slide .25s ease-out}
 .done .ok{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;font-size:36px;background:linear-gradient(135deg,#5f8bff,#7c5cff);box-shadow:0 0 30px #7c5cff88;color:#fff}
 .done code{font:800 20px Manrope,sans-serif;color:var(--hot2);letter-spacing:.06em}
 .btn[disabled]{opacity:.6;pointer-events:none}
+.bell{margin-top:18px;width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:14px 16px;border-radius:var(--r);border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer}
+.bell .bi{font-size:26px}.bell b{display:block}.bell small{color:var(--mute);font-size:13px}
+.bell>span:nth-child(2){flex:1}
+.bell .sw{width:46px;height:26px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.2s}
+.bell .sw i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.bell.on .sw{background:linear-gradient(90deg,#5f8bff,#7c5cff);box-shadow:0 0 14px #7c5cff88}.bell.on .sw i{left:23px}
 .mlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .mo{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:8px}
 .mo .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -378,6 +384,7 @@ dialog.prod[open]{animation:pop .22s ease-out}
       <div class="shead"><h2>Персонална поръчка</h2></div>
       <p class="mute">Опиши какво искаш и натисни „Изпрати поръчката“ – тя идва направо при мен. Ще ти се обадя да уточним цена и срок.</p>
       <div class="contact" id="contact"></div>
+      <button class="bell" type="button" id="bell" hidden><span class="bi">🔔</span><span><b>Известия за поръчките</b><small id="bell-s"></small></span><span class="sw" aria-hidden="true"><i></i></span></button>
     </div>
     <form class="panel" id="f" novalidate>
       <div class="pair">
@@ -897,6 +904,15 @@ async function renderMine(fetchIt) {
   }).join('');
 }
 renderMine(false); renderMine();
+/* бутон за известия – само в приложението DY SHOP 3D */
+window.dyNotify = () => {
+  if (!window.DYApp || !DYApp.notifyState) return;
+  const on = DYApp.notifyState() === 'on';
+  $('bell').hidden = false; $('bell').classList.toggle('on', on); $('bell').setAttribute('aria-pressed', on);
+  $('bell-s').textContent = on ? 'Включени – ще ти кажа, когато поръчката е приета, готова или изпратена 📦' : 'Изключени – натисни, за да ги включиш';
+};
+$('bell').addEventListener('click', () => { try { DYApp.notifySettings(); } catch {} });
+dyNotify();
 setInterval(() => { if (!document.hidden && mine.length) renderMine(); }, 120000);
 if (location.hash === '#mine') setTimeout(() => $('mine').scrollIntoView(), 600);
 
