@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DY SHOP 3D – контролен център</title>
+<meta name="claude:search" content="Контролен център за сайта на работилница за 3D печат: качване на снимки на изделия с име, описание и цена, редакция на цени, цветове и контакти; промените се записват в GitHub и се появяват на сайта. Админ панел, CMS.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f3ee,#121317);--ink:light-dark(#17181c,#f1eee8);--mute:light-dark(#5b5d66,#a7a9b2);
+--panel:light-dark(#ffffff,#1c1e24);--line:light-dark(#e2ddd4,#2c2f37);--hot:#ff5a1f;--hot2:light-dark(#d9480f,#ff7a45);--ok:light-dark(#1f8a4c,#4cc985);--bad:light-dark(#c62828,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(22px,3vw,30px)}h2{font-size:clamp(20px,2.4vw,26px)}
+p{margin:0}a{color:var(--hot2)}
+header{background:#17181c;color:#f1eee8;padding:14px max(5vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header svg{width:34px;height:34px;flex:none}
+header .sp{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
+header a{color:#ffb38f;font-weight:600}
+main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 80px;display:grid;gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,26px);display:grid;gap:14px}
+.mute{color:var(--mute)}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,textarea,select{font:16px Manrope,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;min-height:46px;width:100%}
+input[type=color]{padding:4px;width:56px;min-width:56px}
+input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--hot)}
+textarea{min-height:90px;resize:vertical}
+button{font:800 15px Manrope,system-ui,sans-serif;min-height:46px;padding:0 18px;border-radius:999px;border:2px solid transparent;cursor:pointer;background:var(--line);color:var(--ink)}
+button.go{background:var(--hot);color:#fff}button.go:hover{background:#e44a12}
+button.ghost{background:transparent;border-color:var(--line)}
+button.sm{min-height:40px;min-width:40px;padding:0 12px;font-size:14px}
+button.del{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffc83d;outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tabs button{flex:none;background:transparent;border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.drop{border:2px dashed var(--line);border-radius:16px;min-height:180px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;position:relative;overflow:hidden}
+.drop.over{border-color:var(--hot)}
+.drop img{max-height:260px;border-radius:12px}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.items{display:grid;gap:12px}
+.it{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:10px}
+.it img,.it .ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--line)}
+.it .t b{display:block}.it .t span{color:var(--mute);font-size:14px}
+.it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+@media(max-width:560px){.it{grid-template-columns:64px minmax(0,1fr)}.it img,.it .ph{width:64px;height:64px}.it .acts{grid-column:1/-1;justify-content:flex-start}}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,.8fr) auto;gap:8px;align-items:center}
+.row.c{grid-template-columns:auto minmax(0,1fr) auto auto}
+.row .chk{display:flex;align-items:center;gap:8px;font-weight:600;white-space:nowrap}
+@media(max-width:640px){.row{grid-template-columns:1fr 1fr}.row .acts{grid-column:1/-1}.row.c{grid-template-columns:auto minmax(0,1fr)}}
+.acts{display:flex;gap:6px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#status{position:sticky;bottom:12px;margin-inline:auto;max-width:640px;background:#17181c;color:#f1eee8;padding:12px 18px;border-radius:14px;font-weight:600;box-shadow:0 6px 24px #0004}
+#status.ok{background:#1f6b40}#status.err{background:#9c1f1f}
+ol{margin:0;padding-inline-start:22px;display:grid;gap:6px}
+code{background:var(--line);padding:1px 6px;border-radius:6px}
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 36 12v16L20 37 4 28V12z" fill="#ff5a1f"/><path d="M20 3 36 12 20 21 4 12z" fill="#ff8a5c"/><path d="M20 21v16L4 28V12z" fill="#c8400f"/></svg>
+  <h1>Контролен център</h1>
+  <div class="sp"><a href="./" target="_blank" rel="noopener">Отвори сайта</a><button class="sm ghost" id="logout" hidden style="color:#f1eee8;border-color:#3a3d46">Изход</button></div>
+</header>
+
+<main>
+  <!-- вход -->
+  <section class="card" id="login">
+    <h2>Вход</h2>
+    <p class="mute">Контролният център записва промените направо в GitHub. За това му трябва ключ (токен) от акаунта ти. Правиш го веднъж:</p>
+    <ol>
+      <li>Отвори <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> (влязъл като Nakataz6).</li>
+      <li><b>Token name:</b> например <code>dyshop3d</code>. <b>Expiration:</b> избери дълъг срок, напр. 1 година.</li>
+      <li><b>Repository access:</b> „Only select repositories“ → избери <code>dyshop3d</code>.</li>
+      <li><b>Permissions → Repository permissions → Contents:</b> „Read and write“.</li>
+      <li>Натисни <b>Generate token</b>, копирай ключа (започва с <code>github_pat_</code>) и го постави тук.</li>
+    </ol>
+    <label for="tok">Ключ от GitHub
+      <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+    </label>
+    <label class="bar" style="font-weight:600"><input type="checkbox" id="remember" checked> Запомни ме на това устройство</label>
+    <div class="bar"><button class="go" id="enter">Влез</button><span id="lmsg" class="mute"></span></div>
+    <p class="mute" style="font-size:14px">Ключът остава само в този браузър и се праща единствено на GitHub. Не го давай на никого.</p>
+  </section>
+
+  <!-- работа -->
+  <section id="app" hidden style="display:grid;gap:22px">
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-t="items">Изделия</button>
+      <button role="tab" aria-selected="false" data-t="prices">Цени</button>
+      <button role="tab" aria-selected="false" data-t="colors">Цветове</button>
+      <button role="tab" aria-selected="false" data-t="contacts">Контакти</button>
+    </div>
+
+    <div data-p="items" style="display:grid;gap:22px">
+      <div class="card">
+        <h2 id="ftitle">Ново изделие</h2>
+        <div class="grid2">
+          <div class="drop" id="drop">
+            <input type="file" id="file" accept="image/*" aria-label="Снимка">
+            <div id="dropin"><b>Снимка</b><br><span class="mute">Натисни или пусни снимка тук</span></div>
+          </div>
+          <div style="display:grid;gap:12px">
+            <label for="i-title">Име<input id="i-title" placeholder="напр. Дракон"></label>
+            <label for="i-details">Материал, размер, цветове<input id="i-details" placeholder="напр. PLA, 9 см, 2 цвята"></label>
+            <label for="i-price">Цена (по желание)<input id="i-price" placeholder="напр. 6 €"></label>
+          </div>
+        </div>
+        <label for="i-desc">Описание (по желание)<textarea id="i-desc" placeholder="Кратко за изделието"></textarea></label>
+        <div class="bar"><button class="go" id="save-item">Качи на сайта</button><button class="ghost" id="cancel-edit" hidden>Откажи</button></div>
+      </div>
+      <div class="card">
+        <h2>На сайта</h2>
+        <div class="items" id="ilist"></div>
+      </div>
+    </div>
+
+    <div data-p="prices" class="card" hidden>
+      <h2>Цени</h2>
+      <p class="mute">Подреди от най-малкото към най-голямото – лентата на сайта расте надолу.</p>
+      <div class="rows" id="plist"></div>
+      <div class="bar"><button class="ghost" id="add-price">+ Добави ред</button></div>
+      <label for="delivery">Срок за изработка<input id="delivery"></label>
+      <div class="bar"><button class="go save">Запази</button></div>
+    </div>
+
+    <div data-p="colors" class="card" hidden>
+      <h2>Цветове</h2>
+      <p class="mute">Отметнати са тези, които имаш; останалите се показват като „идват скоро“.</p>
+      <div class="rows" id="clist"></div>
+      <div class="bar"><button class="ghost" id="add-color">+ Добави цвят</button></div>
+      <div class="bar"><button class="go save">Запази</button></div>
+    </div>
+
+    <div data-p="contacts" class="card" hidden>
+      <h2>Контакти</h2>
+      <p class="mute">Попълни само тези, които искаш да се виждат. Празните не се показват.</p>
+      <div class="grid2">
+        <label for="c-instagram">Instagram (име или линк)<input id="c-instagram" placeholder="напр. dyshop3d"></label>
+        <label for="c-tiktok">TikTok<input id="c-tiktok"></label>
+        <label for="c-facebook">Facebook<input id="c-facebook"></label>
+        <label for="c-viber">Viber<input id="c-viber" inputmode="tel"></label>
+        <label for="c-phone">Телефон<input id="c-phone" inputmode="tel"></label>
+      </div>
+      <p class="mute" style="font-size:14px">Телефонът и Viber ще се виждат от всеки, който отвори сайта.</p>
+      <div class="bar"><button class="go save">Запази</button></div>
+    </div>
+  </section>
+
+  <div id="status" hidden role="status"></div>
+</main>
+
+<script>
+{
+const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let token = '', data = null, dataSha = '', editing = null, photo = null;   /* photo = {b64, url} */
+const previews = {};                                                        /* снимки, качени сега (докато сайтът се обнови) */
+
+function say(t, kind) {
+  const s = $('status'); s.textContent = t; s.className = kind || ''; s.hidden = !t;
+  if (kind === 'ok') setTimeout(() => { if (s.textContent === t) s.hidden = true; }, 6000);
+}
+
+/* ---------- GitHub ---------- */
+async function gh(path, opt = {}) {
+  const r = await fetch(path.startsWith('http') ? path : API + path, {
+    ...opt, cache: 'no-store',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64enc = str => { const b = new TextEncoder().encode(str); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+const b64dec = b64 => new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g, '')), c => c.charCodeAt(0)));
+
+async function loadData() {
+  try {
+    const f = await gh('data.json?ref=' + BRANCH);
+    dataSha = f.sha; data = JSON.parse(b64dec(f.content));
+  } catch (e) {
+    if (e.status !== 404) throw e;
+    dataSha = ''; data = {};
+  }
+  data.items = Array.isArray(data.items) ? data.items : [];
+  data.prices = Array.isArray(data.prices) ? data.prices : [];
+  data.colors = Array.isArray(data.colors) ? data.colors : [];
+  data.contacts = data.contacts || {};
+  data.delivery = data.delivery || '';
+}
+
+async function saveData(msg) {
+  const body = c => JSON.stringify({ message: msg, content: b64enc(JSON.stringify(data, null, 2) + '\n'), branch: BRANCH, ...(c ? { sha: c } : {}) });
+  try { dataSha = (await gh('data.json', { method: 'PUT', body: body(dataSha) })).content.sha; }
+  catch (e) {
+    if (e.status !== 409 && e.status !== 422) throw e;
+    const f = await gh('data.json?ref=' + BRANCH);                      /* файлът е сменен другаде: взимаме новия sha */
+    dataSha = (await gh('data.json', { method: 'PUT', body: body(f.sha) })).content.sha;
+  }
+}
+
+/* ---------- вход ---------- */
+async function enter(t, silent) {
+  token = t.trim();
+  if (!token) { $('lmsg').textContent = 'Постави ключа.'; return; }
+  $('lmsg').textContent = 'Проверявам...';
+  try {
+    const repo = await gh('https://api.github.com/repos/' + REPO);
+    if (repo.permissions && !repo.permissions.push) throw Object.assign(new Error(), { status: 403 });
+    await loadData();
+  } catch (e) {
+    token = '';
+    $('lmsg').textContent = e.status === 401 ? 'Ключът не е валиден или е изтекъл.' :
+      e.status === 403 || e.status === 404 ? 'Ключът няма достъп до dyshop3d (провери „Contents: Read and write“).' : 'Няма връзка с GitHub. Опитай пак.';
+    if (silent) try { localStorage.removeItem('dy_token'); } catch {}
+    return;
+  }
+  try { if ($('remember').checked) localStorage.setItem('dy_token', token); } catch {}
+  $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
+  $('lmsg').textContent = '';
+  renderAll();
+}
+$('enter').addEventListener('click', () => enter($('tok').value));
+$('tok').addEventListener('keydown', e => { if (e.key === 'Enter') enter($('tok').value); });
+$('logout').addEventListener('click', () => {
+  try { localStorage.removeItem('dy_token'); } catch {}
+  token = ''; data = null; $('tok').value = '';
+  $('app').hidden = true; $('login').hidden = false; $('logout').hidden = true;
+});
+
+/* ---------- раздели ---------- */
+document.querySelectorAll('[role=tab]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[role=tab]').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('[data-p]').forEach(p => p.hidden = p.dataset.p !== b.dataset.t);
+}));
+
+/* ---------- снимка: смаляваме до 1600 px, JPEG ---------- */
+async function readPhoto(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  await new Promise((ok, bad) => { img.onload = ok; img.onerror = bad; img.src = url; });
+  const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  URL.revokeObjectURL(url);
+  const jpg = c.toDataURL('image/jpeg', 0.85);
+  return { b64: jpg.split(',')[1], url: jpg };
+}
+function showPhoto(src) {
+  $('dropin').innerHTML = src ? `<img src="${esc(src)}" alt="Избрана снимка"><div class="mute" style="margin-top:8px">Натисни, за да смениш</div>` : '<b>Снимка</b><br><span class="mute">Натисни или пусни снимка тук</span>';
+}
+$('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; if (!f) return;
+  try { photo = await readPhoto(f); showPhoto(photo.url); } catch { say('Тази снимка не може да се отвори. Опитай с JPG или PNG.', 'err'); }
+});
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
+
+/* ---------- изделия ---------- */
+const imgSrc = it => previews[it.id] || (it.img ? it.img + '?v=' + (it.v || 0) : '');
+function renderItems() {
+  $('ilist').innerHTML = data.items.length ? data.items.map((it, k) => `
+    <div class="it">
+      ${it.img ? `<img src="${esc(imgSrc(it))}" alt="">` : '<div class="ph"></div>'}
+      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}</span></div>
+      <div class="acts">
+        <button class="sm ghost" data-a="up" data-k="${k}" aria-label="Нагоре" ${k ? '' : 'disabled'}>↑</button>
+        <button class="sm ghost" data-a="down" data-k="${k}" aria-label="Надолу" ${k < data.items.length - 1 ? '' : 'disabled'}>↓</button>
+        <button class="sm ghost" data-a="edit" data-k="${k}">Промени</button>
+        <button class="sm ghost del" data-a="del" data-k="${k}">Изтрий</button>
+      </div>
+    </div>`).join('') : '<p class="mute">Още няма изделия. Добави първото отгоре.</p>';
+}
+function resetForm() {
+  editing = null; photo = null; $('file').value = '';
+  ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = '');
+  showPhoto(''); $('ftitle').textContent = 'Ново изделие'; $('save-item').textContent = 'Качи на сайта'; $('cancel-edit').hidden = true;
+}
+$('cancel-edit').addEventListener('click', resetForm);
+
+let busy = false;
+async function run(label, fn) {
+  if (busy) return; busy = true;
+  document.querySelectorAll('button.go').forEach(b => b.disabled = true);
+  say(label);
+  try { await fn(); say('Готово! Сайтът се обновява до 1–2 минути.', 'ok'); }
+  catch (e) { say(e.status === 401 ? 'Ключът е изтекъл – излез и влез с нов.' : 'Не стана (' + (e.message || 'грешка') + '). Опитай пак.', 'err'); }
+  finally { busy = false; document.querySelectorAll('button.go').forEach(b => b.disabled = false); }
+}
+
+$('save-item').addEventListener('click', () => {
+  const title = $('i-title').value.trim();
+  if (!title) { say('Напиши име на изделието.', 'err'); $('i-title').focus(); return; }
+  if (!editing && !photo) { say('Избери снимка.', 'err'); return; }
+  run('Качвам...', async () => {
+    const it = editing ? data.items.find(x => x.id === editing) : { id: Date.now().toString(36) };
+    if (!it) throw new Error('изделието липсва');
+    if (photo) {
+      const path = 'images/' + it.id + '.jpg';
+      let sha;
+      try { sha = (await gh(path + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
+      await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Снимка: ' + title, content: photo.b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
+      it.img = path; it.v = Date.now(); previews[it.id] = photo.url;
+    }
+    it.title = title;
+    it.details = $('i-details').value.trim();
+    it.price = $('i-price').value.trim();
+    it.desc = $('i-desc').value.trim();
+    if (!editing) data.items.unshift(it);
+    await saveData((editing ? 'Промяна: ' : 'Ново изделие: ') + title);
+    resetForm(); renderItems();
+  });
+});
+
+$('ilist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-a]'); if (!b) return;
+  const k = +b.dataset.k, it = data.items[k];
+  if (b.dataset.a === 'edit') {
+    editing = it.id; photo = null;
+    $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || '';
+    showPhoto(imgSrc(it)); $('ftitle').textContent = 'Промяна: ' + it.title; $('save-item').textContent = 'Запази промените'; $('cancel-edit').hidden = false;
+    $('ftitle').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  if (b.dataset.a === 'del') {
+    if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Сигурен ли си?'; setTimeout(() => { if (b.isConnected) { b.dataset.sure = ''; b.textContent = 'Изтрий'; } }, 4000); return; }
+    run('Изтривам...', async () => {
+      data.items.splice(k, 1);
+      await saveData('Изтрито: ' + it.title);
+      if (it.img) try { const f = await gh(it.img + '?ref=' + BRANCH); await gh(it.img, { method: 'DELETE', body: JSON.stringify({ message: 'Изтрита снимка: ' + it.title, sha: f.sha, branch: BRANCH }) }); } catch {}
+      if (editing === it.id) resetForm();
+      renderItems();
+    });
+    return;
+  }
+  const j = b.dataset.a === 'up' ? k - 1 : k + 1;
+  if (j < 0 || j >= data.items.length) return;
+  [data.items[k], data.items[j]] = [data.items[j], data.items[k]];
+  renderItems();
+  run('Подреждам...', () => saveData('Подредба на изделията'));
+});
+
+/* ---------- цени ---------- */
+function renderPrices() {
+  $('plist').innerHTML = data.prices.map((p, k) => `
+    <div class="row">
+      <input data-k="${k}" data-f="name" value="${esc(p.name)}" placeholder="Какво" aria-label="Какво">
+      <input data-k="${k}" data-f="size" value="${esc(p.size)}" placeholder="Размер" aria-label="Размер">
+      <input data-k="${k}" data-f="price" value="${esc(p.price)}" placeholder="напр. от 5 €" aria-label="Цена">
+      <div class="acts"><button class="sm ghost" data-m="up" data-k="${k}" aria-label="Нагоре">↑</button><button class="sm ghost del" data-m="del" data-k="${k}" aria-label="Махни">✕</button></div>
+    </div>`).join('');
+  $('delivery').value = data.delivery;
+}
+$('plist').addEventListener('input', e => { const i = e.target; if (i.dataset.f) data.prices[+i.dataset.k][i.dataset.f] = i.value; });
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('button[data-m]'); if (!b) return; const k = +b.dataset.k;
+  if (b.dataset.m === 'del') data.prices.splice(k, 1);
+  else if (k > 0) [data.prices[k - 1], data.prices[k]] = [data.prices[k], data.prices[k - 1]];
+  renderPrices();
+});
+$('add-price').addEventListener('click', () => { data.prices.push({ name: '', size: '', price: '' }); renderPrices(); });
+$('delivery').addEventListener('input', () => data.delivery = $('delivery').value);
+
+/* ---------- цветове ---------- */
+function renderColors() {
+  $('clist').innerHTML = data.colors.map((c, k) => `
+    <div class="row c">
+      <input type="color" data-k="${k}" data-f="hex" value="${esc(/^#[0-9a-fA-F]{6}$/.test(c.hex) ? c.hex : '#999999')}" aria-label="Цвят">
+      <input data-k="${k}" data-f="name" value="${esc(c.name)}" placeholder="Име на цвета" aria-label="Име на цвета">
+      <label class="chk"><input type="checkbox" data-k="${k}" data-f="have" ${c.have ? 'checked' : ''}> имам го</label>
+      <div class="acts"><button class="sm ghost del" data-m="del" data-k="${k}" aria-label="Махни">✕</button></div>
+    </div>`).join('');
+}
+$('clist').addEventListener('input', e => { const i = e.target; if (i.dataset.f) data.colors[+i.dataset.k][i.dataset.f] = i.type === 'checkbox' ? i.checked : i.value; });
+$('clist').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; data.colors.splice(+b.dataset.k, 1); renderColors(); });
+$('add-color').addEventListener('click', () => { data.colors.push({ name: '', hex: '#ff5a1f', have: true }); renderColors(); });
+
+/* ---------- контакти ---------- */
+const CK = ['instagram', 'tiktok', 'facebook', 'viber', 'phone'];
+function renderContacts() { CK.forEach(k => $('c-' + k).value = data.contacts[k] || ''); }
+CK.forEach(k => $('c-' + k).addEventListener('input', () => data.contacts[k] = $('c-' + k).value.trim()));
+
+document.querySelectorAll('button.save').forEach(b => b.addEventListener('click', () => {
+  data.prices = data.prices.filter(p => p.name.trim() || p.price.trim());
+  data.colors = data.colors.filter(c => c.name.trim());
+  run('Запазвам...', async () => { await saveData('Обновени цени, цветове и контакти'); renderPrices(); renderColors(); });
+}));
+
+function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); }
+
+/* автоматичен вход със запомнения ключ */
+let saved = '';
+try { saved = localStorage.getItem('dy_token') || ''; } catch {}
+if (saved) { $('tok').value = saved; enter(saved, true); }
+}
+</script>
+</body>
+</html>
