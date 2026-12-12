@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     private View offline;
     private ValueCallback<Uri[]> pending;
     private View splash;
+    private boolean splashHiding;
     private final long started = SystemClock.uptimeMillis();
 
     @Override
@@ -195,9 +196,9 @@ public class MainActivity extends Activity {
     }
 
     private void hideSplash() {
-        if (splash == null || splash.getVisibility() != View.VISIBLE || splash.getTag(R.id.splash_hiding) != null) return;
+        if (splash == null || splash.getVisibility() != View.VISIBLE || splashHiding) return;
         long wait = Math.max(0, 1400 - (SystemClock.uptimeMillis() - started));   // да се види поне за миг
-        splash.setTag(R.id.splash_hiding, Boolean.TRUE);
+        splashHiding = true;
         splash.animate().alpha(0f).setStartDelay(wait).setDuration(350).withEndAction(() -> {
             splash.setVisibility(View.GONE);
             Object a = splash.getTag();
