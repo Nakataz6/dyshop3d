@@ -489,6 +489,12 @@ html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
 @keyframes fpop{30%{transform:scale(1.25)}60%{transform:scale(.92)}}
 html.classic .fi .fa .fc{background:var(--hot);border-color:var(--hot)}
 html.classic .fi .ft .pr{color:var(--gold)}
+.ticker{overflow:hidden;background:var(--tc,#7c5cff);color:#fff;font:800 14.5px/1 Manrope,sans-serif;height:36px;display:flex;align-items:center}
+.ticker .tk{display:flex;white-space:nowrap;animation:tk var(--td,18s) linear infinite;will-change:transform}
+.ticker .tk{width:max-content}.ticker .tk span{flex:none;padding-inline-end:90px}
+.ticker:hover .tk{animation-play-state:paused}
+@keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.ticker .tk{animation:none;justify-content:center;width:100%}.ticker .tk span+span{display:none}}
 </style>
 </head>
 <body>
@@ -540,6 +546,7 @@ html.classic .fi .ft .pr{color:var(--gold)}
     </div>
     <div class="msearch"><div class="search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q2" type="search" placeholder="Търси готов продукт…" aria-label="Търси продукт"></div></div>
   </div>
+  <div class="ticker" id="ticker" hidden role="marquee" aria-live="off"><div class="tk" id="tk"></div></div>
   <div class="upd" id="a2bar" hidden><div class="wrap"><span>📲 Сложи <b>DY SHOP 3D</b> на началния екран – като приложение</span><button type="button" id="a2-go">Как?</button><button type="button" class="ux" id="a2bar-x" aria-label="Скрий">✕</button></div></div>
   <div class="upd" id="upd" hidden><div class="wrap"><span>🎉 <b>Има нова версия</b> – актуализирай, посети Настройки</span><button type="button" id="upd-go">Настройки</button><button type="button" class="ux" id="upd-x" aria-label="Скрий">✕</button></div></div>
 </header>
@@ -1619,9 +1626,25 @@ checkUpd();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpd(); });
 if (location.hash === '#settings') setTimeout(openSet, 400);
 
+/* ---------- бягащ надпис ---------- */
+function renderNews(n) {
+  const t = $('ticker'), on = !!(n && n.on && n.text);
+  t.hidden = !on; if (!on) return;
+  const C = { navy: '#1f3a5f', gold: '#a67c2e', red: '#c62828', green: '#1f8a4c', purple: '#6a3cf0' }, S = { slow: 40, mid: 70, fast: 120 };
+  const txt = String(n.text).slice(0, 240);
+  // текстът се повтаря, докато запълни поне екрана, после още веднъж за безкраен кръг
+  const k = Math.max(1, Math.ceil(innerWidth / Math.max(200, txt.length * 8 + 90)));
+  const half = Array(k).fill(`<span>${esc(txt)}</span>`).join('');
+  $('tk').innerHTML = half + half;
+  t.style.setProperty('--tc', C[n.color] || C.navy);
+  t.style.setProperty('--td', Math.max(6, $('tk').scrollWidth / 2 / (S[n.speed] || 70)) + 's');
+  t.setAttribute('aria-label', txt);
+}
+
 /* ---------- данни ---------- */
 function render(d) {
   if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) { const dark = d.theme === 'dark'; document.documentElement.classList.toggle('classic', !dark); try { localStorage.setItem('dy_theme', d.theme); } catch {} document.querySelector('meta[name=theme-color]').content = dark ? '#0e0f12' : '#f7f2e8'; }
+  renderNews(d.news);
   catalog = Array.isArray(d.items) ? d.items : [];
   if (d.items) loaded = true;
   renderColors(Array.isArray(d.colors) ? d.colors : []);
