@@ -58,6 +58,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);           // контролният център пази ключа тук
         s.setDatabaseEnabled(true);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);   // винаги най-новото от сайта
         s.setAllowFileAccess(false);
         s.setMediaPlaybackRequiresUserGesture(true);
         web.setBackgroundColor(Color.parseColor("#17181c"));
@@ -317,6 +318,18 @@ public class MainActivity extends Activity {
             return;
         }
         super.onActivityResult(req, res, data);
+    }
+
+    private long pausedAt;
+
+    @Override
+    protected void onPause() { super.onPause(); pausedAt = SystemClock.uptimeMillis(); }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // ако е стояло на заден план над 5 минути – презареждаме, за да се видят новите изделия
+        if (pausedAt > 0 && SystemClock.uptimeMillis() - pausedAt > 5 * 60 * 1000 && pending == null) web.reload();
     }
 
     @Override
