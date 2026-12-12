@@ -97,6 +97,8 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 .tick-prev .tk{width:max-content}.tick-prev .tk span{flex:none;padding-inline-end:80px}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tick-prev.off{opacity:.35}
+.shl{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.shl span{line-height:1.35;overflow-wrap:anywhere}.shl button{flex:none;white-space:nowrap}
 </style>
 <script>try { const t = localStorage.getItem('dy_atheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -241,6 +243,12 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
       <div class="card" style="display:grid;gap:12px">
         <h2>🌗 Тема на контролния център</h2>
         <div class="seg" id="ath"><button type="button" data-v="">Автоматично</button><button type="button" data-v="light">Светла</button><button type="button" data-v="dark">Тъмна</button></div>
+      </div>
+      <div class="card" style="display:grid;gap:12px">
+        <h2>🔗 Линкове за споделяне</h2>
+        <div class="shl"><span><b>Магазинът</b><br><small class="mute">nakataz6.github.io/dyshop3d/</small></span><button type="button" class="sm" data-copy="https://nakataz6.github.io/dyshop3d/">Копирай</button></div>
+        <div class="shl"><span><b>Приложението за Android</b><br><small class="mute">nakataz6.github.io/dyshop3d/app.html</small></span><button type="button" class="sm" data-copy="https://nakataz6.github.io/dyshop3d/app.html">Копирай</button></div>
+        <div class="shl"><span><b>DY Контрол (само за теб)</b><br><small class="mute">nakataz6.github.io/dyshop3d/admin.html</small></span><button type="button" class="sm" data-copy="https://nakataz6.github.io/dyshop3d/admin.html">Копирай</button></div>
       </div>
       <div class="card" style="display:grid;gap:10px" id="s-up">
         <h2>⬇ Обновяване</h2>
@@ -700,6 +708,16 @@ addEventListener('hashchange', toOrders); toOrders();
 function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); }
 
 /* ---------- настройки ---------- */
+/* копиране на линкове */
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {
+  let ok = false;
+  try { await navigator.clipboard.writeText(b.dataset.copy); ok = true; } catch {
+    const a = document.createElement('textarea'); a.value = b.dataset.copy; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
+    try { ok = document.execCommand('copy'); } catch {} a.remove();
+  }
+  const o = b.textContent; b.textContent = ok ? 'Копирано ✓' : 'Не стана'; setTimeout(() => b.textContent = o, 1800);
+}));
+
 /* бягащ надпис */
 const NWC = { navy: '#1f3a5f', gold: '#a67c2e', red: '#c62828', green: '#1f8a4c', purple: '#6a3cf0' };
 const NWS = { slow: 40, mid: 70, fast: 120 };
