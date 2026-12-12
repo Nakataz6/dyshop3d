@@ -1,15 +1,5 @@
 {
-  "items": [
-    {
-      "id": "mxkel32m",
-      "img": "images/mxkel32m.jpg",
-      "v": 1797079255404,
-      "title": "Органайзер",
-      "details": "PLA",
-      "price": "8",
-      "desc": "Шарка тип дърво"
-    }
-  ],
+  "items": [],
   "prices": [
     {
       "name": "Ключодържател",
