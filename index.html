@@ -41,7 +41,8 @@ header .wrap{display:flex;align-items:center;gap:20px;min-height:66px;padding-in
 nav{display:flex;gap:4px;margin-inline-start:auto;overflow-x:auto}
 nav a{flex:none;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:10px;color:var(--mute)}
 nav a:hover{color:var(--ink);background:var(--line)}
-nav a.cta{background:var(--ink);color:var(--bg)}
+nav a.cta{background:var(--hot);color:#fff;font-weight:800;border-radius:999px;padding:10px 18px}
+nav a.cta:hover{background:#e44a12;color:#fff}
 @media(max-width:720px){nav a:not(.cta){display:none}}
 
 /* начало */
@@ -134,7 +135,11 @@ textarea{min-height:110px;resize:vertical}
 footer{background:var(--deep);color:#a7a9b2;font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
 footer .logo{color:#f1eee8}
+.applink{color:inherit;font-weight:700;text-underline-offset:4px}
+.in-app .applink{display:none}
 </style>
+<script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
+</script>
 </head>
 <body>
 
@@ -164,6 +169,7 @@ footer .logo{color:#f1eee8}
         <a class="btn b1" href="#order">Направи поръчка</a>
         <a class="btn b2" href="#gallery">Виж изделията</a>
       </div>
+      <a class="applink" href="app.html">📱 Изтегли приложението за Android</a>
       <div class="facts"><span>Принтер: <b>Bambu Lab A1 Combo</b></span><span>Печат до <b>4 цвята</b> наведнъж</span><span>Поле до <b>25,6 см</b></span></div>
     </div>
     <div class="art" aria-label="Рисунка: 3D принтер печата фигурка на дракон, отгоре има четири макари с цветна пластмаса">
@@ -353,6 +359,7 @@ footer .logo{color:#f1eee8}
   <div class="wrap">
     <a class="logo" href="#top">DY SHOP 3D</a>
     <span>3D печат по поръчка · Bambu Lab A1 Combo · PLA и PETG</span>
+    <a class="applink" href="app.html">📱 Приложение за Android</a>
   </div>
 </footer>
 

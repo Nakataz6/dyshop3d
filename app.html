@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DY SHOP 3D – приложение за Android</title>
+<meta name="description" content="Изтегли приложението DY SHOP 3D за Android: виж изделията, цените и цветовете и направи поръчка за 3D печат.">
+<meta property="og:title" content="DY SHOP 3D – приложение за Android">
+<meta property="og:description" content="3D печат по поръчка. Изтегли приложението.">
+<meta name="claude:search" content="Страница за изтегляне на Android приложението на работилница за 3D печат по поръчка, с бутон за APK и стъпки за инсталиране.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#17181c;color:#f1eee8;font:17px/1.55 Manrope,system-ui,sans-serif;min-height:100dvh;display:grid;place-items:center;padding:28px 18px}
+main{width:100%;max-width:460px;display:grid;gap:22px;justify-items:center;text-align:center}
+svg{width:96px;height:96px}
+h1{font:800 clamp(30px,8vw,40px)/1.05 Unbounded,sans-serif;margin:0}
+h1 span{color:#ff5a1f}
+p{margin:0;color:#a7a9b2}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border-radius:999px;background:#ff5a1f;color:#fff;font-weight:800;font-size:18px;text-decoration:none}
+.btn:hover{background:#e44a12}
+.btn:focus-visible,a:focus-visible{outline:3px solid #ffc83d;outline-offset:3px}
+ol{text-align:start;margin:0;padding:18px 18px 18px 40px;background:#1f2128;border:1px solid #2c2f37;border-radius:18px;display:grid;gap:8px;width:100%}
+ol b{color:#f1eee8}
+.alt{color:#ffb38f;font-weight:600}
+.ios{display:none}
+.is-ios .ios{display:block}.is-ios .droid{display:none}
+</style>
+</head>
+<body>
+<main>
+  <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2 44 13.5 24 25 4 13.5z" fill="#ff8a5c"/><path d="M4 13.5 24 25v21L4 34.5z" fill="#c8400f"/><path d="M44 13.5v21L24 46V25z" fill="#ff5a1f"/></svg>
+  <h1>DY SHOP <span>3D</span></h1>
+  <p>3D печат по поръчка. Виж изделията, цените и цветовете и поръчай направо от телефона.</p>
+
+  <div class="droid" style="display:grid;gap:22px;width:100%">
+    <a class="btn" href="https://github.com/Nakataz6/dyshop3d/releases/download/app/DY-SHOP-3D.apk" download>
+      <svg viewBox="0 0 24 24" style="width:22px;height:22px" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 20h16" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Изтегли за Android
+    </a>
+    <ol>
+      <li>Натисни бутона. Ако Chrome пита, избери <b>Изтегляне все пак</b>.</li>
+      <li>Отвори изтегления файл <b>DY-SHOP-3D.apk</b>.</li>
+      <li>Ако телефонът пита, разреши <b>инсталиране от този източник</b> и се върни назад.</li>
+      <li>Натисни <b>Инсталиране</b>. Ако излезе Play Protect – <b>Още подробности → Инсталиране все пак</b>.</li>
+    </ol>
+  </div>
+  <p class="ios">Приложението е само за Android. На iPhone отвори сайта в Safari → бутона за споделяне → <b>Добави към началния екран</b>.</p>
+  <a class="alt" href="./">или отвори сайта в браузъра</a>
+</main>
+<script>
+if (/iPhone|iPad|iPod/.test(navigator.userAgent)) document.documentElement.classList.add('is-ios');
+</script>
+</body>
+</html>
