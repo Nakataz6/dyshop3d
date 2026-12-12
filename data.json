@@ -102,6 +102,6 @@
     "text": "Скоро очаквайте нови продукти!",
     "on": true,
     "speed": "mid",
-    "color": "green"
+    "color": "red"
   }
 }
