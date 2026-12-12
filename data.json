@@ -67,22 +67,17 @@
     {
       "name": "Червен",
       "hex": "#e0262f",
-      "have": false
+      "have": true
     },
     {
       "name": "Син",
       "hex": "#2f6fe0",
-      "have": false
+      "have": true
     },
     {
       "name": "Зелен",
       "hex": "#3aa655",
-      "have": false
-    },
-    {
-      "name": "Сребърен",
-      "hex": "#b9bdc6",
-      "have": false
+      "have": true
     }
   ],
   "contacts": {
