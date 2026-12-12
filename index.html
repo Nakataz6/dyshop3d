@@ -464,13 +464,31 @@ html.classic :focus-visible{outline-color:var(--gold)}
 html.classic .upd{background:linear-gradient(90deg,#1f3a5f,#2c4f7c)}
 html.classic .upd button{background:var(--gold);color:#fff}html.classic .upd .ux{background:none}
 html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
-@media(max-width:380px){.bar .ib{width:42px;height:42px}.icons{gap:6px}}
+@media(max-width:460px){.bar .ib{width:42px;height:42px}.icons{gap:6px}.logo{gap:8px}.logo svg{width:32px;height:32px}.bar{gap:8px}}
+@media(max-width:380px){.bar .ib{width:38px;height:38px}.bar .ib svg{width:19px;height:19px}.icons{gap:5px}.logo b{font-size:16px}.logo svg{width:28px;height:28px}}
 .a2hs{width:min(440px,calc(100% - 24px))}
 .a2in{padding:28px 22px 22px;display:grid;gap:12px;justify-items:center;text-align:center}
 .a2in img{border-radius:18px;box-shadow:0 6px 18px #0003}
 .a2in h3{margin:0;font-size:22px}.a2in p{margin:0}
 .a2in ol{text-align:start;margin:0;padding:14px 14px 14px 34px;border:1px solid var(--line);border-radius:16px;background:var(--panel);display:grid;gap:8px;width:100%}
 .a2in .btn{width:100%}
+.fi{display:grid;grid-template-columns:58px 1fr auto;gap:12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.fi .fim{position:relative;width:58px;height:58px;border-radius:12px;overflow:hidden;background:var(--panel2);display:grid;place-items:center;border:0;padding:0;cursor:pointer}
+.fi .fim img{width:100%;height:100%;object-fit:cover}.fi .fim svg{width:60%;height:60%}
+.fi .ft{display:grid;gap:2px;text-align:start;border:0;background:none;color:var(--ink);font:inherit;padding:0;cursor:pointer}
+.fi .ft b{font-size:15px;line-height:1.25}.fi .ft small{color:var(--mute);font-size:13px}.fi .ft .pr{font-weight:800;font-size:14px;color:var(--hot2)}
+.fi .fa{display:flex;gap:6px}
+.fi .fa button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.fi .fa .fx{color:#e5484d}.fi .fa .fc{background:var(--hot);border-color:var(--hot);color:#fff}
+.fi .fa .fc.in{background:#22a861;border-color:#22a861}
+.fi .fa svg{width:20px;height:20px}
+.fempty{padding:28px 20px;text-align:center;display:grid;gap:6px;justify-items:center}
+.fempty .big{font-size:40px}
+#favbtn.has{color:#e5484d}#favbtn.has .ico{fill:currentColor}
+#favbtn.pop{animation:fpop .45s ease}
+@keyframes fpop{30%{transform:scale(1.25)}60%{transform:scale(.92)}}
+html.classic .fi .fa .fc{background:var(--hot);border-color:var(--hot)}
+html.classic .fi .ft .pr{color:var(--gold)}
 </style>
 </head>
 <body>
@@ -509,7 +527,12 @@ html.classic .th[aria-pressed=true]{box-shadow:0 0 0 3px #1f3a5f22}
           </div>
           <div class="ndev"><span id="ndev-t"></span><button type="button" id="ndev-b"></button></div>
         </div>
-        <button class="ib hide-m" id="favbtn" aria-label="Любими"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
+        <div class="npanel fpanel" id="fpanel" hidden role="dialog" aria-label="Любими">
+          <div class="nh"><b>💜 Любими</b><button type="button" class="nclr" id="fclose" aria-label="Затвори">✕</button></div>
+          <div class="nlist" id="flist"></div>
+          <div class="ndev" id="ffoot"><span id="fsum"></span><button type="button" id="fall">Добави всички в кошницата</button></div>
+        </div>
+        <button class="ib" id="favbtn" type="button" aria-label="Любими" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
         <button class="ib" id="setbtn" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot"></span></button>
         <button class="ib" id="hbell" type="button" aria-label="Известия за поръчките"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span><span class="badge" id="noten"></span></button>
         <button class="ib" id="cartbtn" aria-label="Кошница"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge" id="cartn"></span></button>
@@ -821,17 +844,56 @@ $('gifts').addEventListener('click', () => { view.cat = 'gift'; view.fav = false
 function paintFav() {
   const n = loaded ? favs.filter(id => findItem(id)).length : favs.length;
   $('favn').textContent = $('favn2').textContent = n || '';
+  $('favbtn').classList.toggle('has', n > 0);
+  if (!$('fpanel').hidden) renderFavPanel();
 }
 function toggleFav(id) {
   favs = favs.includes(id) ? favs.filter(x => x !== id) : favs.concat(id);
   store('dy_fav', favs); paintFav();
   document.querySelectorAll('[data-fav]').forEach(b => { if (b.dataset.fav === id) b.setAttribute('aria-pressed', favs.includes(id)); });
   if (view.fav) renderGrid();
+  if (favs.includes(id)) { const b = $('favbtn'); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop'); }
   if (favs.includes(id)) buddyCheer(['Сърчице! 💜', 'Добър вкус! 😍']);
 }
 function showFavs() { view.fav = true; renderCats(); renderGrid(); $('products').scrollIntoView(); }
-$('favbtn').addEventListener('click', showFavs);
-$('favtab').addEventListener('click', showFavs);
+function renderFavPanel() {
+  const list = favs.map(findItem).filter(Boolean);
+  if (!list.length) {
+    $('flist').innerHTML = `<div class="fempty"><span class="big">🤍</span><b>Още нямаш любими</b><span class="mute" style="font-size:14px">Натисни сърчицето на продукт, който ти харесва – ще го намериш тук.</span></div>`;
+    $('ffoot').hidden = true; return;
+  }
+  $('ffoot').hidden = false;
+  $('fsum').textContent = list.length + (list.length === 1 ? ' продукт' : ' продукта');
+  $('fall').hidden = !list.some(it => it.buy !== false);
+  $('flist').innerHTML = list.map(it => {
+    const img = safeImg(it.img), p = prc(it.price), l = inCart(it.id);
+    return `<div class="fi"><button type="button" class="fim" data-fopen="${esc(it.id)}" aria-label="Виж ${esc(it.title)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : NOPIC}</button>
+      <button type="button" class="ft" data-fopen="${esc(it.id)}"><b>${esc(it.title)}</b>${it.details ? `<small>${esc(it.details)}</small>` : ''}<span class="pr">${p ? esc(p) : 'по запитване'}</span></button>
+      <span class="fa">${it.buy === false ? '' : `<button type="button" class="fc${l ? ' in' : ''}" data-fadd="${esc(it.id)}" aria-label="Добави ${esc(it.title)} в кошницата" title="${l ? 'В кошницата: ' + l.qty + ' бр.' : 'В кошницата'}">${svgUse('i-cart')}</button>`}<button type="button" class="fx" data-frm="${esc(it.id)}" aria-label="Махни ${esc(it.title)} от любими" title="Махни от любими">${svgUse('i-heart')}</button></span></div>`;
+  }).join('');
+}
+function openFavs(force) {
+  const p = $('fpanel'); p.hidden = force === true ? false : !p.hidden;
+  $('favbtn').setAttribute('aria-expanded', !p.hidden);
+  if (!p.hidden) { $('npanel').hidden = true; renderFavPanel(); }
+}
+$('favbtn').addEventListener('click', e => { e.stopPropagation(); openFavs(); });
+$('favtab').addEventListener('click', e => { e.stopPropagation(); openFavs(true); });
+$('fclose').addEventListener('click', () => openFavs(false));
+$('fpanel').addEventListener('click', e => {
+  const o = e.target.closest('[data-fopen]'); if (o) { openFavs(false); return openProd(o.dataset.fopen); }
+  const a = e.target.closest('[data-fadd]'); if (a) { add(a.dataset.fadd); return renderFavPanel(); }
+  const r = e.target.closest('[data-frm]'); if (r) { toggleFav(r.dataset.frm); return renderFavPanel(); }
+});
+$('fall').addEventListener('click', () => {
+  const list = favs.map(findItem).filter(it => it && it.buy !== false && !inCart(it.id));
+  if (!list.length) { openFavs(false); return openCart(); }
+  list.forEach(it => cart.push({ id: it.id, qty: 1, color: '' }));
+  saveCart(); paintCart(); renderFavPanel();
+  toast(list.length === 1 ? '1 продукт добавен в кошницата' : list.length + ' продукта добавени в кошницата');
+});
+document.addEventListener('click', e => { const p = $('fpanel'); if (!p.hidden && e.target.isConnected && !p.contains(e.target) && !e.target.closest('#favbtn,#favtab,#toast,dialog')) openFavs(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('fpanel').hidden) openFavs(false); });
 
 $('grid').addEventListener('click', e => {
   const f = e.target.closest('[data-fav]'); if (f) return toggleFav(f.dataset.fav);
@@ -1191,6 +1253,7 @@ function paintNotes() {
 function showList() { $('ndet').hidden = true; $('nmain').hidden = false; $('nback').hidden = true; $('ntitle').textContent = 'Известия'; paintNotes(); }
 function openNotes(force) {
   const p = $('npanel'); p.hidden = force === true ? false : !p.hidden;
+  if (!p.hidden) { $('fpanel').hidden = true; $('favbtn').setAttribute('aria-expanded', false); }
   $('hbell').setAttribute('aria-expanded', !p.hidden);
   if (!p.hidden) { showList(); paintDev(); setTimeout(() => { notes.forEach(x => x.read = true); store('dy_notes', notes); $('noten').textContent = ''; }, 1500); }
 }
