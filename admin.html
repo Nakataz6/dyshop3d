@@ -256,6 +256,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
               <label>Основа<select id="kc-b"></select></label>
               <label>Надпис<select id="kc-c"></select></label>
               <label>Вид<select id="kc-p"><option value="0">Плосък</option><option value="1">Изпъкнал</option></select></label>
+              <label>Букви<select id="kc-w"><option value="0">Нормални</option><option value="0.2">Дебели</option><option value="0.4">По-дебели</option><option value="0.6">Най-дебели</option></select></label>
             </div>
             <div class="bar"><button class="go" id="kc-dl">⬇ Свали STL (основа + надпис)</button></div>
           </div>
@@ -741,8 +742,8 @@ addEventListener('hashchange', toOrders); toOrders();
 function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
 /* ---------- ключодържатели с име ---------- */
 const kcHex = name => { const c = ((data && data.colors) || []).find(x => x.name === name); return c && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '#ffffff'; };
-const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
-const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${String(k.b || '').toLowerCase()}, надпис ${String(k.c || '').toLowerCase()}${k.p === '1' ? ', изпъкнал' : ''}${(+k.sx || 100) !== 100 || (+k.sy || 100) !== 100 ? `, размер ${+k.sx || 100}% × ${+k.sy || 100}%` : ''}` : '';
+const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', bold: +k.w || 0, sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
+const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${String(k.b || '').toLowerCase()}, надпис ${String(k.c || '').toLowerCase()}${k.p === '1' ? ', изпъкнал' : ''}${+k.w ? `, удебелен +${k.w} мм` : ''}${(+k.sx || 100) !== 100 || (+k.sy || 100) !== 100 ? `, размер ${+k.sx || 100}% × ${+k.sy || 100}%` : ''}` : '';
 async function kcDownload(k, btn) {
   if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
@@ -774,9 +775,9 @@ function loadKC() {
   $('kc-c').innerHTML = opts(cl.map(c => [c, c]), $('kc-c').value || cl.find(c => /черен/i.test(c)) || cl[1]);
   kcPrev();
 }
-const kcForm = () => ({ n: DYKC.clean($('kc-n').value) || 'Мария', t: $('kc-t').value, f: $('kc-f').value, b: $('kc-b').value, c: $('kc-c').value, p: $('kc-p').value });
+const kcForm = () => ({ n: DYKC.clean($('kc-n').value) || 'Мария', t: $('kc-t').value, f: $('kc-f').value, b: $('kc-b').value, c: $('kc-c').value, p: $('kc-p').value, w: $('kc-w').value });
 function kcPrev() { if (window.DYKC && $('kc-pv').closest('details').open) DYKC.render($('kc-pv'), kcOpts(kcForm())).catch(() => {}); }
-['kc-n', 'kc-t', 'kc-f', 'kc-b', 'kc-c', 'kc-p'].forEach(id => $(id).addEventListener('input', kcPrev));
+['kc-n', 'kc-t', 'kc-f', 'kc-b', 'kc-c', 'kc-p', 'kc-w'].forEach(id => $(id).addEventListener('input', kcPrev));
 $('kc-pv').closest('details').addEventListener('toggle', kcPrev);
 $('kc-dl').addEventListener('click', e => kcDownload(kcForm(), e.currentTarget));
 $('kc-save').addEventListener('click', () => {

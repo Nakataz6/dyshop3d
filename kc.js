@@ -138,7 +138,7 @@
   function layout(o) {
     const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
     const m = measure(name, F);
-    const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)) };
+    const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)), bold: Math.min(.6, Math.max(0, +o.bold || 0)) };
     if (t === 'classic') {
       const size = fit(m, 72, 16, 15);
       const T = textAt(m, size, 0, 0);
@@ -358,7 +358,7 @@
     ctx.save(); ctx.scale(L.sx, L.sy);
     if (L.t === 'classic' || L.follow) {
       ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
-      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.pad * 2 * s;
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = (L.pad + L.bold) * 2 * s;
       ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
       if (L.bar) { ctx.beginPath(); ctx.roundRect((L.bar.x) * s, L.bar.y * s, L.bar.w * s, L.bar.h * s, L.bar.h / 2 * s); ctx.fill(); ctx.fillRect(L.tab.x * s, L.bar.y * s, (L.bar.x - L.tab.x + 2) * s, L.bar.h * s); }
       else ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
@@ -380,6 +380,10 @@
     ctx.save(); ctx.save(); ctx.scale(L.sx, L.sy);
     ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
     ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+    if (L.bold) {                     // удебеляване: контур около буквите
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.bold * 2 * s;
+      ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.restore();
+    }
     if (L.deco === 'ball') {          // шарка на футболна топка
       ctx.save(); shapePath(ctx, L.shape, s); ctx.clip();
       for (let k = 0; k < 6; k++) {
@@ -426,6 +430,7 @@
   function bounds(L) {
     const b = bounds0(L), sx = L.sx || 1, sy = L.sy || 1;
     let r = [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy];
+    if (L.bold && (L.t === 'classic' || L.follow)) r = [r[0] - L.bold, r[1] - L.bold, r[2] + L.bold, r[3] + L.bold];
     if (L.tab) { const t = L.tab; r = [Math.min(r[0], t.x * sx - t.r), Math.min(r[1], t.y * sy - t.r), Math.max(r[2], t.x * sx + t.r), Math.max(r[3], t.y * sy + t.r)]; }
     return r;
   }
