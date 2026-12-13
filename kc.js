@@ -626,6 +626,89 @@
     const b = bounds(L);
     return { base: stlBin(base, 'osnova'), text: stlBin(text, 'nadpis'), w: b[2] - b[0], h: b[3] - b[1], tris: [base.length, text.length] };
   }
+  async function mesh(o) {
+    if (!window.earcut) throw new Error('earcut');
+    await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
+    const L = layout(o), b = bounds(L);
+    return { base: extrude(mask(L, drawBase), 0, BASE_H, []), text: extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []), box: b, w: b[2] - b[0], h: b[3] - b[1] };
+  }
+  /* 3D преглед (WebGL): влачене = въртене, колелце/два пръста = мащаб, двоен клик = начало */
+  function viewer(cv) {
+    const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
+    if (!gl) return null;
+    const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
+    const pr = gl.createProgram();
+    gl.attachShader(pr, sh(gl.VERTEX_SHADER, 'attribute vec3 p;attribute vec3 n;uniform mat4 M;uniform mat4 R;varying vec3 v;void main(){v=(R*vec4(n,0.)).xyz;gl_Position=M*vec4(p,1.);}'));
+    gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform vec3 c;varying vec3 v;void main(){vec3 N=normalize(v);if(!gl_FrontFacing)N=-N;float d=max(dot(N,normalize(vec3(.35,.55,1.))),0.);float e=max(dot(N,normalize(vec3(-.6,-.4,.5))),0.);float s=pow(max(dot(N,normalize(vec3(.2,.3,1.))),0.),40.);gl_FragColor=vec4(c*(.34+.62*d+.16*e)+.12*s,1.);}'));
+    gl.linkProgram(pr); gl.useProgram(pr);
+    const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), uM = gl.getUniformLocation(pr, 'M'), uR = gl.getUniformLocation(pr, 'R'), uC = gl.getUniformLocation(pr, 'c');
+    let parts = [], ctr = [0, 0, 0], size = 50, bw = 50, bh = 30, yaw = -.3, pitch = -.45, zoom = 1, spin = true, t0 = performance.now(), raf = 0;
+    const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+    const mul = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
+    const rx = a => [1, 0, 0, 0, 0, Math.cos(a), Math.sin(a), 0, 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 0, 1];
+    const ry = a => [Math.cos(a), 0, -Math.sin(a), 0, 0, 1, 0, 0, Math.sin(a), 0, Math.cos(a), 0, 0, 0, 0, 1];
+    const tr = (x, y, z) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1];
+    function draw() {
+      raf = 0;
+      const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+      if (!W || !H) return;
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST);
+      const t = (performance.now() - t0) / 1000;
+      if (spin && t > 14) { yaw += Math.sin(t * .8) * .45; spin = false; }
+      const y = yaw + (spin ? Math.sin(t * .8) * .45 : 0);
+      const asp = W / H, f = 1 / Math.tan(.26), D = Math.max(bw / asp, bh) * f * .62 / zoom + 4, near = 1, far = D + size * 3;
+      const P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
+      const R = mul(rx(pitch), ry(y));
+      gl.uniformMatrix4fv(uM, false, mul(P, mul(tr(0, 0, -D), mul(R, tr(-ctr[0], -ctr[1], -ctr[2])))));
+      gl.uniformMatrix4fv(uR, false, R);
+      parts.forEach(q => {
+        gl.uniform3fv(uC, q.c);
+        gl.bindBuffer(gl.ARRAY_BUFFER, q.b);
+        gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 24, 0);
+        gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 24, 12);
+        gl.drawArrays(gl.TRIANGLES, 0, q.n);
+      });
+      if (spin) loop();
+    }
+    const loop = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    function buf(tris, col) {
+      const a = new Float32Array(tris.length * 18); let o = 0;
+      tris.forEach(([p, q, r]) => {
+        const u = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], v = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+        let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l);
+        [p, q, r].forEach(x => { a.set(x, o); a.set(n, o + 3); o += 6; });
+      });
+      const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, a, gl.STATIC_DRAW);
+      return { b, n: tris.length * 3, c: hex(col) };
+    }
+    /* управление с мишка и пръсти */
+    const pts = new Map(); let pinch = 0;
+    cv.style.touchAction = 'none';
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); if (spin) { yaw += Math.sin((performance.now() - t0) / 1000 * .8) * .45; spin = false; } });
+    cv.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return;
+      const [x, y] = pts.get(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom = Math.min(4, Math.max(.5, zoom * d / pinch)); pinch = d; }
+      else { yaw += (e.clientX - x) * .012; pitch = Math.max(-1.55, Math.min(1.55, pitch + (e.clientY - y) * .012)); }
+      loop();
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(4, Math.max(.5, zoom * Math.exp(-e.deltaY * .0015))); loop(); }, { passive: false });
+    cv.addEventListener('dblclick', () => { yaw = -.3; pitch = -.45; zoom = 1; spin = true; t0 = performance.now(); loop(); });
+    return {
+      set(m, c1, c2) {
+        parts.forEach(q => gl.deleteBuffer(q.b));
+        parts = [buf(m.base, c1), buf(m.text, c2)];
+        const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; size = Math.max(bw, bh);
+        loop();
+      },
+      draw: loop,
+      reset() { yaw = -.3; pitch = -.45; zoom = 1; spin = true; t0 = performance.now(); loop(); },
+      stop() { spin = false; }
+    };
+  }
   const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
-  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, ready, render, stl, clean, slug, font, tpl };
+  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
 })();

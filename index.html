@@ -222,6 +222,12 @@ header{position:sticky;top:0;z-index:30;background:#0e0f12e6;backdrop-filter:blu
 .kcbox{position:relative;margin-top:16px;border-radius:22px;background:radial-gradient(120% 90% at 50% 20%,#24262e,#15161b);border:1px solid var(--line);aspect-ratio:16/10;overflow:hidden}
 html.classic .kcbox{background:radial-gradient(120% 90% at 50% 20%,#fffdf8,#efe6d2)}
 .kcbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.kcbox canvas[hidden]{display:none}
+#kc-3d{cursor:grab}#kc-3d:active{cursor:grabbing}
+.kc3b{position:absolute;left:12px;top:12px;z-index:2;border:1px solid var(--line);background:#0008;color:#fff;border-radius:999px;padding:6px 14px;font:700 14px/1 inherit;cursor:pointer;backdrop-filter:blur(6px)}
+.kc3b[aria-pressed="true"]{background:var(--acc,#7c5cff);border-color:transparent}
+.kchint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font-size:13px;color:#fff;background:#0009;border-radius:999px;padding:5px 12px;pointer-events:none;transition:opacity .6s}
+html.classic .kc3b{background:#fff9;color:#222}html.classic .kc3b[aria-pressed="true"]{color:#fff}
 .kcsz{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:700;color:var(--mute);background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
 .kcf{display:grid;gap:16px}
 .kcg{display:grid;gap:8px}.kcg>b{font-size:15px}
@@ -649,7 +655,7 @@ html.classic .shq summary{color:var(--hot)}
     <div>
       <div class="shead"><h2>🔑 Ключодържател с твоето име</h2></div>
       <p class="mute">Напиши име, избери шаблон, шрифт и цветове – виждаш го веднага. Отпечатвам го в 2 цвята.</p>
-      <div class="kcbox"><canvas id="kc-cv" role="img" aria-label="Преглед на ключодържателя"></canvas><span class="kcsz" id="kc-sz"></span></div>
+      <div class="kcbox"><canvas id="kc-cv" role="img" aria-label="Преглед на ключодържателя"></canvas><canvas id="kc-3d" hidden aria-label="3D преглед – въртиш с пръст или мишка"></canvas><button type="button" class="kc3b" id="kc-3b" aria-pressed="false">3D</button><span class="kchint" id="kc-hint" hidden>👆 Върти с пръст</span><span class="kcsz" id="kc-sz"></span></div>
     </div>
     <div class="panel kcf" data-tab="tpl">
       <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
@@ -840,7 +846,7 @@ html.classic .shq summary{color:var(--hot)}
   <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
-<script src="kc.js"></script>
+<script src="lib/earcut.min.js"></script><script src="kc.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1757,12 +1763,20 @@ const kcColors = () => colors.filter(c => c.have);
 const kcHex = name => { const c = colors.find(x => x.name === name); return c ? safeHex(c.hex) : '#ffffff'; };
 const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c) });
 const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${k.b.toLowerCase()}, надпис ${k.c.toLowerCase()}` : '';
-let kcVis = false, kcT;
+let kcVis = false, kcT, kc3 = store('dy_kc3') !== false, kcV = null, kcSeq = 0;
 function kcPaint() {
   if (!window.DYKC || !kcVis) return;
   clearTimeout(kcT);
-  kcT = setTimeout(() => DYKC.render($('kc-cv'), kcOpts({ ...kcSt, n: kcSt.n || 'Име' })).then(z => { $('kc-sz').textContent = `≈ ${Math.round(z.w)} × ${Math.round(z.h)} мм`; }).catch(() => {}), 60);
+  if (kc3 && !kcV) { kcV = DYKC.viewer($('kc-3d')); if (!kcV) kc3 = false; }
+  $('kc-3d').hidden = !kc3; $('kc-cv').hidden = kc3; $('kc-3b').setAttribute('aria-pressed', kc3);
+  const o = kcOpts({ ...kcSt, n: kcSt.n || 'Име' }), sz = z => { $('kc-sz').textContent = `≈ ${Math.round(z.w)} × ${Math.round(z.h)} мм`; };
+  if (!kc3) { kcT = setTimeout(() => DYKC.render($('kc-cv'), o).then(sz).catch(() => {}), 60); return; }
+  const my = ++kcSeq;
+  kcT = setTimeout(() => DYKC.mesh(o).then(m => { if (my !== kcSeq) return; kcV.set(m, o.c1, o.c2); sz(m);
+    if (!kcPaint.hinted) { kcPaint.hinted = 1; const h = $('kc-hint'); h.hidden = false; setTimeout(() => { h.style.opacity = 0; }, 3500); } }).catch(() => {}), 200);
 }
+$('kc-3b').addEventListener('click', () => { kc3 = !kc3; store('dy_kc3', kc3); kcPaint(); });
+$('kc-3d').addEventListener('pointerdown', () => { $('kc-hint').style.opacity = 0; });
 function kcUI() {
   if (!window.DYKC) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
