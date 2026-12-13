@@ -1,0 +1,362 @@
+/* DY SHOP 3D – ключодържател с име: шаблони, преглед и STL (основа + надпис) направо в браузъра.
+   Нужен е lib/earcut.min.js (ISC, Mapbox) за STL. Шрифтовете са в fonts/ (SIL OFL 1.1). */
+(function () {
+  'use strict';
+  const BASE = (document.currentScript && document.currentScript.src || location.href).replace(/[^/]*$/, '');
+  const CYR = 'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116';
+  const LAT = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+  const FONTS = [
+    { id: 'rubik', name: 'Класически', fam: 'DYK Rubik', f: 'rubik', w: '800' },
+    { id: 'comfortaa', name: 'Закръглен', fam: 'DYK Comfortaa', f: 'comfortaa', w: '700' },
+    { id: 'pacifico', name: 'Ръкописен', fam: 'DYK Pacifico', f: 'pacifico', w: '400' },
+    { id: 'lobster', name: 'Елегантен', fam: 'DYK Lobster', f: 'lobster', w: '400' },
+    { id: 'russo', name: 'Спортен', fam: 'DYK Russo', f: 'russo-one', w: '400' }
+  ];
+  const TPL = [
+    { id: 'classic', name: 'Класика' },
+    { id: 'tag', name: 'Плочка' },
+    { id: 'heart', name: 'Сърце' },
+    { id: 'star', name: 'Звезда' },
+    { id: 'cloud', name: 'Облаче' },
+    { id: 'circle', name: 'Медальон' }
+  ];
+  const BASE_H = 3.0, TEXT_H = 1.2, HOLE_R = 2.4, TAB_R = 5.2, MAXLEN = 14;
+  const font = id => FONTS.find(f => f.id === id) || FONTS[0];
+  const tpl = id => TPL.find(t => t.id === id) || TPL[0];
+  const loading = {};
+  function ready(id) {
+    const F = font(id);
+    if (loading[F.id]) return loading[F.id];
+    const faces = [['cyrillic', CYR], ['latin', LAT]].map(([s, r]) =>
+      new FontFace(F.fam, `url(${BASE}fonts/${F.f}-${s}-${F.w}.woff2) format('woff2')`, { weight: F.w, unicodeRange: r }));
+    return (loading[F.id] = Promise.all(faces.map(f => f.load().then(x => (document.fonts.add(x), x)))).catch(e => { delete loading[F.id]; throw e; }));
+  }
+  const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
+
+  /* ---- размери на надписа ---- */
+  let mctx;
+  function measure(text, F) {
+    mctx = mctx || document.createElement('canvas').getContext('2d');
+    mctx.font = `${F.w} 100px "${F.fam}"`;
+    const m = mctx.measureText(text);
+    return { l: m.actualBoundingBoxLeft, r: m.actualBoundingBoxRight, a: m.actualBoundingBoxAscent, d: m.actualBoundingBoxDescent };
+  }
+  /* надпис с размер size (мм за 100px шрифт → size/100) центриран в (cx, cy) */
+  function textAt(m, size, cx, cy) {
+    const k = size / 100;
+    return { size, x: cx - (m.r - m.l) / 2 * k, y: cy + (m.a - m.d) / 2 * k, w: (m.l + m.r) * k, h: (m.a + m.d) * k };
+  }
+  function fit(m, maxW, maxH, maxSize) {
+    const w = (m.l + m.r) / 100, h = (m.a + m.d) / 100;
+    return Math.min(maxSize, maxW / Math.max(w, .01), maxH / Math.max(h, .01));
+  }
+
+  /* ---- геометрия (мм, y надолу) ---- */
+  function layout(o) {
+    const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
+    const m = measure(name, F);
+    const L = { F, name, t, holes: [], shape: null };
+    if (t === 'classic') {
+      const size = fit(m, 72, 16, 15);
+      const T = textAt(m, size, 0, 0);
+      const pad = 3.2;
+      const left = -T.w / 2 - pad;
+      L.text = T; L.pad = pad;
+      L.tab = { x: left - TAB_R + 2.2, y: 0, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: 0, r: HOLE_R });
+      L.box = [L.tab.x - TAB_R, -T.h / 2 - pad, T.w / 2 + pad, T.h / 2 + pad];
+    } else if (t === 'tag') {
+      const size = fit(m, 66, 13, 13);
+      const T = textAt(m, size, 0, 0);
+      const w = T.w + 12, h = Math.max(20, T.h + 10), hx = 8;
+      L.text = textAt(m, size, hx / 2, 0);
+      L.shape = { k: 'rr', x: -w / 2 - hx / 2, y: -h / 2, w: w + hx, h, r: 5 };
+      L.holes.push({ x: -w / 2 - hx / 2 + 6, y: 0, r: HOLE_R });
+      L.border = true;
+    } else if (t === 'heart') {
+      const W = 46, H = 42;
+      L.shape = { k: 'heart', w: W, h: H };
+      L.text = textAt(m, fit(m, 28, 12, 13), 0, 1);
+      L.tab = { x: -W / 4 - 1, y: -H / 2 + 2, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
+    } else if (t === 'star') {
+      const R = 29;
+      L.shape = { k: 'star', R, r: R * .52 };
+      L.text = textAt(m, fit(m, 26, 10, 11), 0, 2);
+      L.tab = { x: 0, y: -R + 1, r: TAB_R };
+      L.holes.push({ x: 0, y: -R + 1, r: HOLE_R });
+    } else if (t === 'cloud') {
+      const size = fit(m, 58, 12, 12);
+      const T = textAt(m, size, 0, 3);
+      const w = Math.max(44, T.w + 18), h = 24;
+      L.shape = { k: 'cloud', w, h };
+      L.text = T;
+      L.tab = { x: -w / 2 - 1, y: 6, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
+    } else {
+      const R = 22;
+      L.shape = { k: 'circle', R };
+      L.text = textAt(m, fit(m, 32, 12, 12), 0, 1);
+      L.tab = { x: 0, y: -R - 2, r: TAB_R };
+      L.holes.push({ x: 0, y: -R - 2, r: HOLE_R });
+      L.border = true;
+    }
+    return L;
+  }
+
+  function shapePath(ctx, S, s) {
+    ctx.beginPath();
+    if (S.k === 'rr') { ctx.roundRect(S.x * s, S.y * s, S.w * s, S.h * s, S.r * s); }
+    else if (S.k === 'heart') {
+      const w = S.w * s, h = S.h * s, top = -h / 2;
+      ctx.moveTo(0, h / 2);
+      ctx.bezierCurveTo(-w * .62, h * .12, -w * .58, top - h * .08, -w * .27, top + h * .02);
+      ctx.bezierCurveTo(-w * .1, top + h * .06, -w * .02, top + h * .16, 0, top + h * .24);
+      ctx.bezierCurveTo(w * .02, top + h * .16, w * .1, top + h * .06, w * .27, top + h * .02);
+      ctx.bezierCurveTo(w * .58, top - h * .08, w * .62, h * .12, 0, h / 2);
+    } else if (S.k === 'star') {
+      for (let i = 0; i < 10; i++) {
+        const r = (i % 2 ? S.r : S.R) * s, a = -Math.PI / 2 + i * Math.PI / 5;
+        i ? ctx.lineTo(r * Math.cos(a), r * Math.sin(a)) : ctx.moveTo(r * Math.cos(a), r * Math.sin(a));
+      }
+    } else if (S.k === 'cloud') {
+      const w = S.w * s, h = S.h * s;
+      ctx.roundRect(-w / 2, -h / 2 + h * .25, w, h * .75, h * .37);
+      const n = Math.max(3, Math.round(S.w / 16)), span = w - h * .7;
+      for (let i = 0; i < n; i++) {
+        const big = i % 2 === 1 || n === 3 && i === 1, r = h * (big ? .4 : .3);
+        const x = -span / 2 + span * i / (n - 1), y = h * (big ? -.06 : .08);
+        ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2);
+      }
+    } else if (S.k === 'circle') { ctx.arc(0, 0, S.R * s, 0, Math.PI * 2); }
+    ctx.closePath();
+  }
+  function fontCss(L, s) { return `${L.F.w} ${L.text.size * s}px "${L.F.fam}"`; }
+  /* основа – запълва с текущия fillStyle */
+  function drawBase(ctx, L, s) {
+    ctx.save();
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (L.t === 'classic') {
+      ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
+      ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.pad * 2 * s;
+      ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+      ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
+    } else shapePath(ctx, L.shape, s), ctx.fill();
+    if (L.tab) { ctx.beginPath(); ctx.arc(L.tab.x * s, L.tab.y * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalCompositeOperation = 'destination-out';
+    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * s, h.y * s, h.r * s, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+  /* надпис (+ рамка, ако шаблонът има) */
+  function drawText(ctx, L, s) {
+    ctx.save();
+    ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
+    ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+    if (L.border) {
+      ctx.save(); shapePath(ctx, L.shape, s); ctx.clip();
+      ctx.lineWidth = 3.2 * s; ctx.strokeStyle = ctx.fillStyle; shapePath(ctx, L.shape, s); ctx.stroke(); ctx.restore();
+    }
+    ctx.globalCompositeOperation = 'destination-out';
+    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * s, h.y * s, (h.r + 1.4) * s, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+  function bounds(L) {
+    if (L.box) return L.box;
+    const S = L.shape; let b;
+    if (S.k === 'rr') b = [S.x, S.y, S.x + S.w, S.y + S.h];
+    else if (S.k === 'heart') b = [-S.w * .5, -S.h * .55, S.w * .5, S.h / 2];
+    else if (S.k === 'star') b = [-S.R, -S.R, S.R, S.R];
+    else if (S.k === 'cloud') b = [-S.w / 2, -S.h * .55, S.w / 2, S.h / 2];
+    else b = [-S.R, -S.R, S.R, S.R];
+    if (L.tab) b = [Math.min(b[0], L.tab.x - L.tab.r), Math.min(b[1], L.tab.y - L.tab.r), Math.max(b[2], L.tab.x + L.tab.r), Math.max(b[3], L.tab.y + L.tab.r)];
+    return b;
+  }
+  const shade = (hex, k) => {
+    const n = parseInt(String(hex).replace('#', '').padEnd(6, '0').slice(0, 6), 16);
+    const f = c => Math.max(0, Math.min(255, Math.round(c * k)));
+    return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+  };
+  /* преглед върху canvas (поставя размера сам) */
+  async function render(canvas, o) {
+    await ready(o.font);
+    const L = layout(o), b = bounds(L), dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cw = canvas.clientWidth || 360, ch = canvas.clientHeight || 200;
+    canvas.width = cw * dpr; canvas.height = ch * dpr;
+    const ctx = canvas.getContext('2d');
+    const bw = b[2] - b[0], bh = b[3] - b[1];
+    const s = Math.min((cw - 30) / bw, (ch - 34) / bh) * dpr;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const ox = canvas.width / 2 - (b[0] + bw / 2) * s, oy = canvas.height / 2 - (b[1] + bh / 2) * s - 4 * dpr;
+    const layer = (fn, color, dx, dy) => {
+      const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+      const x = c.getContext('2d'); x.translate(ox, oy); x.fillStyle = color; fn(x, L, s);
+      ctx.drawImage(c, dx || 0, dy || 0);
+    };
+    const c1 = o.c1 || '#ffffff', c2 = o.c2 || '#17181c';
+    ctx.save(); ctx.filter = `blur(${6 * dpr}px)`; ctx.globalAlpha = .35; layer(drawBase, '#000', 0, 10 * dpr); ctx.restore();
+    for (let i = 6; i > 0; i--) layer(drawBase, shade(c1, .72), 0, i * .55 * s / 2);
+    layer(drawBase, c1);
+    layer(drawText, shade(c2, .6), 0, 1.0 * s / 2.2);
+    layer(drawText, c2);
+    return { w: Math.round((b[2] - b[0]) * 10) / 10, h: Math.round((b[3] - b[1]) * 10) / 10 };
+  }
+
+  /* ---- STL: маска → контури (marching squares) → earcut → екструзия ---- */
+  const PX = 10; // пиксела на мм
+  function mask(L, fn) {
+    const b = bounds(L), pad = 3;
+    const W = Math.ceil((b[2] - b[0]) * PX) + pad * 2, H = Math.ceil((b[3] - b[1]) * PX) + pad * 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.translate(pad - b[0] * PX, pad - b[1] * PX); x.fillStyle = '#000'; fn(x, L, PX);
+    const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) a[i] = d[i * 4 + 3] / 255;
+    return { a, W, H, ox: b[0] * PX - pad, oy: b[1] * PX - pad };
+  }
+  function contours(M) {
+    const { a, W, H } = M, th = .5, segs = [], at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : a[y * W + x];
+    const pt = {}, key = (k, x, y) => k + x + ',' + y;
+    const ep = (k, x, y) => {
+      const id = key(k, x, y);
+      if (!pt[id]) {
+        let p;
+        if (k === 'h') { const v0 = at(x, y), v1 = at(x + 1, y); p = [x + Math.min(.97, Math.max(.03, (th - v0) / (v1 - v0 || 1e-9))), y]; }
+        else { const v0 = at(x, y), v1 = at(x, y + 1); p = [x, y + Math.min(.97, Math.max(.03, (th - v0) / (v1 - v0 || 1e-9)))]; }
+        pt[id] = p;
+      }
+      return id;
+    };
+    for (let y = -1; y < H; y++) for (let x = -1; x < W; x++) {
+      const tl = at(x, y) > th, tr = at(x + 1, y) > th, br = at(x + 1, y + 1) > th, bl = at(x, y + 1) > th;
+      const c = tl * 8 + tr * 4 + br * 2 + bl;
+      if (!c || c === 15) continue;
+      const T = () => ep('h', x, y), B = () => ep('h', x, y + 1), Lf = () => ep('v', x, y), R = () => ep('v', x + 1, y);
+      const S = (p, q) => segs.push([p, q]);
+      switch (c) {
+        case 1: case 14: S(Lf(), B()); break;
+        case 2: case 13: S(B(), R()); break;
+        case 3: case 12: S(Lf(), R()); break;
+        case 4: case 11: S(T(), R()); break;
+        case 6: case 9: S(T(), B()); break;
+        case 7: case 8: S(Lf(), T()); break;
+        case 5: case 10: {
+          const mid = (at(x, y) + at(x + 1, y) + at(x + 1, y + 1) + at(x, y + 1)) / 4 > th;
+          if ((c === 5) === mid) { S(Lf(), T()); S(B(), R()); } else { S(T(), R()); S(Lf(), B()); }
+        }
+      }
+    }
+    const adj = {};
+    segs.forEach((s, i) => s.forEach(p => (adj[p] = adj[p] || []).push(i)));
+    const used = new Uint8Array(segs.length), loops = [];
+    for (let i = 0; i < segs.length; i++) {
+      if (used[i]) continue;
+      used[i] = 1;
+      const start = segs[i][0]; let cur = segs[i][1]; const loop = [start];
+      for (let guard = 0; cur !== start && guard < 1e6; guard++) {
+        loop.push(cur);
+        const nx = (adj[cur] || []).find(j => !used[j]);
+        if (nx === undefined) break;
+        used[nx] = 1; cur = segs[nx][0] === cur ? segs[nx][1] : segs[nx][0];
+      }
+      if (loop.length > 3) loops.push(loop.map(id => pt[id]));
+    }
+    return loops;
+  }
+  function simplify(pts, tol) {
+    if (pts.length < 8) return pts;
+    const keep = new Uint8Array(pts.length), stack = [[0, pts.length - 1]];
+    let far = 0, fd = -1; pts.forEach((p, i) => { const d = (p[0] - pts[0][0]) ** 2 + (p[1] - pts[0][1]) ** 2; if (d > fd) { fd = d; far = i; } });
+    keep[0] = keep[far] = keep[pts.length - 1] = 1;
+    const dp = (i, j) => {
+      const st = [[i, j]];
+      while (st.length) {
+        const [a, b] = st.pop(); let md = 0, mi = -1;
+        const [x1, y1] = pts[a], [x2, y2] = pts[b], dx = x2 - x1, dy = y2 - y1, L2 = dx * dx + dy * dy || 1e-9;
+        for (let k = a + 1; k < b; k++) {
+          const t = Math.max(0, Math.min(1, ((pts[k][0] - x1) * dx + (pts[k][1] - y1) * dy) / L2));
+          const d = (pts[k][0] - x1 - t * dx) ** 2 + (pts[k][1] - y1 - t * dy) ** 2;
+          if (d > md) { md = d; mi = k; }
+        }
+        if (md > tol * tol) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+      }
+    };
+    dp(0, far); dp(far, pts.length - 1);
+    const out = pts.filter((p, i) => keep[i]);
+    return out.length >= 3 ? out : pts;
+  }
+  const area = p => { let s = 0; for (let i = 0, j = p.length - 1; i < p.length; j = i++) s += (p[j][0] - p[i][0]) * (p[j][1] + p[i][1]); return s / 2; };
+  function inside(pt, poly) {
+    let c = false;
+    for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+      const [xi, yi] = poly[i], [xj, yj] = poly[j];
+      if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c;
+    }
+    return c;
+  }
+  /* маска → триъгълници на призма от z0 до z1 (в мм, y нагоре) */
+  function extrude(M, z0, z1, tris) {
+    let loops = contours(M).map(l => simplify(l, .35).map(([x, y]) => [(x + M.ox) / PX, -(y + M.oy) / PX]));
+    const dedupe = l => {
+      let ch = true;
+      while (ch && l.length > 3) {
+        ch = false;
+        for (let i = 0; i < l.length && l.length > 3; i++) {
+          const a = l[(i + l.length - 1) % l.length], p = l[i], b = l[(i + 1) % l.length];
+          const cr = (p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0]);
+          if (Math.abs(cr) < 1e-7 || (p[0] === b[0] && p[1] === b[1])) { l.splice(i, 1); ch = true; i--; }
+        }
+      }
+      return l;
+    };
+    loops = loops.map(l => dedupe(l.map(([x, y]) => [Math.fround(x), Math.fround(y)]))).filter(l => l.length > 2 && Math.abs(area(l)) > .05);
+    const depth = loops.map((l, i) => loops.reduce((n, o, j) => n + (j !== i && Math.abs(area(o)) > Math.abs(area(l)) && inside(l[0], o) ? 1 : 0), 0));
+    loops.forEach((l, i) => { const ccw = area(l) > 0; if ((depth[i] % 2 === 0) !== ccw) l.reverse(); });
+    loops.forEach((l, i) => {
+      if (depth[i] % 2) return;
+      const holes = loops.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0], l));
+      const flat = [], hi = [];
+      l.forEach(p => flat.push(p[0], p[1]));
+      holes.forEach(h => { hi.push(flat.length / 2); h.forEach(p => flat.push(p[0], p[1])); });
+      const ids = (window.earcut.default || window.earcut)(flat, hi);
+      const P = k => [flat[k * 2], flat[k * 2 + 1]];
+      for (let t = 0; t < ids.length; t += 3) {
+        let [A, B, C] = [P(ids[t]), P(ids[t + 1]), P(ids[t + 2])];
+        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
+        tris.push([[...A, z1], [...B, z1], [...C, z1]], [[...A, z0], [...C, z0], [...B, z0]]);
+      }
+    });
+    loops.forEach(l => {
+      for (let i = 0; i < l.length; i++) {
+        const p = l[i], q = l[(i + 1) % l.length];
+        tris.push([[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1]], [[p[0], p[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]]);
+      }
+    });
+    return tris;
+  }
+  function stlBin(tris, name) {
+    const buf = new ArrayBuffer(84 + tris.length * 50), dv = new DataView(buf);
+    const hdr = ('DY SHOP 3D ' + name).slice(0, 79);
+    for (let i = 0; i < hdr.length; i++) dv.setUint8(i, hdr.charCodeAt(i) & 127);
+    dv.setUint32(80, tris.length, true);
+    let o = 84;
+    tris.forEach(([a, b, c]) => {
+      const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+      let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+      const l = Math.hypot(...n) || 1; n = n.map(x => x / l);
+      [n, a, b, c].forEach(p => p.forEach(x => { dv.setFloat32(o, x, true); o += 4; }));
+      o += 2;
+    });
+    return new Blob([buf], { type: 'model/stl' });
+  }
+  async function stl(o) {
+    if (!window.earcut) throw new Error('earcut');
+    await ready(o.font);
+    const L = layout(o);
+    const base = extrude(mask(L, drawBase), 0, BASE_H, []);
+    const text = extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []);
+    const b = bounds(L);
+    return { base: stlBin(base, 'osnova'), text: stlBin(text, 'nadpis'), w: b[2] - b[0], h: b[3] - b[1], tris: [base.length, text.length] };
+  }
+  const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
+  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, ready, render, stl, clean, slug, font, tpl };
+})();

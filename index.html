@@ -218,6 +218,33 @@ header{position:sticky;top:0;z-index:30;background:#0e0f12e6;backdrop-filter:blu
 .sp svg{width:66px;height:66px}
 .sp.want{opacity:.45}
 
+/* ключодържател с име */
+.kcbox{position:relative;margin-top:16px;border-radius:22px;background:radial-gradient(120% 90% at 50% 20%,#24262e,#15161b);border:1px solid var(--line);aspect-ratio:16/10;overflow:hidden}
+html.classic .kcbox{background:radial-gradient(120% 90% at 50% 20%,#fffdf8,#efe6d2)}
+.kcbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.kcsz{position:absolute;right:12px;bottom:10px;font-size:13px;font-weight:700;color:var(--mute);background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.kcf{display:grid;gap:16px}
+.kcg{display:grid;gap:8px}.kcg>b{font-size:15px}
+.kcch{display:flex;flex-wrap:wrap;gap:8px}
+.kcch button{min-height:42px;padding:6px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px}
+.kcch button i{font-style:normal;font-size:17px;color:var(--hot2)}
+.kcch button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg2))}
+.kcch.fonts button{font-size:19px;min-height:46px}
+.kcsw{display:flex;flex-wrap:wrap;gap:10px}
+.kcsw button{width:38px;height:38px;border-radius:50%;border:2px solid #0003;cursor:pointer;box-shadow:inset 0 -4px 6px #0002;position:relative}
+.kcsw button[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:3px}
+.kcbuy{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.kcbuy .kcp{font:800 24px Manrope,sans-serif;color:var(--hot2)}
+.kcbuy .btn{flex:1}
+.kcq{display:flex;align-items:center;gap:6px}.kcq button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font-size:20px;cursor:pointer}.kcq output{min-width:26px;text-align:center;font-weight:800;font-size:17px}
+#kc-msg{font-weight:700;color:var(--hot2);min-height:1.2em;margin:0}
+.line canvas{width:64px;height:64px;border-radius:10px;background:var(--bg2)}
+.line .kcd{display:block;color:var(--mute);font-size:12.5px;font-weight:600;margin-top:2px}
+.hbtns{display:flex;flex-wrap:wrap;gap:10px}
+#namekey{scroll-margin-top:130px}
+.kcsw button{border-color:color-mix(in srgb,var(--ink) 28%,transparent)}
+@media(max-width:520px){.kcbuy .btn{flex-basis:100%}.kcbuy{justify-content:space-between}}
+
 /* поръчка */
 form,.cartf{display:grid;gap:14px}
 label{display:grid;gap:6px;font-weight:700;font-size:15px}
@@ -568,7 +595,7 @@ html.classic .shq summary{color:var(--hot)}
         <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Здрави и практични – PLA и PETG</li>
         <li><svg class="ico" aria-hidden="true"><use href="#i-shield"/></svg>Лично или с куриер</li>
       </ul>
-      <div><a class="btn" href="#products"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Разгледай продуктите<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="hbtns"><a class="btn" href="#products"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Разгледай продуктите<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="btn ghost" href="#namekey" id="hkc" hidden>🔑 Ключодържател с име</a></div>
       <a class="applink mute" href="app.html" style="font-weight:700">📱 Изтегли приложението за Android</a>
     </div>
     <div class="slides" id="slides"></div>
@@ -600,6 +627,23 @@ html.classic .shq summary{color:var(--hot)}
       <p>Ключодържатели, фигурки, декорация и още много готови продукти.</p>
       <button class="btn" type="button" id="gifts">Виж подаръците<svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></button>
       <svg class="pi" aria-hidden="true" viewBox="0 0 64 64"><defs><linearGradient id="g1P" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#3b2a96"/></linearGradient><linearGradient id="g2P" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a40d8"/><stop offset="1" stop-color="#26196e"/></linearGradient><linearGradient id="g3P" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9bfff"/><stop offset="1" stop-color="#8f7bff"/></linearGradient><linearGradient id="g4P" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a21c"/></linearGradient></defs><ellipse cx="32" cy="58" rx="21" ry="3.6" fill="#000" opacity=".45"/><path d="M10 29 32 40v16L10 45z" fill="url(#g1P)"/><path d="M54 29v16L32 56V40z" fill="url(#g2P)"/><path d="M8 24 32 36v6L8 30z" fill="#8f7bff"/><path d="M56 24v6L32 42v-6z" fill="#5a40d8"/><path d="M32 12 56 24 32 36 8 24z" fill="url(#g3P)"/><path d="M18.5 29.3 21.5 30.8v20L18.5 49.3zM42.5 30.8 45.5 29.3v20L42.5 50.8z" fill="url(#g4P)"/><path d="M20 18 44 30M44 18 20 30" stroke="url(#g4P)" stroke-width="3.2"/><path d="M32 24c-6-8-15-8-13-3 1.5 3 8 3.5 13 3zM32 24c6-8 15-8 13-3-1.5 3-8 3.5-13 3z" fill="url(#g4P)" stroke="#b07a10" stroke-width=".8"/><circle cx="32" cy="24" r="2.6" fill="#ffd34d"/></svg>
+    </div>
+  </section>
+
+  <section class="sec two" id="namekey" hidden>
+    <div>
+      <div class="shead"><h2>🔑 Ключодържател с твоето име</h2></div>
+      <p class="mute">Напиши име, избери шаблон, шрифт и цветове – виждаш го веднага. Отпечатвам го в 2 цвята.</p>
+      <div class="kcbox"><canvas id="kc-cv" role="img" aria-label="Преглед на ключодържателя"></canvas><span class="kcsz" id="kc-sz"></span></div>
+    </div>
+    <div class="panel kcf">
+      <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
+      <div class="kcg"><b>Шаблон</b><div class="kcch" id="kc-tpl"></div></div>
+      <div class="kcg"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div></div>
+      <div class="kcg"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
+      <div class="kcg"><b>Цвят на надписа</b><div class="kcsw" id="kc-c2"></div></div>
+      <div class="kcbuy"><span class="kcp" id="kc-price"></span><span class="kcq"><button type="button" id="kc-m" aria-label="По-малко">−</button><output id="kc-q">1</output><button type="button" id="kc-p" aria-label="Повече">+</button></span><button class="btn" type="button" id="kc-add"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Добави в кошницата</button></div>
+      <p id="kc-msg" role="status"></p>
     </div>
   </section>
 
@@ -780,6 +824,7 @@ html.classic .shq summary{color:var(--hot)}
   <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
+<script src="kc.js"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -979,7 +1024,7 @@ const saveCart = () => store('dy_cart', cart);
 function cleanCart() {
   if (!loaded) return;
   const before = cart.length;
-  cart = cart.filter(l => { const it = findItem(l.id); return it && it.buy !== false; });
+  cart = cart.filter(l => { if (l.kc) return KCP.on; const it = findItem(l.id); return it && it.buy !== false; });
   if (cart.length !== before) saveCart();
 }
 function paintCart() {
@@ -1018,6 +1063,9 @@ function renderCart() {
   }
   $('cart-foot').hidden = false;
   $('cart-body').innerHTML = cart.map((l, k) => {
+    if (l.kc) return `<div class="line"><canvas data-kcp="${k}" aria-hidden="true"></canvas>
+      <div><b>Ключодържател „${esc(l.kc.n)}“</b><span>${esc(prc(KCP.price) || 'цена по запитване')}</span><small class="kcd">${esc(kcDesc(l.kc))}</small></div>
+      <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="${l.qty > 1 ? 'По-малко' : 'Махни'}">${l.qty > 1 ? '−' : '🗑'}</button><output>${l.qty}</output><button type="button" data-q="${k}" data-d="1" aria-label="Повече">+</button></div></div>`;
     const it = findItem(l.id) || { title: '…' }, img = safeImg(it.img), p = prc(it.price);
     return `<div class="line">${img ? `<img src="${esc(img)}" alt="">` : '<div class="ph"></div>'}
       <div><b>${esc(it.title)}</b><span>${esc(p || 'цена по запитване')}</span>
@@ -1025,7 +1073,8 @@ function renderCart() {
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="${l.qty > 1 ? 'По-малко' : 'Махни'}">${l.qty > 1 ? '−' : '🗑'}</button><output>${l.qty}</output><button type="button" data-q="${k}" data-d="1" aria-label="Повече">+</button></div></div>`;
   }).join('');
   let sum = 0, unknown = false, from = false;
-  cart.forEach(l => { const it = findItem(l.id); const v = num(it && it.price); if (isNaN(v)) unknown = true; else { sum += v * l.qty; if (/от/i.test(it.price)) from = true; } });
+  cart.forEach(l => { const it = l.kc ? { price: KCP.price } : findItem(l.id); const v = num(it && it.price); if (isNaN(v)) unknown = true; else { sum += v * l.qty; if (/от/i.test(it.price)) from = true; } });
+  document.querySelectorAll('[data-kcp]').forEach(c => { const l = cart[+c.dataset.kcp]; if (l && l.kc && window.DYKC) DYKC.render(c, kcOpts(l.kc)).catch(() => {}); });
   $('cart-sum').textContent = (sum ? (from ? 'от ' : '') + eur(sum) : '') + (unknown ? (sum ? ' + ' : '') + 'по запитване' : '');
   renderSend();
 }
@@ -1049,6 +1098,7 @@ function orderText() {
   const v = id => $(id).value.trim();
   const lines = ['Здравей! Поръчка от DY SHOP 3D:', ''];
   cart.forEach((l, k) => {
+    if (l.kc) { lines.push(`${k + 1}. Ключодържател с име „${l.kc.n}“ × ${l.qty}${KCP.price ? ' – ' + prc(KCP.price) : ''} – ${kcDesc(l.kc)}`); return; }
     const it = findItem(l.id) || { title: '?' };
     lines.push(`${k + 1}. ${it.title} × ${l.qty}${it.price ? ' – ' + prc(it.price) : ''}${l.color && l.color !== 'Както на снимката' ? ' – цвят: ' + l.color : ''}`);
   });
@@ -1124,7 +1174,8 @@ $('send').addEventListener('click', async e => {
     a.disabled = true; a.textContent = 'Изпращам…'; $('cart-msg').textContent = '';
     try {
       const v = id => $(id).value.trim();
-      const no = await sendOnline({ k: 'cart', n: v('c-name'), p: v('c-tel'), t });
+      const kc = cart.filter(l => l.kc).map(l => ({ ...l.kc, q: l.qty }));
+      const no = await sendOnline({ k: 'cart', n: v('c-name'), p: v('c-tel'), t, ...(kc.length ? { kc } : {}) });
       cart = []; saveCart(); paintCart(); $('c-note').value = '';
       $('cart-foot').hidden = true; $('cart-body').innerHTML = doneHTML(no, v('c-tel'));
       celebrate();
@@ -1682,6 +1733,68 @@ function renderNews(n) {
 }
 
 /* ---------- данни ---------- */
+/* ---------- ключодържател с име ---------- */
+let KCP = { on: true, price: '3' };
+const kcSt = Object.assign({ n: '', t: 'classic', f: 'rubik', b: '', c: '' }, store('dy_kc') || {});
+let kcQty = 1;
+const kcColors = () => colors.filter(c => c.have);
+const kcHex = name => { const c = colors.find(x => x.name === name); return c ? safeHex(c.hex) : '#ffffff'; };
+const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c) });
+const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${k.b.toLowerCase()}, надпис ${k.c.toLowerCase()}` : '';
+let kcVis = false, kcT;
+function kcPaint() {
+  if (!window.DYKC || !kcVis) return;
+  clearTimeout(kcT);
+  kcT = setTimeout(() => DYKC.render($('kc-cv'), kcOpts({ ...kcSt, n: kcSt.n || 'Име' })).then(z => { $('kc-sz').textContent = `≈ ${Math.round(z.w)} × ${Math.round(z.h)} мм`; }).catch(() => {}), 60);
+}
+function kcUI() {
+  if (!window.DYKC) return;
+  const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
+  if (!$('kc-tpl').children.length) {
+    const ic = { classic: 'Aa', tag: '▭', heart: '♥', star: '★', cloud: '☁', circle: '◉' };
+    $('kc-tpl').innerHTML = DYKC.TPL.map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}</button>`).join('');
+    $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
+  }
+  const cl = kcColors();
+  if (!cl.find(c => c.name === kcSt.b)) kcSt.b = (cl.find(c => /бял/i.test(c.name)) || cl[0] || {}).name || '';
+  if (!cl.find(c => c.name === kcSt.c) || kcSt.c === kcSt.b) kcSt.c = (cl.find(c => c.name !== kcSt.b && /черв|черен|син/i.test(c.name)) || cl.find(c => c.name !== kcSt.b) || {}).name || kcSt.b;
+  const sw = (id, v) => { $(id).innerHTML = cl.map(c => `<button type="button" data-v="${esc(c.name)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="background:${safeHex(c.hex)}"></button>`).join(''); sel($(id), v); };
+  sw('kc-c1', kcSt.b); sw('kc-c2', kcSt.c);
+  sel($('kc-tpl'), kcSt.t); sel($('kc-font'), kcSt.f);
+  $('kc-name').value = kcSt.n;
+  $('kc-price').textContent = prc(KCP.price) || '';
+  kcPaint();
+}
+function kcSet(k, v) { kcSt[k] = v; store('dy_kc', kcSt); kcUI(); }
+$('kc-name').addEventListener('input', e => { kcSt.n = DYKC.clean(e.target.value); store('dy_kc', kcSt); $('kc-msg').textContent = ''; kcPaint(); });
+[['kc-tpl', 't'], ['kc-font', 'f'], ['kc-c1', 'b'], ['kc-c2', 'c']].forEach(([id, k]) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) kcSet(k, b.dataset.v); }));
+$('kc-m').addEventListener('click', () => { kcQty = Math.max(1, kcQty - 1); $('kc-q').textContent = kcQty; });
+$('kc-p').addEventListener('click', () => { kcQty = Math.min(50, kcQty + 1); $('kc-q').textContent = kcQty; });
+$('kc-add').addEventListener('click', () => {
+  const n = DYKC.clean($('kc-name').value);
+  if (!n) { $('kc-msg').textContent = 'Напиши име или надпис.'; $('kc-name').focus(); return; }
+  if (kcSt.b === kcSt.c) { $('kc-msg').textContent = 'Избери различни цветове за основата и надписа.'; return; }
+  const kc = { n, t: kcSt.t, f: kcSt.f, b: kcSt.b, c: kcSt.c };
+  const same = cart.find(l => l.kc && JSON.stringify(l.kc) === JSON.stringify(kc));
+  if (same) same.qty = Math.min(99, same.qty + kcQty); else cart.push({ id: 'kc-' + Date.now().toString(36), qty: kcQty, color: '', kc });
+  saveCart(); paintCart(); kcQty = 1; $('kc-q').textContent = 1;
+  const b = $('cartbtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
+  toast(`Ключодържател „${n}“ е в кошницата`);
+  buddyCheer(['Страхотно име! 🔑', 'Ще стане супер! 🎉']);
+});
+function renderKC(d) {
+  const k = d.namekey || {};
+  KCP = { on: k.on !== false, price: k.price || '3' };
+  $('namekey').hidden = $('hkc').hidden = !KCP.on || !window.DYKC;
+  if ($('namekey').hidden) return;
+  if (!renderKC.io) {
+    renderKC.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { kcVis = true; renderKC.io.disconnect(); DYKC.FONTS.forEach(f => DYKC.ready(f.id).then(() => { const b = $('kc-font').querySelector(`[data-v="${f.id}"]`); if (b) b.style.font = `${f.w} 19px "${f.fam}"`; }).catch(() => {})); kcPaint(); } }, { rootMargin: '200px' });
+    renderKC.io.observe($('namekey'));
+  }
+  kcUI();
+}
+addEventListener('resize', () => kcPaint());
+
 function render(d) {
   if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) { const dark = d.theme === 'dark'; document.documentElement.classList.toggle('classic', !dark); try { localStorage.setItem('dy_theme', d.theme); } catch {} document.querySelector('meta[name=theme-color]').content = dark ? '#0e0f12' : '#f7f2e8'; }
   renderNews(d.news);
@@ -1690,6 +1803,7 @@ function render(d) {
   renderColors(Array.isArray(d.colors) ? d.colors : []);
   renderPrices(Array.isArray(d.prices) ? d.prices : []);
   renderContacts(d.contacts || {});
+  renderKC(d);
   ORD = d.orders && d.orders.topic && d.orders.pub ? d.orders : null;
   if ($('o-send')) $('o-send').textContent = ORD ? 'Изпрати поръчката' : 'Подготви съобщението';
   if (d.delivery) $('delivery').textContent = d.delivery;

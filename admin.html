@@ -97,6 +97,11 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 .tick-prev .tk{width:max-content}.tick-prev .tk span{flex:none;padding-inline-end:80px}
 @keyframes tk{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .tick-prev.off{opacity:.35}
+.kcs{display:grid;gap:8px;margin:8px 0}
+.kci{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px}
+.kci canvas,.kcpv{width:72px;height:72px;border-radius:10px;background:#0002}
+.kcpv{width:100%;height:170px}
+.kcrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .shl{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .shl span{line-height:1.35;overflow-wrap:anywhere}.shl button{flex:none;white-space:nowrap}
 </style>
@@ -235,6 +240,27 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         <div class="tick-prev" id="nw-prev" aria-hidden="true"><div class="tk"><span></span><span></span></div></div>
         <div class="bar"><button class="go" id="nw-save">Запази надписа</button><span class="mute" id="nw-msg" style="font-size:14px"></span></div>
       </div>
+      <div class="card" style="display:grid;gap:12px" id="kc-card">
+        <h2>🔑 Ключодържатели с име</h2>
+        <p class="mute">На сайта клиентите си правят ключодържател с име (шаблон, шрифт, 2 цвята). В поръчката ще видиш бутон „⬇ STL“ – сваля 2 файла: основа и надпис.</p>
+        <label class="bar" style="font-weight:600"><input type="checkbox" id="kc-on"> Показвай на сайта</label>
+        <label for="kc-pr">Цена за брой (€)<input id="kc-pr" inputmode="decimal" placeholder="3" style="max-width:160px"></label>
+        <div class="bar"><button class="go" id="kc-save">Запази</button><span class="mute" id="kc-msg" style="font-size:14px"></span></div>
+        <details><summary style="cursor:pointer;font-weight:800">🛠 Направи STL сам (напр. за поръчка по телефона)</summary>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <canvas class="kcpv" id="kc-pv"></canvas>
+            <div class="kcrow">
+              <label>Име<input id="kc-n" maxlength="14" placeholder="Мария"></label>
+              <label>Шаблон<select id="kc-t"></select></label>
+              <label>Шрифт<select id="kc-f"></select></label>
+              <label>Основа<select id="kc-b"></select></label>
+              <label>Надпис<select id="kc-c"></select></label>
+            </div>
+            <div class="bar"><button class="go" id="kc-dl">⬇ Свали STL (основа + надпис)</button></div>
+          </div>
+        </details>
+        <p class="mute" style="font-size:14px">В Bambu Studio: отвори двата файла заедно → „Да“ на въпроса за един обект с няколко части → дай цвят на основата и на надписа. Основа 3 мм + надпис 1,2 мм, печата се легнал, без подпори.</p>
+      </div>
       <div class="card" style="display:grid;gap:12px">
         <h2>🎨 Тема на сайта</h2>
         <p class="mute">Как изглежда магазинът за всички клиенти. (Всеки клиент може да си смени темата и сам от ⚙ на сайта.)</p>
@@ -260,6 +286,8 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
   <div id="status" hidden role="status"></div>
 </main>
 
+<script src="lib/earcut.min.js"></script>
+<script src="kc.js"></script>
 <script>
 {
 const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -643,12 +671,14 @@ function renderOrders() {
       <div class="h"><b>#${esc(o.id.slice(0, 6).toUpperCase())}</b><span class="k">${d.k === 'custom' ? 'Персонална' : d.k === 'cart' ? 'Кошница' : '?'}</span><span class="mute">${esc(when(o.time))}</span>
         <select data-st="${esc(o.id)}" aria-label="Състояние">${ST.map(([k, t]) => `<option value="${k}"${k === st ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <pre>${d.bad ? 'Тази поръчка не може да се отвори (заключена е с друг ключ).' : esc(d.t || '')}</pre>
+      ${Array.isArray(d.kc) && d.kc.length && window.DYKC ? `<div class="kcs">${d.kc.map((k, i) => `<div class="kci"><canvas data-kcv="${esc(o.id)}|${i}"></canvas><span><b>🔑 ${esc(k.n)}</b> × ${+k.q || 1}<br><small class="mute">${esc(kcDesc(k))}</small></span><button class="sm go" data-kcs="${esc(o.id)}|${i}">⬇ STL</button></div>`).join('')}</div>` : ''}
       ${st === 'sent' ? shipForm(o, d) : ''}
       ${TELL[st] && tel ? `<div class="tell"><span>Клиентът вижда „${esc(ST.find(x => x[0] === st)[1])}“ на сайта${st === 'sent' ? ' и получава известие в приложението' : ''}. Прати му и SMS:</span><a class="sm go" href="sms:${esc(tel)}?body=${encodeURIComponent('Здравей' + (d.n ? ', ' + d.n : '') + '! Поръчката ти #' + o.id.slice(0, 6).toUpperCase() + ' от DY SHOP 3D ' + TELL[st] + (st === 'sent' && shipSeen[o.id] ? ` с ${shipSeen[o.id].c}, № ${shipSeen[o.id].n}` + (TRACK[shipSeen[o.id].c] ? '. Проследи я: ' + TRACK[shipSeen[o.id].c](shipSeen[o.id].n) : '') : '') + '.')}">✉ Уведоми клиента</a></div>` : ''}
       <div class="acts">${tel ? `<a class="sm" href="tel:${esc(tel)}">📞 Обади се</a><a class="sm" href="viber://chat?number=${encodeURIComponent(tel.replace(/^0/, '+359'))}">Viber</a>` : ''}
         <button class="sm ghost" data-cp="${esc(o.id)}">Копирай</button><button class="sm ghost del" data-rm="${esc(o.id)}">Изтрий</button></div>
     </div>`;
   }).join('') : `<p class="mute">${ords.list.length ? 'Няма поръчки тук.' : 'Още няма поръчки. Когато клиент натисне „Изпрати поръчката“, тя ще се появи тук.'}</p>`;
+  document.querySelectorAll('[data-kcv]').forEach(c => { const [id, i] = c.dataset.kcv.split('|'), k = ((plain[id] || {}).kc || [])[+i]; if (k) DYKC.render(c, kcOpts(k)).catch(() => {}); });
   const max = ords.list.reduce((a, o) => Math.max(a, o.time), 0);
   if (max && window.DYApp && DYApp.seen) try { DYApp.seen(max); } catch {}
 }
@@ -660,6 +690,8 @@ $('olist').addEventListener('change', e => {
   run('Запазвам...', () => saveOrders('Поръчка #' + o.id.slice(0, 6).toUpperCase() + ': ' + s.selectedOptions[0].text), 'Запазено.');
 });
 $('olist').addEventListener('click', async e => {
+  const kb = e.target.closest('[data-kcs]');
+  if (kb) { const [id, i] = kb.dataset.kcs.split('|'), k = ((plain[id] || {}).kc || [])[+i]; if (k) kcDownload(k, kb); return; }
   const sb = e.target.closest('[data-ship]');
   if (sb) {
     const id = sb.dataset.ship, o = ords.list.find(x => x.id === id), d = plain[id] || {};
@@ -705,7 +737,53 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
 addEventListener('hashchange', toOrders); toOrders();
 
-function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); }
+function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
+/* ---------- ключодържатели с име ---------- */
+const kcHex = name => { const c = ((data && data.colors) || []).find(x => x.name === name); return c && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '#ffffff'; };
+const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c) });
+const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${String(k.b || '').toLowerCase()}, надпис ${String(k.c || '').toLowerCase()}` : '';
+async function kcDownload(k, btn) {
+  if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
+  try { const r = await kcFiles(k); say(`Готово: 2 файла, ${Math.round(r.w)} × ${Math.round(r.h)} мм.`, 'ok'); }
+  catch (err) { say('Не успях да направя STL: ' + (err.message || err), 'err'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+async function kcFiles(k, pre) {
+    const r = await DYKC.stl(kcOpts(k));
+    const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ь: 'y', ю: 'yu', я: 'ya' };
+    const lat = t => String(t || '').split('').map(ch => { const l = ch.toLowerCase(), r = TR[l]; return r === undefined ? ch : ch === l ? r : r.charAt(0).toUpperCase() + r.slice(1); }).join('').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+    const nm = lat(DYKC.clean(k.n));
+    const dl = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000); };
+    const q = +k.q > 1 ? `_x${+k.q}` : '';
+    dl(r.base, `${pre || ''}${nm}${q}_1-osnova_${lat(k.b).toLowerCase()}.stl`);
+    await new Promise(z => setTimeout(z, 600));
+    dl(r.text, `${pre || ''}${nm}${q}_2-nadpis_${lat(k.c).toLowerCase()}.stl`);
+    return r;
+}
+function loadKC() {
+  const k = (data && data.namekey) || {};
+  $('kc-on').checked = k.on !== false; $('kc-pr').value = k.price || '3'; $('kc-msg').textContent = '';
+  if (!window.DYKC) return;
+  const cl = ((data && data.colors) || []).filter(c => c.have).map(c => c.name);
+  const opts = (arr, v) => arr.map(([id, t]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  $('kc-t').innerHTML = opts(DYKC.TPL.map(t => [t.id, t.name]), $('kc-t').value || 'classic');
+  $('kc-f').innerHTML = opts(DYKC.FONTS.map(f => [f.id, f.name]), $('kc-f').value || 'rubik');
+  $('kc-b').innerHTML = opts(cl.map(c => [c, c]), $('kc-b').value || cl.find(c => /бял/i.test(c)) || cl[0]);
+  $('kc-c').innerHTML = opts(cl.map(c => [c, c]), $('kc-c').value || cl.find(c => /черен/i.test(c)) || cl[1]);
+  kcPrev();
+}
+const kcForm = () => ({ n: DYKC.clean($('kc-n').value) || 'Мария', t: $('kc-t').value, f: $('kc-f').value, b: $('kc-b').value, c: $('kc-c').value });
+function kcPrev() { if (window.DYKC && $('kc-pv').closest('details').open) DYKC.render($('kc-pv'), kcOpts(kcForm())).catch(() => {}); }
+['kc-n', 'kc-t', 'kc-f', 'kc-b', 'kc-c'].forEach(id => $(id).addEventListener('input', kcPrev));
+$('kc-pv').closest('details').addEventListener('toggle', kcPrev);
+$('kc-dl').addEventListener('click', e => kcDownload(kcForm(), e.currentTarget));
+$('kc-save').addEventListener('click', () => {
+  const on = $('kc-on').checked, price = $('kc-pr').value.replace(/[^\d.,]/g, '').replace(',', '.') || '3';
+  data.namekey = { on, price };
+  run('Запазвам...', async () => { await saveData(on ? 'Ключодържатели с име: ' + price + ' €' : 'Ключодържатели с име: скрити'); $('kc-msg').textContent = on ? '✓ Показва се на сайта до 1–2 минути' : '✓ Скрито от сайта'; });
+});
+
 
 /* ---------- настройки ---------- */
 /* копиране на линкове */
