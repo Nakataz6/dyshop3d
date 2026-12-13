@@ -170,7 +170,7 @@
   "theme": "dark",
   "news": {
     "text": "Скоро очаквайте нови продукти!☺️☺️",
-    "on": true,
+    "on": false,
     "speed": "mid",
     "color": "red"
   }
