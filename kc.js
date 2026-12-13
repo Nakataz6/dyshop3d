@@ -30,6 +30,11 @@
     { id: 'shield', name: 'Щит' },
     { id: 'ball', name: 'Топка' },
     { id: 'car', name: 'Кола', g: 1 },
+    { id: 'hatch', name: 'Хечбек', g: 1 },
+    { id: 'sedan', name: 'Седан', g: 1 },
+    { id: 'wagon', name: 'Комби', g: 1 },
+    { id: 'coupe', name: 'Купе', g: 1 },
+    { id: 'suv', name: 'SUV', g: 1 },
     { id: 'sport', name: 'Спортна', g: 1 },
     { id: 'jeep', name: 'Джип', g: 1 },
     { id: 'pickup', name: 'Пикап', g: 1 },
@@ -46,7 +51,40 @@
     const L = pts.filter(p => p[0] < cx - gap), R = pts.filter(p => p[0] > cx + gap);
     return [L.concat([[cx - gap, L[L.length - 1][1]], [cx - gap, pts[0][1]]]), [[cx + gap, pts[0][1]], [cx + gap, R[0][1]]].concat(R)];
   }
+  function chaikin(a, n) {             // заобляне на ъглите
+    for (let k = 0; k < n; k++) { const r = []; a.forEach((p, i) => { const q = a[(i + 1) % a.length];
+      r.push([p[0] * .75 + q[0] * .25, p[1] * .75 + q[1] * .25], [p[0] * .25 + q[0] * .75, p[1] * .25 + q[1] * .75]); }); a = r; }
+    return a;
+  }
+  const REAL = (h, o) => ({ wr: o.wr || 6.3, ty: o.ty || 2.6, wx: [o.w0 * h, o.w1 * h], fit: 36,
+    body: [chaikin(P(h, o.b), 2)], win: o.win.map(a => P(h, a)) });
   const SIL = {
+    sedan: h => REAL(h, { w0: -.64, w1: .65, b: [[-.96, 10.3], [-.99, 8], [-1.005, 3.5], [-.97, 1.2], [-.9, .4], [-.5, -1.2], [-.38, -2.8], [-.12, -9], [0, -9.9], [.36, -9.9], [.52, -8.6], [.7, -3.3], [.95, -2.7], [.995, 0], [.995, 5], [.97, 10.3]],
+      win: [[[-.32, -3.5], [-.12, -8.4], [-.03, -9.1], [.19, -9.1], [.19, -3.5]], [[.24, -3.5], [.24, -9.1], [.35, -9.1], [.47, -8.2], [.6, -3.5]],
+            [[-.975, 1.4], [-.87, .9], [-.85, 2], [-.96, 2.4]], [[.95, -2], [.99, -1.5], [.99, 1], [.96, 1]]] }),
+    wagon: h => REAL(h, { w0: -.64, w1: .67, b: [[-.96, 10.3], [-.99, 8], [-1.005, 3.5], [-.97, 1.2], [-.9, .4], [-.5, -1.2], [-.38, -2.8], [-.12, -9], [0, -9.9], [.82, -9.8], [.91, -8.8], [.975, -2], [.995, 5], [.97, 10.3]],
+      win: [[[-.32, -3.5], [-.12, -8.4], [-.03, -9.1], [.19, -9.1], [.19, -3.5]], [[.24, -3.5], [.24, -9.1], [.55, -9.1], [.55, -3.5]], [[.6, -3.5], [.6, -9.1], [.8, -9.05], [.87, -8.2], [.84, -3.5]],
+            [[-.975, 1.4], [-.87, .9], [-.85, 2], [-.96, 2.4]], [[.955, -1.6], [.985, -1.4], [.99, 1.5], [.96, 1.5]]] }),
+    coupe: h => REAL(h, { w0: -.63, w1: .64, b: [[-.96, 10.3], [-.995, 8], [-1.01, 3.5], [-.97, 1.4], [-.9, .7], [-.5, -.9], [-.36, -2.4], [-.08, -8], [.06, -8.7], [.32, -8.5], [.5, -6.5], [.72, -2.6], [.96, -2.1], [.995, .5], [.995, 5], [.97, 10.3]],
+      win: [[[-.3, -3.1], [-.08, -7.6], [.04, -8], [.3, -7.9], [.46, -6.2], [.55, -3.1]],
+            [[-.975, 1.6], [-.87, 1.1], [-.85, 2.2], [-.96, 2.6]], [[.955, -1.4], [.99, -1], [.99, 1.5], [.96, 1.5]]] }),
+    suv: h => REAL(h, { wr: 7, ty: 1.8, w0: -.62, w1: .64, b: [[-.95, 9.8], [-.99, 7], [-1.005, 1.5], [-.97, -1.5], [-.88, -2.6], [-.48, -3.8], [-.34, -5.4], [-.14, -12.6], [0, -13.4], [.8, -13.3], [.9, -12.2], [.975, -4.5], [.995, 4], [.97, 9.8]],
+      win: [[[-.3, -6.1], [-.13, -11.9], [-.02, -12.6], [.2, -12.6], [.2, -6.1]], [[.25, -6.1], [.25, -12.6], [.53, -12.6], [.53, -6.1]], [[.58, -6.1], [.58, -12.6], [.78, -12.55], [.86, -11.6], [.84, -6.1]],
+            [[-.975, -.8], [-.86, -1.5], [-.84, -.2], [-.96, .2]], [[.96, -4], [.99, -3.6], [.993, -.6], [.965, -.6]]] }),
+    hatch: h => ({ wr: 6.3, ty: 2.6, wx: [-.64 * h, .67 * h], fit: 36,
+      path: (c, s) => { const X = f => f * h * s, Y = y => y * s;
+        c.moveTo(X(-.955), Y(10.3)); c.lineTo(X(-.99), Y(8));
+        c.quadraticCurveTo(X(-1.015), Y(4), X(-.985), Y(2.2)); c.quadraticCurveTo(X(-.96), Y(.8), X(-.9), Y(.4));
+        c.lineTo(X(-.5), Y(-1.6)); c.quadraticCurveTo(X(-.44), Y(-2), X(-.38), Y(-3));
+        c.lineTo(X(-.12), Y(-9.3)); c.quadraticCurveTo(X(-.07), Y(-10.3), X(.03), Y(-10.4));
+        c.lineTo(X(.7), Y(-10.2)); c.quadraticCurveTo(X(.85), Y(-10.1), X(.9), Y(-7.6));
+        c.lineTo(X(.965), Y(-1.5)); c.quadraticCurveTo(X(1.005), Y(2), X(.995), Y(5));
+        c.quadraticCurveTo(X(.99), Y(9.4), X(.95), Y(10.3)); c.closePath(); },
+      body: [P(h, [[-1, -10.4], [1, -10.4]])],
+      win: [P(h, [[-.33, -3.4], [-.12, -8.6], [-.06, -9.3], [.36, -9.3], [.36, -3.4]]),
+            P(h, [[.42, -3.4], [.42, -9.3], [.67, -9.2], [.76, -7.6], [.6, -3.4]]),
+            P(h, [[-.975, 1.3], [-.87, .75], [-.85, 2], [-.96, 2.4]]),
+            P(h, [[.955, -1], [.99, -.6], [.995, 1.8], [.965, 2]])] }),
     sport: h => ({ wr: 6.5, ty: 3.5,
       body: [P(h, [[-1, 9], [-1, -1], [-.97, -4], [-.7, -5], [-.38, -9.5], [-.05, -10], [.4, -4.5], [.94, -2.5], [1, 0], [1, 9]])],
       win: [P(h, [[-.58, -5.6], [-.36, -8.8], [-.17, -9.1], [-.17, -5.6]]), P(h, [[-.12, -5.6], [-.12, -9.1], [-.04, -9.1], [.29, -5.6]])] }),
@@ -203,13 +241,13 @@
       L.holes.push({ x: L.tab.x, y: 3, r: HOLE_R });
       L.box = [L.tab.x - TAB_R, -14, W / 2 + 1, 16.5];
     } else if (SIL[t]) {
-      const size = fit(m, 48, 8, 8.5);
-      const T0 = textAt(m, size, 0, 0), W = Math.max(60, T0.w + 34), G = SIL[t](W / 2);
+      const G0 = SIL[t](30), size = fit(m, G0.fit || 48, 8, G0.fit ? 7.5 : 8.5);
+      const T0 = textAt(m, size, 0, 0), W = G0.fit ? Math.max(74, (T0.w + 16) / .6) : Math.max(60, T0.w + 34), G = SIL[t](W / 2);
       L.text = textAt(m, size, 0, G.ty); L.shape = { k: 'sil', w: W, g: G }; L.deco = 'sil';
-      L.tab = { x: -W / 2 - 2.5, y: 3, r: TAB_R };
-      L.holes.push({ x: L.tab.x, y: 3, r: HOLE_R });
+      L.tab = G.wx ? { x: W / 2 + 1.8, y: -2.5, r: TAB_R } : { x: -W / 2 - 2.5, y: 3, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
       const top = Math.min(...G.body.flat().map(p => p[1]));
-      L.box = [L.tab.x - TAB_R, top, W / 2 + 1, 10 + G.wr];
+      L.box = G.wx ? [-W / 2 - .5, top, L.tab.x + TAB_R, 10 + G.wr] : [L.tab.x - TAB_R, top, W / 2 + 1, 10 + G.wr];
     } else if (t === 'plate') {
       const size = fit(m, 58, 9.5, 10);
       const T0 = textAt(m, size, 0, 0), W = Math.max(50, T0.w + 22), H = 17;
@@ -280,9 +318,9 @@
       [-1, 1].forEach(d => { const x = d * (w / 2 - 9.5); ctx.moveTo((x + 6.5) * s, 10 * s); ctx.arc(x * s, 10 * s, 6.5 * s, 0, Math.PI * 2); });
     } else if (S.k === 'sil') {
       const w = S.w, G = S.g, poly = a => { a.forEach(([x, y], i) => i ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s)); ctx.closePath(); };
-      G.body.forEach(poly);
+      if (G.path) G.path(ctx, s); else G.body.forEach(poly);
       if (G.round) { ctx.moveTo((-w / 2 + 6) * s, -4 * s); ctx.roundRect(-w / 2 * s, -4 * s, w * s, 13 * s, 6 * s); }
-      [-1, 1].forEach(d => { const x = d * (w / 2 - 10); ctx.moveTo((x + G.wr) * s, 10 * s); ctx.arc(x * s, 10 * s, G.wr * s, 0, Math.PI * 2);
+      (G.wx || [-(w / 2 - 10), w / 2 - 10]).forEach(x => { ctx.moveTo((x + G.wr) * s, 10 * s); ctx.arc(x * s, 10 * s, G.wr * s, 0, Math.PI * 2);
         if (G.round) { ctx.moveTo((x + G.wr + 2) * s, 8 * s); ctx.arc(x * s, 8 * s, (G.wr + 2) * s, 0, Math.PI * 2); } });
     } else if (S.k === 'bone') {
       const w = S.w * s, h = S.h * s, r = S.r * s;
@@ -331,6 +369,10 @@
     if (L.tab) { ctx.beginPath(); ctx.arc(L.tab.x * s, L.tab.y * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalCompositeOperation = 'destination-out';
     L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * s, h.y * s, h.r * s, 0, Math.PI * 2); ctx.fill(); });
+    if (L.shape && L.shape.k === 'sil') {   // процеп около гумата (калник)
+      const G = L.shape.g, w = L.shape.w; ctx.lineCap = 'butt'; ctx.lineWidth = .9 * s;
+      (G.wx || [-(w / 2 - 10), w / 2 - 10]).forEach(x => { ctx.beginPath(); ctx.arc(x * s, 10 * s, (G.wr + .85) * s, Math.PI + .4, Math.PI * 2 - .4); ctx.stroke(); });
+    }
     ctx.restore();
   }
   /* надпис (+ рамка, ако шаблонът има) */
@@ -361,7 +403,7 @@
       const w = L.shape.w, G = L.shape.g;
       ctx.beginPath();
       G.win.forEach(a => { a.forEach(([x, y], i) => i ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s)); ctx.closePath(); });
-      [-1, 1].forEach(d => { const x = d * (w / 2 - 10), r = G.wr * .5; ctx.moveTo((x + r) * s, 10 * s); ctx.arc(x * s, 10 * s, r * s, 0, Math.PI * 2); });
+      (G.wx || [-(w / 2 - 10), w / 2 - 10]).forEach(x => { const r = G.wr * .55; ctx.moveTo((x + r) * s, 10 * s); ctx.arc(x * s, 10 * s, r * s, 0, Math.PI * 2); });
       ctx.fill();
     }
     if (L.deco === 'car') {           // прозорци и джанти
