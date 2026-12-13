@@ -176,6 +176,11 @@ html.classic #hai[aria-pressed=true]{background:var(--hot);box-shadow:none}
 .card:hover .pic img{transform:scale(1.04)}
 .heart{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:#0e0f12aa;color:#fff;display:grid;place-items:center;cursor:pointer;z-index:1;backdrop-filter:blur(4px)}
 .heart svg{width:22px;height:22px}
+.nw{position:absolute;top:12px;right:12px;z-index:2;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#ff3d6e,#ff9a3d);color:#fff;font:900 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 14px #ff3d6e66;pointer-events:none;animation:nwp 2.4s ease-in-out infinite}
+.card.isnew .heart{top:50px}
+#p-img{position:relative}#p-img .nw{right:auto;left:14px;top:14px;font-size:15px}
+@keyframes nwp{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.nw{animation:none}}
 .heart[aria-pressed=true]{color:var(--hot)}
 .heart[aria-pressed=true] svg{fill:var(--hot)}
 .cbody{padding:12px 14px 14px;display:grid;gap:4px;align-content:start}
@@ -918,7 +923,8 @@ const findItem = id => catalog.find(x => x.id === id);
 const inCart = id => cart.find(x => x.id === id);
 function card(it) {
   const img = safeImg(it.img), fav = favs.includes(it.id), l = inCart(it.id), p = prc(it.price);
-  return `<article class="card">
+  return `<article class="card${it.new ? ' isnew' : ''}">
+    ${it.new ? '<span class="nw" aria-label="Нов продукт">NEW</span>' : ''}
     <button class="heart" type="button" data-fav="${esc(it.id)}" aria-pressed="${fav}" aria-label="Любими: ${esc(it.title)}">${svgUse('i-heart')}</button>
     <button class="pic" type="button" data-open="${esc(it.id)}" aria-label="Виж ${esc(it.title)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : NOPIC}</button>
     <div class="cbody">
@@ -1048,6 +1054,7 @@ function openProd(id) {
   const it = findItem(id); if (!it) return; cur = it;
   const img = safeImg(it.img);
   $('p-img').innerHTML = img ? `<img src="${esc(img)}" alt="${esc(it.title)}">` : `<div style="position:relative;height:100%">${NOPIC}</div>`;
+  if (it.new) $('p-img').insertAdjacentHTML('beforeend', '<span class="nw">NEW</span>');
   $('p-title').textContent = it.title;
   $('p-details').textContent = [catName(it.cat), it.details].filter(Boolean).join(' • ');
   $('p-desc').textContent = it.desc || '';
