@@ -33,6 +33,20 @@ public class OrderJob extends JobService {
     private static final int JOB = 77;
     private static final String CH = "orders";
 
+    /** „Черна кутия“: при срив записваме грешката, за да я покажем при следващото отваряне. */
+    static void blackBox(Context c) {
+        final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+        if (prev != null && prev.getClass().getName().startsWith("bg.dyshop3d")) return;
+        Thread.setDefaultUncaughtExceptionHandler((th, e) -> {
+            try {
+                c.getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("crash",
+                        "Версия 1." + BuildConfig.VERSION_CODE + " · Android " + android.os.Build.VERSION.RELEASE + " · " + android.os.Build.MODEL + "\n"
+                                + android.util.Log.getStackTraceString(e)).commit();
+            } catch (Throwable ignored) { }
+            if (prev != null) prev.uncaughtException(th, e);
+        });
+    }
+
     static void schedule(Context c) {
         JobScheduler js = c.getSystemService(JobScheduler.class);
         if (js == null || js.getPendingJob(JOB) != null) return;
@@ -45,9 +59,10 @@ public class OrderJob extends JobService {
 
     @Override
     public boolean onStartJob(JobParameters p) {
+        blackBox(getApplicationContext());
         new Thread(() -> {
-            try { check(this); } catch (Exception ignored) { }
-            jobFinished(p, false);
+            try { check(this); } catch (Throwable ignored) { }
+            try { jobFinished(p, false); } catch (Throwable ignored) { }
         }).start();
         return true;
     }
@@ -57,7 +72,7 @@ public class OrderJob extends JobService {
 
     static void check(Context c) throws Exception {
         try { checkTracked(c); } catch (Exception ignored) { }
-        try { checkNew(c, true); } catch (Exception ignored) { }
+        try { checkNew(c, true); } catch (Throwable ignored) { }
         SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
         String topic = sp.getString("topic", "");
         if (topic.isEmpty()) return;

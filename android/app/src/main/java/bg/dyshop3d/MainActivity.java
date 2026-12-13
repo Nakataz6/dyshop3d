@@ -53,6 +53,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        OrderJob.blackBox(getApplicationContext());
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.parseColor("#f7f2e8"));
 
@@ -126,6 +127,27 @@ public class MainActivity extends Activity {
         if (state != null) { web.restoreState(state); splash.setVisibility(View.GONE); }
         else web.loadUrl(BuildConfig.START + hashFor(getIntent()));
         checkUpdate();
+        showCrash();
+    }
+
+    /** Ако приложението е спряло предния път – показваме грешката, за да може да се прати и оправи. */
+    private void showCrash() {
+        final android.content.SharedPreferences sp = getSharedPreferences(OrderJob.PREFS, MODE_PRIVATE);
+        final String t = sp.getString("crash", null);
+        if (t == null) return;
+        sp.edit().remove("crash").apply();
+        web.postDelayed(() -> {
+            if (isFinishing()) return;
+            new android.app.AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                    .setTitle("Приложението спря предния път")
+                    .setMessage("Снимай екрана или натисни „Копирай“ и прати текста:\n\n" + (t.length() > 1800 ? t.substring(0, 1800) : t))
+                    .setPositiveButton("Копирай", (d, w) -> {
+                        android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                        if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("DY грешка", t));
+                    })
+                    .setNegativeButton("OK", null)
+                    .show();
+        }, 1500);
     }
 
     private static String hashFor(Intent i) {
@@ -478,8 +500,8 @@ public class MainActivity extends Activity {
         final Context app = getApplicationContext();
         new Thread(() -> { try { OrderJob.checkTracked(app); } catch (Exception ignored) { } }).start();   // веднага при отваряне
         // отворено приложение: сайтът сам казва „има нещо ново“, тук само запомняме видяното; и пускаме проверката на всеки 15 мин
-        new Thread(() -> { try { OrderJob.checkNew(app, false); } catch (Exception ignored) { } }).start();
-        OrderJob.schedule(app);
+        new Thread(() -> { try { OrderJob.checkNew(app, false); } catch (Throwable ignored) { } }).start();
+        try { OrderJob.schedule(app); } catch (Throwable ignored) { }
         if (pausedAt > 0 && SystemClock.uptimeMillis() - pausedAt > 5 * 60 * 1000 && pending == null) web.reload();
     }
 
