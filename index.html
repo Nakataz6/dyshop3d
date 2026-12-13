@@ -59,6 +59,9 @@ header{position:sticky;top:0;z-index:30;background:#0e0f12e6;backdrop-filter:blu
 .icons{display:flex;gap:10px;flex:none}
 .ib{position:relative;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--ink);display:grid;place-items:center;cursor:pointer}
 .ib:hover{border-color:#8f7bff88}
+#hai .ai{font:900 14px/1 Unbounded,Manrope,sans-serif;letter-spacing:.5px}
+#hai[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,#5f8bff,#7c5cff);border-color:transparent;box-shadow:0 0 14px #7c5cff77}
+html.classic #hai[aria-pressed=true]{background:var(--hot);box-shadow:none}
 #hbell .dot{position:absolute;top:6px;right:7px;width:10px;height:10px;border-radius:50%;background:#ff4d6d;border:2px solid var(--panel);display:none}
 #hbell.off .dot{display:block}
 #hbell.on{color:#fff;background:linear-gradient(135deg,#5f8bff,#7c5cff);border-color:transparent;box-shadow:0 0 16px #7c5cff88}
@@ -606,10 +609,11 @@ html.classic .shq summary{color:var(--hot)}
           <div class="nlist" id="flist"></div>
           <div class="ndev" id="ffoot"><span id="fsum"></span><button type="button" id="fall">Добави всички в кошницата</button></div>
         </div>
-        <button class="ib" id="favbtn" type="button" aria-label="Любими" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
+        <button class="ib hide-m" id="favbtn" type="button" aria-label="Любими" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg><span class="badge" id="favn"></span></button>
         <button class="ib" id="setbtn" type="button" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="dot"></span></button>
+        <button class="ib" id="hai" type="button" aria-label="Покажи или скрий помощника DY" aria-pressed="true"><b class="ai">AI</b></button>
         <button class="ib" id="hbell" type="button" aria-label="Известия за поръчките"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span class="dot"></span><span class="badge" id="noten"></span></button>
-        <button class="ib" id="cartbtn" aria-label="Кошница"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge" id="cartn"></span></button>
+        <button class="ib hide-m" id="cartbtn" aria-label="Кошница"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><span class="badge" id="cartn"></span></button>
       </div>
     </div>
     <div class="msearch"><div class="search" role="search"><svg class="ico" aria-hidden="true"><use href="#i-search"/></svg><input id="q2" type="search" placeholder="Търси готов продукт…" aria-label="Търси продукт"></div></div>
@@ -1519,11 +1523,13 @@ function paintBud() {
   buddy.classList.toggle('gone', budOff());
   $('set-bd').textContent = budOff() ? 'DY е скрит.' : 'DY е долу вляво и отговаря на въпроси.';
   $('set-bb').textContent = budOff() ? 'Покажи DY' : 'Скрий DY';
+  $('hai').setAttribute('aria-pressed', !budOff());
 }
 function setBud(on) { store('dy_buddy', on ? 'on' : 'off'); paintBud(); if (on) { buddy.classList.add('in'); act('wave', 1900); say('Пак съм тук! 👋'); } }
-$('buddy-x').addEventListener('click', e => { e.stopPropagation(); setBud(false); toast('DY е скрит. Можеш да го върнеш от ⚙ Настройки.', 'Върни', () => setBud(true), 6000); });
+$('buddy-x').addEventListener('click', e => { e.stopPropagation(); setBud(false); toast('DY е скрит. Натисни AI горе, за да се върне.', 'Върни', () => setBud(true), 6000); });
 $('buddy-x').addEventListener('keydown', e => e.stopPropagation());
 $('set-bb').addEventListener('click', () => setBud(budOff()));
+$('hai').addEventListener('click', () => { if (budOff()) setBud(true); else { setBud(false); toast('DY е скрит. Натисни AI горе, за да се върне.', 'OK', () => {}, 4000); } });
 paintBud();
 setTimeout(() => { buddy.classList.add('in'); if (budOff()) return; setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋 Натисни ме, ако имаш въпрос.'); }, 700); }, 1200);
 if (!still) setInterval(() => {
