@@ -27,7 +27,9 @@
     { id: 'crown', name: 'Корона' },
     { id: 'flower', name: 'Цвете' },
     { id: 'house', name: 'Къщичка' },
-    { id: 'shield', name: 'Щит' }
+    { id: 'shield', name: 'Щит' },
+    { id: 'ball', name: 'Топка' },
+    { id: 'car', name: 'Кола', g: 1 }
   ];
   const BASE_H = 3.0, TEXT_H = 1.2, HOLE_R = 2.4, TAB_R = 5.2, MAXLEN = 14;
   const font = id => FONTS.find(f => f.id === id) || FONTS[0];
@@ -152,6 +154,20 @@
       L.holes.push({ x: 0, y: -24, r: HOLE_R });
       L.box = [-21, -29.2, 21, 25];
       L.border = true;
+    } else if (t === 'ball') {
+      L.shape = { k: 'circle', R: 22 };
+      L.text = textAt(m, fit(m, 28, 8, 9.5), 0, 0);
+      L.tab = { x: 0, y: -24, r: TAB_R };
+      L.holes.push({ x: 0, y: -24, r: HOLE_R });
+      L.border = true; L.deco = 'ball';
+      L.box = [-22, -29.2, 22, 22];
+    } else if (t === 'car') {
+      const size = fit(m, 48, 8, 8.5);
+      const T = textAt(m, size, 0, 4), W = Math.max(58, T.w + 32);
+      L.text = T; L.shape = { k: 'car', w: W }; L.deco = 'car';
+      L.tab = { x: -W / 2 - 2.5, y: 3, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: 3, r: HOLE_R });
+      L.box = [L.tab.x - TAB_R, -14, W / 2 + 1, 16.5];
     } else if (t === 'cloud') {
       const size = fit(m, 58, 12, 12);
       const T = textAt(m, size, 0, 3);
@@ -196,7 +212,12 @@
         ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2);
       }
     } else if (S.k === 'circle') { ctx.arc(0, 0, S.R * s, 0, Math.PI * 2); }
-    else if (S.k === 'bone') {
+    else if (S.k === 'car') {
+      const w = S.w;
+      ctx.roundRect(-w / 2 * s, -2 * s, w * s, 12 * s, 4 * s);
+      ctx.moveTo(-w * .36 * s, -1 * s); ctx.lineTo(-w * .2 * s, -13 * s); ctx.lineTo(w * .1 * s, -13 * s); ctx.lineTo(w * .27 * s, -1 * s); ctx.closePath();
+      [-1, 1].forEach(d => { const x = d * (w / 2 - 9.5); ctx.moveTo((x + 6.5) * s, 10 * s); ctx.arc(x * s, 10 * s, 6.5 * s, 0, Math.PI * 2); });
+    } else if (S.k === 'bone') {
       const w = S.w * s, h = S.h * s, r = S.r * s;
       ctx.rect(-w / 2, -h / 2, w, h);
       [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => { const x = a * w / 2, y = b * h / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
@@ -250,6 +271,24 @@
     ctx.save();
     ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
     ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+    if (L.deco === 'ball') {          // шарка на футболна топка
+      ctx.save(); shapePath(ctx, L.shape, s); ctx.clip();
+      for (let k = 0; k < 6; k++) {
+        const a = k * Math.PI / 3, R = k % 3 ? 16.5 : 22, cx = R * Math.cos(a), cy = R * Math.sin(a);
+        ctx.beginPath();
+        for (let j = 0; j < 5; j++) { const b = a + Math.PI + j * 2 * Math.PI / 5; const x = (cx + 5 * Math.cos(b)) * s, y = (cy + 5 * Math.sin(b)) * s; j ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    if (L.deco === 'car') {           // прозорци и джанти
+      const w = L.shape.w;
+      ctx.beginPath();
+      ctx.moveTo(-w * .31 * s, -2.8 * s); ctx.lineTo(-w * .19 * s, -11 * s); ctx.lineTo(-w * .05 * s, -11 * s); ctx.lineTo(-w * .05 * s, -2.8 * s); ctx.closePath();
+      ctx.moveTo(-w * .01 * s, -2.8 * s); ctx.lineTo(-w * .01 * s, -11 * s); ctx.lineTo(w * .08 * s, -11 * s); ctx.lineTo(w * .21 * s, -2.8 * s); ctx.closePath();
+      [-1, 1].forEach(d => { const x = d * (w / 2 - 9.5); ctx.moveTo((x + 3.4) * s, 10 * s); ctx.arc(x * s, 10 * s, 3.4 * s, 0, Math.PI * 2); });
+      ctx.fill();
+    }
     if (L.border) {
       ctx.save(); shapePath(ctx, L.shape, s); ctx.clip();
       ctx.lineWidth = 3.2 * s; ctx.strokeStyle = ctx.fillStyle; shapePath(ctx, L.shape, s); ctx.stroke(); ctx.restore();

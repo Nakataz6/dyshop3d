@@ -237,6 +237,21 @@ html.classic .kcbox{background:radial-gradient(120% 90% at 50% 20%,#fffdf8,#efe6
 .kcbuy .kcp{font:800 24px Manrope,sans-serif;color:var(--hot2)}
 .kcbuy .btn{flex:1}
 .kcq{display:flex;align-items:center;gap:6px}.kcq button{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font-size:20px;cursor:pointer}.kcq output{min-width:26px;text-align:center;font-weight:800;font-size:17px}
+.kctabs{display:none;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.kctabs button{flex:1;min-height:42px;border:0;border-radius:10px;background:none;color:var(--mute);font:800 14px Manrope,sans-serif;cursor:pointer}
+.kctabs button[aria-selected=true]{background:var(--hot);color:#fff}
+@media(max-width:820px){
+  #namekey>div:first-child{display:contents}
+  #namekey .shead,#namekey>div>p{margin:0}
+  #namekey .kcbox{position:sticky;top:calc(var(--hh,118px) + 6px);z-index:5;aspect-ratio:auto;height:190px;margin-top:0;box-shadow:0 12px 24px #0006}
+  .kctabs{display:flex}
+  .kcf{gap:12px}
+  .kcf .kcg[data-k]{display:none}
+  .kcf[data-tab=tpl] .kcg[data-k=tpl],.kcf[data-tab=font] .kcg[data-k=font],.kcf[data-tab=col] .kcg[data-k=col]{display:grid}
+  .kcg[data-k=tpl]>b,.kcg[data-k=font]>b{display:none}
+  .kcch{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);grid-auto-columns:max-content;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .kcch.fonts{grid-template-rows:repeat(2,auto)}
+}
 #kc-msg{font-weight:700;color:var(--hot2);min-height:1.2em;margin:0}
 .line canvas{width:64px;height:64px;border-radius:10px;background:var(--bg2)}
 .line .kcd{display:block;color:var(--mute);font-size:12.5px;font-weight:600;margin-top:2px}
@@ -636,12 +651,13 @@ html.classic .shq summary{color:var(--hot)}
       <p class="mute">Напиши име, избери шаблон, шрифт и цветове – виждаш го веднага. Отпечатвам го в 2 цвята.</p>
       <div class="kcbox"><canvas id="kc-cv" role="img" aria-label="Преглед на ключодържателя"></canvas><span class="kcsz" id="kc-sz"></span></div>
     </div>
-    <div class="panel kcf">
+    <div class="panel kcf" data-tab="tpl">
       <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
-      <div class="kcg"><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
-      <div class="kcg"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div></div>
-      <div class="kcg"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
-      <div class="kcg"><b>Цвят на надписа</b><div class="kcsw" id="kc-c2"></div></div>
+      <div class="kctabs" role="tablist" aria-label="Избор"><button type="button" role="tab" data-k="tpl" aria-selected="true">🔷 Шаблон</button><button type="button" role="tab" data-k="font" aria-selected="false">🔤 Шрифт</button><button type="button" role="tab" data-k="col" aria-selected="false">🎨 Цветове</button></div>
+      <div class="kcg" data-k="tpl"><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
+      <div class="kcg" data-k="font"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div></div>
+      <div class="kcg" data-k="col"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
+      <div class="kcg" data-k="col"><b>Цвят на надписа</b><div class="kcsw" id="kc-c2"></div></div>
       <div class="kcbuy"><span class="kcp" id="kc-price"></span><span class="kcq"><button type="button" id="kc-m" aria-label="По-малко">−</button><output id="kc-q">1</output><button type="button" id="kc-p" aria-label="Повече">+</button></span><button class="btn" type="button" id="kc-add"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Добави в кошницата</button></div>
       <p id="kc-msg" role="status"></p>
     </div>
@@ -1751,7 +1767,7 @@ function kcUI() {
   if (!window.DYKC) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
   if (!$('kc-tpl').children.length) {
-    const ic = { classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
+    const ic = { ball: '⚽', car: '🚗', classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
     $('kc-tpl').innerHTML = DYKC.TPL.map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}</button>`).join('');
     $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
   }
@@ -1768,6 +1784,13 @@ function kcUI() {
 function kcSet(k, v) { kcSt[k] = v; store('dy_kc', kcSt); kcUI(); }
 $('kc-name').addEventListener('input', e => { kcSt.n = DYKC.clean(e.target.value); store('dy_kc', kcSt); $('kc-msg').textContent = ''; kcPaint(); });
 [['kc-tpl', 't'], ['kc-font', 'f'], ['kc-c1', 'b'], ['kc-c2', 'c']].forEach(([id, k]) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) kcSet(k, b.dataset.v); }));
+$('namekey').querySelector('.kctabs').addEventListener('click', e => {
+  const b = e.target.closest('[data-k]'); if (!b) return;
+  b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', x === b));
+  b.closest('.kcf').dataset.tab = b.dataset.k;
+});
+const setHH = () => document.documentElement.style.setProperty('--hh', document.querySelector('header').offsetHeight + 'px');
+addEventListener('resize', setHH); setHH(); setTimeout(setHH, 800);
 $('kc-m').addEventListener('click', () => { kcQty = Math.max(1, kcQty - 1); $('kc-q').textContent = kcQty; });
 $('kc-p').addEventListener('click', () => { kcQty = Math.min(50, kcQty + 1); $('kc-q').textContent = kcQty; });
 $('kc-add').addEventListener('click', () => {
