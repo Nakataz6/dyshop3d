@@ -13,12 +13,21 @@
     { id: 'russo', name: 'Спортен', fam: 'DYK Russo', f: 'russo-one', w: '400' }
   ];
   const TPL = [
-    { id: 'classic', name: 'Класика' },
-    { id: 'tag', name: 'Плочка' },
+    { id: 'classic', name: 'Класика', g: 1 },
+    { id: 'bubble', name: 'Балон', g: 1 },
+    { id: 'bar', name: 'С лента', g: 1 },
+    { id: 'tag', name: 'Плочка', g: 1 },
+    { id: 'bone', name: 'Кокалче', g: 1 },
+    { id: 'cloud', name: 'Облаче', g: 1 },
     { id: 'heart', name: 'Сърце' },
     { id: 'star', name: 'Звезда' },
-    { id: 'cloud', name: 'Облаче' },
-    { id: 'circle', name: 'Медальон' }
+    { id: 'circle', name: 'Медальон' },
+    { id: 'paw', name: 'Лапичка' },
+    { id: 'cat', name: 'Котенце' },
+    { id: 'crown', name: 'Корона' },
+    { id: 'flower', name: 'Цвете' },
+    { id: 'house', name: 'Къщичка' },
+    { id: 'shield', name: 'Щит' }
   ];
   const BASE_H = 3.0, TEXT_H = 1.2, HOLE_R = 2.4, TAB_R = 5.2, MAXLEN = 14;
   const font = id => FONTS.find(f => f.id === id) || FONTS[0];
@@ -85,6 +94,64 @@
       L.text = textAt(m, fit(m, 26, 10, 11), 0, 2);
       L.tab = { x: 0, y: -R + 1, r: TAB_R };
       L.holes.push({ x: 0, y: -R + 1, r: HOLE_R });
+    } else if (t === 'bubble') {
+      const size = fit(m, 70, 16, 15);
+      const T = textAt(m, size, 0, 0), pad = 5;
+      L.text = T; L.pad = pad; L.follow = true;
+      L.tab = { x: -T.w / 2 - pad - TAB_R + 4, y: 0, r: TAB_R + 1 };
+      L.holes.push({ x: L.tab.x, y: 0, r: HOLE_R });
+      L.box = [L.tab.x - L.tab.r, -T.h / 2 - pad, T.w / 2 + pad, T.h / 2 + pad];
+    } else if (t === 'bar') {
+      const size = fit(m, 72, 16, 16);
+      const T = textAt(m, size, 0, 0), pad = 2.0;
+      const base = T.y, x0 = -T.w / 2 - 3, x1 = T.w / 2 + 3;
+      L.text = T; L.pad = pad; L.follow = true;
+      L.bar = { x: x0, y: base - 2.6, w: x1 - x0, h: 5.2 };
+      L.tab = { x: x0 - 3.5, y: base, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: base, r: HOLE_R });
+      L.box = [L.tab.x - TAB_R, -T.h / 2 - pad, x1, Math.max(T.h / 2 + pad, base + TAB_R)];
+    } else if (t === 'bone') {
+      const size = fit(m, 62, 12, 12);
+      const T = textAt(m, size, 0, 0), W = Math.max(40, T.w + 14);
+      L.text = T; L.shape = { k: 'bone', w: W, h: 13, r: 7.5 };
+      L.holes.push({ x: -W / 2 + 1.5, y: 0, r: HOLE_R });
+      L.text = textAt(m, size, 2, 0);
+      L.box = [-W / 2 - 7.5, -6.5 - 7.5, W / 2 + 7.5, 6.5 + 7.5];
+    } else if (t === 'paw') {
+      L.shape = { k: 'paw' };
+      L.text = textAt(m, fit(m, 30, 11, 11), 0, 6);
+      L.holes.push({ x: -6.5, y: -15.5, r: HOLE_R });
+      L.box = [-23.5, -22, 23.5, 21];
+    } else if (t === 'cat') {
+      L.shape = { k: 'cat' };
+      L.text = textAt(m, fit(m, 30, 11, 11), 0, 6);
+      L.tab = { x: 0, y: -19, r: TAB_R };
+      L.holes.push({ x: 0, y: -19, r: HOLE_R });
+      L.box = [-23, -27, 23, 24];
+    } else if (t === 'crown') {
+      const size = fit(m, 52, 10, 11);
+      const T = textAt(m, size, 0, 7), W = Math.max(46, T.w + 14);
+      L.text = T; L.shape = { k: 'crown', w: W };
+      L.tab = { x: -W / 2 - 2.5, y: 7, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: 7, r: HOLE_R });
+      L.box = [L.tab.x - TAB_R, -19, W / 2, 16];
+    } else if (t === 'flower') {
+      L.shape = { k: 'flower' };
+      L.text = textAt(m, fit(m, 27, 10, 10), 0, 1);
+      L.holes.push({ x: 0, y: -19.5, r: HOLE_R });
+      L.box = [-25, -25, 25, 25];
+    } else if (t === 'house') {
+      L.shape = { k: 'house' };
+      L.text = textAt(m, fit(m, 34, 11, 11), 0, 8);
+      L.holes.push({ x: 0, y: -12, r: HOLE_R });
+      L.box = [-25, -26, 25, 21];
+    } else if (t === 'shield') {
+      L.shape = { k: 'shield' };
+      L.text = textAt(m, fit(m, 30, 10, 11), 0, -1);
+      L.tab = { x: 0, y: -24, r: TAB_R };
+      L.holes.push({ x: 0, y: -24, r: HOLE_R });
+      L.box = [-21, -29.2, 21, 25];
+      L.border = true;
     } else if (t === 'cloud') {
       const size = fit(m, 58, 12, 12);
       const T = textAt(m, size, 0, 3);
@@ -129,6 +196,36 @@
         ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2);
       }
     } else if (S.k === 'circle') { ctx.arc(0, 0, S.R * s, 0, Math.PI * 2); }
+    else if (S.k === 'bone') {
+      const w = S.w * s, h = S.h * s, r = S.r * s;
+      ctx.rect(-w / 2, -h / 2, w, h);
+      [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(([a, b]) => { const x = a * w / 2, y = b * h / 2; ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, Math.PI * 2); });
+    } else if (S.k === 'paw') {
+      ctx.ellipse(0, 5 * s, 21 * s, 16 * s, 0, 0, Math.PI * 2);
+      [[-17, -7, 6], [-6.5, -15.5, 6.5], [6.5, -15.5, 6.5], [17, -7, 6]].forEach(([x, y, r]) => { ctx.moveTo((x + r) * s, y * s); ctx.arc(x * s, y * s, r * s, 0, Math.PI * 2); });
+    } else if (S.k === 'cat') {
+      ctx.ellipse(0, 4 * s, 23 * s, 20 * s, 0, 0, Math.PI * 2);
+      ctx.moveTo(-21 * s, -2 * s); ctx.lineTo(-19 * s, -27 * s); ctx.lineTo(-4 * s, -14 * s); ctx.closePath();
+      ctx.moveTo(21 * s, -2 * s); ctx.lineTo(4 * s, -14 * s); ctx.lineTo(19 * s, -27 * s); ctx.closePath();
+    } else if (S.k === 'crown') {
+      const w = S.w / 2;
+      ctx.roundRect(-w * s, -1 * s, 2 * w * s, 17 * s, 3 * s);
+      const xs = [-w, -w / 2, 0, w / 2, w];
+      ctx.moveTo(-w * s, 1 * s);
+      xs.forEach((x, i) => { ctx.lineTo(x * s, (i % 2 ? -12 : -16) * s); if (i < 4) ctx.lineTo((x + w / 4) * s, -4 * s); });
+      ctx.lineTo(w * s, 1 * s); ctx.closePath();
+      xs.forEach((x, i) => { const y = i % 2 ? -12 : -16; ctx.moveTo((x + 2.6) * s, y * s); ctx.arc(x * s, y * s, 2.6 * s, 0, Math.PI * 2); });
+    } else if (S.k === 'flower') {
+      for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 4, x = 15.5 * Math.cos(a), y = 15.5 * Math.sin(a); ctx.moveTo((x + 9.5) * s, y * s); ctx.arc(x * s, y * s, 9.5 * s, 0, Math.PI * 2); }
+      ctx.moveTo(18 * s, 0); ctx.arc(0, 0, 18 * s, 0, Math.PI * 2);
+    } else if (S.k === 'house') {
+      ctx.moveTo(0, -26 * s); ctx.lineTo(25 * s, -4 * s); ctx.lineTo(20 * s, -4 * s); ctx.lineTo(20 * s, 21 * s);
+      ctx.lineTo(-20 * s, 21 * s); ctx.lineTo(-20 * s, -4 * s); ctx.lineTo(-25 * s, -4 * s); ctx.closePath();
+      ctx.rect(11 * s, -22 * s, 6 * s, 12 * s);
+    } else if (S.k === 'shield') {
+      ctx.moveTo(-21 * s, -16 * s); ctx.quadraticCurveTo(-21 * s, -21 * s, -15 * s, -21 * s); ctx.lineTo(15 * s, -21 * s); ctx.quadraticCurveTo(21 * s, -21 * s, 21 * s, -16 * s);
+      ctx.lineTo(21 * s, 2 * s); ctx.bezierCurveTo(21 * s, 14 * s, 10 * s, 21 * s, 0, 25 * s); ctx.bezierCurveTo(-10 * s, 21 * s, -21 * s, 14 * s, -21 * s, 2 * s); ctx.closePath();
+    }
     ctx.closePath();
   }
   function fontCss(L, s) { return `${L.F.w} ${L.text.size * s}px "${L.F.fam}"`; }
@@ -136,11 +233,12 @@
   function drawBase(ctx, L, s) {
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-    if (L.t === 'classic') {
+    if (L.t === 'classic' || L.follow) {
       ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.pad * 2 * s;
       ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
-      ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
+      if (L.bar) { ctx.beginPath(); ctx.roundRect((L.bar.x) * s, L.bar.y * s, L.bar.w * s, L.bar.h * s, L.bar.h / 2 * s); ctx.fill(); ctx.fillRect(L.tab.x * s, L.bar.y * s, (L.bar.x - L.tab.x + 2) * s, L.bar.h * s); }
+      else ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
     } else shapePath(ctx, L.shape, s), ctx.fill();
     if (L.tab) { ctx.beginPath(); ctx.arc(L.tab.x * s, L.tab.y * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalCompositeOperation = 'destination-out';
@@ -295,7 +393,9 @@
   }
   /* маска → триъгълници на призма от z0 до z1 (в мм, y нагоре) */
   function extrude(M, z0, z1, tris) {
-    let loops = contours(M).map(l => simplify(l, .35).map(([x, y]) => [(x + M.ox) / PX, -(y + M.oy) / PX]));
+    let seed = 1;
+    const jit = () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647 - .5) * 2e-4; };   // ±0,0001 мм – да няма точно успоредни ръбове
+    let loops = contours(M).map(l => simplify(l, .35).map(([x, y]) => [(x + M.ox) / PX + jit(), -(y + M.oy) / PX + jit()]));
     const dedupe = l => {
       let ch = true;
       while (ch && l.length > 3) {
@@ -311,21 +411,26 @@
     loops = loops.map(l => dedupe(l.map(([x, y]) => [Math.fround(x), Math.fround(y)]))).filter(l => l.length > 2 && Math.abs(area(l)) > .05);
     const depth = loops.map((l, i) => loops.reduce((n, o, j) => n + (j !== i && Math.abs(area(o)) > Math.abs(area(l)) && inside(l[0], o) ? 1 : 0), 0));
     loops.forEach((l, i) => { const ccw = area(l) > 0; if ((depth[i] % 2 === 0) !== ccw) l.reverse(); });
+    const walls = [];
     loops.forEach((l, i) => {
       if (depth[i] % 2) return;
       const holes = loops.filter((h, j) => depth[j] === depth[i] + 1 && inside(h[0], l));
-      const flat = [], hi = [];
-      l.forEach(p => flat.push(p[0], p[1]));
-      holes.forEach(h => { hi.push(flat.length / 2); h.forEach(p => flat.push(p[0], p[1])); });
+      const group = [l, ...holes], flat = [], hi = [], start = [];
+      group.forEach((g, gi) => { if (gi) hi.push(flat.length / 2); start.push(flat.length / 2); g.forEach(p => flat.push(p[0], p[1])); });
       const ids = (window.earcut.default || window.earcut)(flat, hi);
+      const used = new Set(ids);
       const P = k => [flat[k * 2], flat[k * 2 + 1]];
       for (let t = 0; t < ids.length; t += 3) {
         let [A, B, C] = [P(ids[t]), P(ids[t + 1]), P(ids[t + 2])];
-        if ((B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]) < 0) [B, C] = [C, B];
+        const cr = (B[0] - A[0]) * (C[1] - A[1]) - (B[1] - A[1]) * (C[0] - A[0]);
+        if (Math.abs(cr) < 1e-9) continue;   // триъгълник с нулева площ
+        if (cr < 0) [B, C] = [C, B];
         tris.push([[...A, z1], [...B, z1], [...C, z1]], [[...A, z0], [...C, z0], [...B, z0]]);
       }
+      /* стените – само по точките, които earcut е използвал (иначе остават процепи) */
+      group.forEach((g, gi) => { const w = g.filter((p, k) => used.has(start[gi] + k)); if (w.length > 2) walls.push(w); });
     });
-    loops.forEach(l => {
+    walls.forEach(l => {
       for (let i = 0; i < l.length; i++) {
         const p = l[i], q = l[(i + 1) % l.length];
         tris.push([[p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1]], [[p[0], p[1], z0], [q[0], q[1], z1], [p[0], p[1], z1]]);

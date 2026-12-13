@@ -638,7 +638,7 @@ html.classic .shq summary{color:var(--hot)}
     </div>
     <div class="panel kcf">
       <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
-      <div class="kcg"><b>Шаблон</b><div class="kcch" id="kc-tpl"></div></div>
+      <div class="kcg"><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
       <div class="kcg"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div></div>
       <div class="kcg"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
       <div class="kcg"><b>Цвят на надписа</b><div class="kcsw" id="kc-c2"></div></div>
@@ -1751,7 +1751,7 @@ function kcUI() {
   if (!window.DYKC) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
   if (!$('kc-tpl').children.length) {
-    const ic = { classic: 'Aa', tag: '▭', heart: '♥', star: '★', cloud: '☁', circle: '◉' };
+    const ic = { classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
     $('kc-tpl').innerHTML = DYKC.TPL.map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}</button>`).join('');
     $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
   }
