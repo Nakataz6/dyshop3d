@@ -30,10 +30,42 @@
     { id: 'shield', name: 'Щит' },
     { id: 'ball', name: 'Топка' },
     { id: 'car', name: 'Кола', g: 1 },
+    { id: 'sport', name: 'Спортна', g: 1 },
+    { id: 'jeep', name: 'Джип', g: 1 },
+    { id: 'pickup', name: 'Пикап', g: 1 },
+    { id: 'van', name: 'Бус', g: 1 },
+    { id: 'retro', name: 'Ретро', g: 1 },
     { id: 'plate', name: 'Номер', g: 1 },
     { id: 'wheel', name: 'Волан' }
   ];
   const BASE_H = 3.0, TEXT_H = 1.2, HOLE_R = 2.4, TAB_R = 5.2, MAXLEN = 14;
+  // силуети на коли (собствен дизайн): x в части от половин дължина, y в мм (надолу +)
+  const P = (h, a) => a.map(([f, y]) => [f * h, y]);
+  function halfEll(cx, cy, rx, ry, n) { const r = []; for (let i = 0; i <= n; i++) { const a = Math.PI + Math.PI * i / n; r.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); } return r; }
+  function splitWin(pts, cx, gap) {   // делим полуелипса на два прозореца с колонка
+    const L = pts.filter(p => p[0] < cx - gap), R = pts.filter(p => p[0] > cx + gap);
+    return [L.concat([[cx - gap, L[L.length - 1][1]], [cx - gap, pts[0][1]]]), [[cx + gap, pts[0][1]], [cx + gap, R[0][1]]].concat(R)];
+  }
+  const SIL = {
+    sport: h => ({ wr: 6.5, ty: 3.5,
+      body: [P(h, [[-1, 9], [-1, -1], [-.97, -4], [-.7, -5], [-.38, -9.5], [-.05, -10], [.4, -4.5], [.94, -2.5], [1, 0], [1, 9]])],
+      win: [P(h, [[-.58, -5.6], [-.36, -8.8], [-.17, -9.1], [-.17, -5.6]]), P(h, [[-.12, -5.6], [-.12, -9.1], [-.04, -9.1], [.29, -5.6]])] }),
+    jeep: h => ({ wr: 7, ty: 3,
+      body: [P(h, [[-1, 9], [-1, -15], [.3, -15], [.5, -5], [.95, -4], [1, -2], [1, 9]])],
+      win: [P(h, [[-.9, -6], [-.9, -13.5], [-.42, -13.5], [-.42, -6]]), P(h, [[-.36, -6], [-.36, -13.5], [.05, -13.5], [.05, -6]]),
+            P(h, [[.11, -6], [.11, -13.5], [.27, -13.5], [.42, -6]])] }),
+    pickup: h => ({ wr: 7, ty: 3,
+      body: [P(h, [[-1, 9], [-1, -4], [-.12, -4], [-.12, -14], [.25, -14], [.48, -5], [.95, -4], [1, -2], [1, 9]])],
+      win: [P(h, [[-.05, -5.5], [-.05, -12.5], [.21, -12.5], [.38, -5.5]])] }),
+    van: h => ({ wr: 6.5, ty: 3,
+      body: [P(h, [[-1, 9], [-1, -16], [.62, -16], [.95, -5], [1, -3], [1, 9]])],
+      win: [P(h, [[-.9, -7], [-.9, -14], [-.5, -14], [-.5, -7]]), P(h, [[-.44, -7], [-.44, -14], [-.04, -14], [-.04, -7]]),
+            P(h, [[.02, -7], [.02, -14], [.38, -14], [.38, -7]]), P(h, [[.45, -7], [.45, -14], [.6, -14], [.8, -7]])] }),
+    retro: h => { const cx = -.08 * h, rx = .56 * h;
+      return { wr: 6, ty: 3.5, round: true,
+        body: [halfEll(cx, -2, rx, 12, 24)],
+        win: splitWin(halfEll(cx, -3.6, rx - 3.2, 9.2, 24), cx, .8) }; }
+  };
   const font = id => FONTS.find(f => f.id === id) || FONTS[0];
   const tpl = id => TPL.find(t => t.id === id) || TPL[0];
   const loading = {};
@@ -170,6 +202,14 @@
       L.tab = { x: -W / 2 - 2.5, y: 3, r: TAB_R };
       L.holes.push({ x: L.tab.x, y: 3, r: HOLE_R });
       L.box = [L.tab.x - TAB_R, -14, W / 2 + 1, 16.5];
+    } else if (SIL[t]) {
+      const size = fit(m, 48, 8, 8.5);
+      const T0 = textAt(m, size, 0, 0), W = Math.max(60, T0.w + 34), G = SIL[t](W / 2);
+      L.text = textAt(m, size, 0, G.ty); L.shape = { k: 'sil', w: W, g: G }; L.deco = 'sil';
+      L.tab = { x: -W / 2 - 2.5, y: 3, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: 3, r: HOLE_R });
+      const top = Math.min(...G.body.flat().map(p => p[1]));
+      L.box = [L.tab.x - TAB_R, top, W / 2 + 1, 10 + G.wr];
     } else if (t === 'plate') {
       const size = fit(m, 58, 9.5, 10);
       const T0 = textAt(m, size, 0, 0), W = Math.max(50, T0.w + 22), H = 17;
@@ -238,6 +278,12 @@
       ctx.roundRect(-w / 2 * s, -2 * s, w * s, 12 * s, 4 * s);
       ctx.moveTo(-w * .36 * s, -1 * s); ctx.lineTo(-w * .2 * s, -13 * s); ctx.lineTo(w * .1 * s, -13 * s); ctx.lineTo(w * .27 * s, -1 * s); ctx.closePath();
       [-1, 1].forEach(d => { const x = d * (w / 2 - 9.5); ctx.moveTo((x + 6.5) * s, 10 * s); ctx.arc(x * s, 10 * s, 6.5 * s, 0, Math.PI * 2); });
+    } else if (S.k === 'sil') {
+      const w = S.w, G = S.g, poly = a => { a.forEach(([x, y], i) => i ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s)); ctx.closePath(); };
+      G.body.forEach(poly);
+      if (G.round) { ctx.moveTo((-w / 2 + 6) * s, -4 * s); ctx.roundRect(-w / 2 * s, -4 * s, w * s, 13 * s, 6 * s); }
+      [-1, 1].forEach(d => { const x = d * (w / 2 - 10); ctx.moveTo((x + G.wr) * s, 10 * s); ctx.arc(x * s, 10 * s, G.wr * s, 0, Math.PI * 2);
+        if (G.round) { ctx.moveTo((x + G.wr + 2) * s, 8 * s); ctx.arc(x * s, 8 * s, (G.wr + 2) * s, 0, Math.PI * 2); } });
     } else if (S.k === 'bone') {
       const w = S.w * s, h = S.h * s, r = S.r * s;
       ctx.rect(-w / 2, -h / 2, w, h);
@@ -310,6 +356,13 @@
       ctx.fillText('BG', (S.x + 4.25) * s, (S.y + S.h - 2.6) * s);
       ctx.beginPath(); ctx.arc((S.x + 4.25) * s, (S.y + 5) * s, 2.3 * s, 0, Math.PI * 2); ctx.lineWidth = .9 * s; ctx.stroke();
       ctx.restore();
+    }
+    if (L.deco === 'sil') {           // прозорци и джанти на силуета
+      const w = L.shape.w, G = L.shape.g;
+      ctx.beginPath();
+      G.win.forEach(a => { a.forEach(([x, y], i) => i ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s)); ctx.closePath(); });
+      [-1, 1].forEach(d => { const x = d * (w / 2 - 10), r = G.wr * .5; ctx.moveTo((x + r) * s, 10 * s); ctx.arc(x * s, 10 * s, r * s, 0, Math.PI * 2); });
+      ctx.fill();
     }
     if (L.deco === 'car') {           // прозорци и джанти
       const w = L.shape.w;
