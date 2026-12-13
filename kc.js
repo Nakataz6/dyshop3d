@@ -29,19 +29,19 @@
     { id: 'house', name: 'Къщичка' },
     { id: 'shield', name: 'Щит' },
     { id: 'ball', name: 'Топка' },
-    { id: 'car', name: 'Кола', g: 1 },
+    { id: 'car', name: 'Кола', g: 1, hide: 1 },
     { id: 'hatch', name: 'Хечбек', g: 1 },
     { id: 'sedan', name: 'Седан', g: 1 },
     { id: 'wagon', name: 'Комби', g: 1 },
     { id: 'coupe', name: 'Купе', g: 1 },
     { id: 'suv', name: 'SUV', g: 1 },
-    { id: 'sport', name: 'Спортна', g: 1 },
-    { id: 'jeep', name: 'Джип', g: 1 },
-    { id: 'pickup', name: 'Пикап', g: 1 },
-    { id: 'van', name: 'Бус', g: 1 },
-    { id: 'retro', name: 'Ретро', g: 1 },
+    { id: 'sport', name: 'Спортна', g: 1, hide: 1 },
+    { id: 'jeep', name: 'Джип', g: 1, hide: 1 },
+    { id: 'pickup', name: 'Пикап', g: 1, hide: 1 },
+    { id: 'van', name: 'Бус', g: 1, hide: 1 },
+    { id: 'retro', name: 'Ретро', g: 1, hide: 1 },
     { id: 'plate', name: 'Номер', g: 1 },
-    { id: 'wheel', name: 'Волан' }
+    { id: 'wheel', name: 'Волан', hide: 1 }
   ];
   const BASE_H = 3.0, TEXT_H = 1.2, HOLE_R = 2.4, TAB_R = 5.2, MAXLEN = 14;
   // силуети на коли (собствен дизайн): x в части от половин дължина, y в мм (надолу +)
@@ -138,7 +138,7 @@
   function layout(o) {
     const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
     const m = measure(name, F);
-    const L = { F, name, t, holes: [], shape: null };
+    const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)) };
     if (t === 'classic') {
       const size = fit(m, 72, 16, 15);
       const T = textAt(m, size, 0, 0);
@@ -221,18 +221,16 @@
       L.box = [-25, -26, 25, 21];
     } else if (t === 'shield') {
       L.shape = { k: 'shield' };
-      L.text = textAt(m, fit(m, 30, 10, 11), 0, -1);
-      L.tab = { x: 0, y: -24, r: TAB_R };
-      L.holes.push({ x: 0, y: -24, r: HOLE_R });
-      L.box = [-21, -29.2, 21, 25];
+      L.text = textAt(m, fit(m, 30, 10, 11), 0, 0);
+      L.holes.push({ x: 0, y: -14.3, r: HOLE_R });
+      L.box = [-21, -21.5, 21, 25];
       L.border = true;
     } else if (t === 'ball') {
       L.shape = { k: 'circle', R: 22 };
       L.text = textAt(m, fit(m, 28, 8, 9.5), 0, 0);
-      L.tab = { x: 0, y: -24, r: TAB_R };
-      L.holes.push({ x: 0, y: -24, r: HOLE_R });
+      L.holes.push({ x: 0, y: -16.2, r: HOLE_R });
       L.border = true; L.deco = 'ball';
-      L.box = [-22, -29.2, 22, 22];
+      L.box = [-22, -22, 22, 22];
     } else if (t === 'car') {
       const size = fit(m, 48, 8, 8.5);
       const T = textAt(m, size, 0, 4), W = Math.max(58, T.w + 32);
@@ -250,13 +248,12 @@
       L.box = G.wx ? [-W / 2 - .5, top, L.tab.x + TAB_R, 10 + G.wr] : [L.tab.x - TAB_R, top, W / 2 + 1, 10 + G.wr];
     } else if (t === 'plate') {
       const size = fit(m, 58, 9.5, 10);
-      const T0 = textAt(m, size, 0, 0), W = Math.max(50, T0.w + 22), H = 17;
-      L.text = textAt(m, size, 4.5, 0);
+      const T0 = textAt(m, size, 0, 0), W = Math.max(56, T0.w + 28), H = 17;
+      L.text = textAt(m, size, -.4, 0);
       L.shape = { k: 'rr', x: -W / 2, y: -H / 2, w: W, h: H, r: 3 };
       L.border = true; L.deco = 'plate';
-      L.tab = { x: W / 2 + 2.6, y: 0, r: TAB_R };
-      L.holes.push({ x: L.tab.x, y: 0, r: HOLE_R });
-      L.box = [-W / 2, -H / 2 - .5, L.tab.x + TAB_R, H / 2 + .5];
+      L.holes.push({ x: W / 2 - 6.2, y: 0, r: HOLE_R });   // дупката е в самата табела
+      L.box = [-W / 2, -H / 2 - .5, W / 2, H / 2 + .5];
     } else if (t === 'wheel') {
       L.shape = { k: 'wheel' };
       L.text = textAt(m, fit(m, 30, 7.5, 8.5), 0, 0);
@@ -274,9 +271,8 @@
     } else {
       const R = 22;
       L.shape = { k: 'circle', R };
-      L.text = textAt(m, fit(m, 32, 12, 12), 0, 1);
-      L.tab = { x: 0, y: -R - 2, r: TAB_R };
-      L.holes.push({ x: 0, y: -R - 2, r: HOLE_R });
+      L.text = textAt(m, fit(m, 32, 12, 12), 0, 2);
+      L.holes.push({ x: 0, y: -16.2, r: HOLE_R });
       L.border = true;
     }
     return L;
@@ -359,6 +355,7 @@
   function drawBase(ctx, L, s) {
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.save(); ctx.scale(L.sx, L.sy);
     if (L.t === 'classic' || L.follow) {
       ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
       ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.pad * 2 * s;
@@ -366,18 +363,21 @@
       if (L.bar) { ctx.beginPath(); ctx.roundRect((L.bar.x) * s, L.bar.y * s, L.bar.w * s, L.bar.h * s, L.bar.h / 2 * s); ctx.fill(); ctx.fillRect(L.tab.x * s, L.bar.y * s, (L.bar.x - L.tab.x + 2) * s, L.bar.h * s); }
       else ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
     } else shapePath(ctx, L.shape, s), ctx.fill();
-    if (L.tab) { ctx.beginPath(); ctx.arc(L.tab.x * s, L.tab.y * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill(); }
-    ctx.globalCompositeOperation = 'destination-out';
-    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * s, h.y * s, h.r * s, 0, Math.PI * 2); ctx.fill(); });
     if (L.shape && L.shape.k === 'sil') {   // процеп около гумата (калник)
-      const G = L.shape.g, w = L.shape.w; ctx.lineCap = 'butt'; ctx.lineWidth = .9 * s;
+      const G = L.shape.g, w = L.shape.w; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'butt'; ctx.lineWidth = .9 * s;
       (G.wx || [-(w / 2 - 10), w / 2 - 10]).forEach(x => { ctx.beginPath(); ctx.arc(x * s, 10 * s, (G.wr + .85) * s, Math.PI + .4, Math.PI * 2 - .4); ctx.stroke(); });
+      ctx.restore();
     }
+    ctx.restore();
+    /* ухото и дупката не се разтягат – остават кръгли */
+    if (L.tab) { ctx.beginPath(); ctx.arc(L.tab.x * L.sx * s, L.tab.y * L.sy * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalCompositeOperation = 'destination-out';
+    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * L.sx * s, h.y * L.sy * s, h.r * s, 0, Math.PI * 2); ctx.fill(); });
     ctx.restore();
   }
   /* надпис (+ рамка, ако шаблонът има) */
   function drawText(ctx, L, s) {
-    ctx.save();
+    ctx.save(); ctx.save(); ctx.scale(L.sx, L.sy);
     ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
     ctx.fillText(L.name, L.text.x * s, L.text.y * s);
     if (L.deco === 'ball') {          // шарка на футболна топка
@@ -418,11 +418,18 @@
       ctx.save(); shapePath(ctx, L.shape, s); ctx.clip();
       ctx.lineWidth = 3.2 * s; ctx.strokeStyle = ctx.fillStyle; shapePath(ctx, L.shape, s); ctx.stroke(); ctx.restore();
     }
+    ctx.restore();
     ctx.globalCompositeOperation = 'destination-out';
-    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * s, h.y * s, (h.r + 1.4) * s, 0, Math.PI * 2); ctx.fill(); });
+    L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * L.sx * s, h.y * L.sy * s, (h.r + 1.4) * s, 0, Math.PI * 2); ctx.fill(); });
     ctx.restore();
   }
   function bounds(L) {
+    const b = bounds0(L), sx = L.sx || 1, sy = L.sy || 1;
+    let r = [b[0] * sx, b[1] * sy, b[2] * sx, b[3] * sy];
+    if (L.tab) { const t = L.tab; r = [Math.min(r[0], t.x * sx - t.r), Math.min(r[1], t.y * sy - t.r), Math.max(r[2], t.x * sx + t.r), Math.max(r[3], t.y * sy + t.r)]; }
+    return r;
+  }
+  function bounds0(L) {
     if (L.box) return L.box;
     const S = L.shape; let b;
     if (S.k === 'rr') b = [S.x, S.y, S.x + S.w, S.y + S.h];

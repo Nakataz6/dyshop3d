@@ -740,8 +740,8 @@ addEventListener('hashchange', toOrders); toOrders();
 function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
 /* ---------- ключодържатели с име ---------- */
 const kcHex = name => { const c = ((data && data.colors) || []).find(x => x.name === name); return c && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '#ffffff'; };
-const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c) });
-const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${String(k.b || '').toLowerCase()}, надпис ${String(k.c || '').toLowerCase()}` : '';
+const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
+const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${String(k.b || '').toLowerCase()}, надпис ${String(k.c || '').toLowerCase()}${(+k.sx || 100) !== 100 || (+k.sy || 100) !== 100 ? `, размер ${+k.sx || 100}% × ${+k.sy || 100}%` : ''}` : '';
 async function kcDownload(k, btn) {
   if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
@@ -767,7 +767,7 @@ function loadKC() {
   if (!window.DYKC) return;
   const cl = ((data && data.colors) || []).filter(c => c.have).map(c => c.name);
   const opts = (arr, v) => arr.map(([id, t]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
-  $('kc-t').innerHTML = opts(DYKC.TPL.map(t => [t.id, t.name]), $('kc-t').value || 'classic');
+  $('kc-t').innerHTML = opts(DYKC.TPL.filter(t => !t.hide).map(t => [t.id, t.name]), $('kc-t').value || 'classic');
   $('kc-f').innerHTML = opts(DYKC.FONTS.map(f => [f.id, f.name]), $('kc-f').value || 'rubik');
   $('kc-b').innerHTML = opts(cl.map(c => [c, c]), $('kc-b').value || cl.find(c => /бял/i.test(c)) || cl[0]);
   $('kc-c').innerHTML = opts(cl.map(c => [c, c]), $('kc-c').value || cl.find(c => /черен/i.test(c)) || cl[1]);
