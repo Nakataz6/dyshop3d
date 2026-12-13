@@ -236,6 +236,9 @@ html.classic .kc3b{background:#fff9;color:#222}html.classic .kc3b[aria-pressed="
 .kcsz2 output{justify-self:end;color:var(--hot2);font-weight:800}
 .kcsz2 input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--hot);height:30px}
 .kcsz2 .sm{justify-self:start}
+.kcpf{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:4px}
+.kcpf button{min-height:40px;border:0;border-radius:10px;background:none;color:var(--mute);font:800 14px Manrope,sans-serif;cursor:pointer}
+.kcpf button[aria-pressed=true]{background:color-mix(in srgb,var(--hot) 22%,var(--bg2));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hot)}
 .kcch button{min-height:42px;padding:6px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px}
 .kcch button i{font-style:normal;font-size:17px;color:var(--hot2)}
 .kcch button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg2))}
@@ -664,7 +667,7 @@ html.classic .shq summary{color:var(--hot)}
     <div class="panel kcf" data-tab="tpl">
       <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
       <div class="kctabs" role="tablist" aria-label="Избор"><button type="button" role="tab" data-k="tpl" aria-selected="true">🔷 Шаблон</button><button type="button" role="tab" data-k="font" aria-selected="false">🔤 Шрифт</button><button type="button" role="tab" data-k="col" aria-selected="false">🎨 Цветове</button><button type="button" role="tab" data-k="size" aria-selected="false">📏 Размер</button></div>
-      <div class="kcg" data-k="tpl"><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
+      <div class="kcg" data-k="tpl"><div class="kcpf" id="kc-pf" role="group" aria-label="Вид на надписа"><button type="button" data-v="0">▭ Плосък надпис</button><button type="button" data-v="1">🫧 Изпъкнал надпис</button></div><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
       <div class="kcg" data-k="font"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div></div>
       <div class="kcg" data-k="col"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
       <div class="kcg" data-k="col"><b>Цвят на надписа</b><div class="kcsw" id="kc-c2"></div></div>
@@ -1770,8 +1773,8 @@ if (window.DYKC && (DYKC.tpl(kcSt.t).id !== kcSt.t || DYKC.tpl(kcSt.t).hide)) kc
 let kcQty = 1;
 const kcColors = () => colors.filter(c => c.have);
 const kcHex = name => { const c = colors.find(x => x.name === name); return c ? safeHex(c.hex) : '#ffffff'; };
-const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
-const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${k.b.toLowerCase()}, надпис ${k.c.toLowerCase()}${(+k.sx || 100) !== 100 || (+k.sy || 100) !== 100 ? `, размер ${+k.sx || 100}% × ${+k.sy || 100}%` : ''}` : '';
+const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
+const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font(k.f).name.toLowerCase()}, основа ${k.b.toLowerCase()}, надпис ${k.c.toLowerCase()}${k.p === '1' ? ', изпъкнал' : ''}${(+k.sx || 100) !== 100 || (+k.sy || 100) !== 100 ? `, размер ${+k.sx || 100}% × ${+k.sy || 100}%` : ''}` : '';
 let kcVis = false, kcT, kc3 = store('dy_kc3') !== false, kcV = null, kcSeq = 0;
 function kcPaint() {
   if (!window.DYKC || !kcVis) return;
@@ -1799,14 +1802,14 @@ function kcUI() {
   if (!cl.find(c => c.name === kcSt.c) || kcSt.c === kcSt.b) kcSt.c = (cl.find(c => c.name !== kcSt.b && /черв|черен|син/i.test(c.name)) || cl.find(c => c.name !== kcSt.b) || {}).name || kcSt.b;
   const sw = (id, v) => { $(id).innerHTML = cl.map(c => `<button type="button" data-v="${esc(c.name)}" title="${esc(c.name)}" aria-label="${esc(c.name)}" style="background:${safeHex(c.hex)}"></button>`).join(''); sel($(id), v); };
   sw('kc-c1', kcSt.b); sw('kc-c2', kcSt.c);
-  sel($('kc-tpl'), kcSt.t); sel($('kc-font'), kcSt.f);
+  sel($('kc-tpl'), kcSt.t); sel($('kc-font'), kcSt.f); sel($('kc-pf'), kcSt.p === '1' ? '1' : '0');
   $('kc-name').value = kcSt.n;
   $('kc-price').textContent = prc(KCP.price) || '';
   kcPaint();
 }
 function kcSet(k, v) { kcSt[k] = v; store('dy_kc', kcSt); kcUI(); }
 $('kc-name').addEventListener('input', e => { kcSt.n = DYKC.clean(e.target.value); store('dy_kc', kcSt); $('kc-msg').textContent = ''; kcPaint(); });
-[['kc-tpl', 't'], ['kc-font', 'f'], ['kc-c1', 'b'], ['kc-c2', 'c']].forEach(([id, k]) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) kcSet(k, b.dataset.v); }));
+[['kc-pf', 'p'], ['kc-tpl', 't'], ['kc-font', 'f'], ['kc-c1', 'b'], ['kc-c2', 'c']].forEach(([id, k]) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) kcSet(k, b.dataset.v); }));
 const kcSize = () => { $('kc-sw').value = +kcSt.sx || 100; $('kc-sh').value = +kcSt.sy || 100; };
 ['sw', 'sh'].forEach(k => $('kc-' + k).addEventListener('input', e => { kcSt[k === 'sw' ? 'sx' : 'sy'] = +e.target.value; store('dy_kc', kcSt); kcPaint(); }));
 $('kc-s0').addEventListener('click', () => { kcSt.sx = kcSt.sy = 100; store('dy_kc', kcSt); kcSize(); kcPaint(); });
@@ -1824,7 +1827,7 @@ $('kc-add').addEventListener('click', () => {
   const n = DYKC.clean($('kc-name').value);
   if (!n) { $('kc-msg').textContent = 'Напиши име или надпис.'; $('kc-name').focus(); return; }
   if (kcSt.b === kcSt.c) { $('kc-msg').textContent = 'Избери различни цветове за основата и надписа.'; return; }
-  const kc = { n, t: kcSt.t, f: kcSt.f, b: kcSt.b, c: kcSt.c, sx: +kcSt.sx || 100, sy: +kcSt.sy || 100 };
+  const kc = { n, t: kcSt.t, f: kcSt.f, b: kcSt.b, c: kcSt.c, p: kcSt.p === '1' ? '1' : '0', sx: +kcSt.sx || 100, sy: +kcSt.sy || 100 };
   const same = cart.find(l => l.kc && JSON.stringify(l.kc) === JSON.stringify(kc));
   if (same) same.qty = Math.min(99, same.qty + kcQty); else cart.push({ id: 'kc-' + Date.now().toString(36), qty: kcQty, color: '', kc });
   saveCart(); paintCart(); kcQty = 1; $('kc-q').textContent = 1;

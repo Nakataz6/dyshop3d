@@ -30,11 +30,11 @@
     { id: 'shield', name: 'Щит' },
     { id: 'ball', name: 'Топка' },
     { id: 'car', name: 'Кола', g: 1, hide: 1 },
-    { id: 'hatch', name: 'Хечбек', g: 1 },
-    { id: 'sedan', name: 'Седан', g: 1 },
-    { id: 'wagon', name: 'Комби', g: 1 },
-    { id: 'coupe', name: 'Купе', g: 1 },
-    { id: 'suv', name: 'SUV', g: 1 },
+    { id: 'hatch', name: 'Хечбек', g: 1, hide: 1 },
+    { id: 'sedan', name: 'Седан', g: 1, hide: 1 },
+    { id: 'wagon', name: 'Комби', g: 1, hide: 1 },
+    { id: 'coupe', name: 'Купе', g: 1, hide: 1 },
+    { id: 'suv', name: 'SUV', g: 1, hide: 1 },
     { id: 'sport', name: 'Спортна', g: 1, hide: 1 },
     { id: 'jeep', name: 'Джип', g: 1, hide: 1 },
     { id: 'pickup', name: 'Пикап', g: 1, hide: 1 },
@@ -467,6 +467,15 @@
     layer(drawBase, c1);
     layer(drawText, shade(c2, .6), 0, 1.0 * s / 2.2);
     layer(drawText, c2);
+    if (o.puffy) {                  // блясък и сянка – да изглежда изпъкнал
+      const rim = (col, dx, dy, al) => {
+        const c = document.createElement('canvas'); c.width = canvas.width; c.height = canvas.height;
+        const x = c.getContext('2d'); x.translate(ox, oy); x.fillStyle = col; drawText(x, L, s);
+        x.globalCompositeOperation = 'destination-out'; x.translate(dx * s, dy * s); drawText(x, L, s);
+        ctx.save(); ctx.globalAlpha = al; ctx.filter = `blur(${.25 * s}px)`; ctx.drawImage(c, 0, 0); ctx.restore();
+      };
+      rim('#ffffff', .55, .55, .55); rim('#000000', -.5, -.5, .3);
+    }
     return { w: Math.round((b[2] - b[0]) * 10) / 10, h: Math.round((b[3] - b[1]) * 10) / 10 };
   }
 
@@ -629,15 +638,40 @@
     await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
     const L = layout(o);
     const base = extrude(mask(L, drawBase), 0, BASE_H, []);
-    const text = extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []);
+    const text = textMesh(L, o);
     const b = bounds(L);
     return { base: stlBin(base, 'osnova'), text: stlBin(text, 'nadpis'), w: b[2] - b[0], h: b[3] - b[1], tris: [base.length, text.length] };
   }
+  /* изпъкнал (пухкав) надпис: заоблен връх на стъпала по 0,1 мм точност */
+  function erode(M) {               // разстояние до ръба (в пиксели) – chamfer 3×3
+    const { a, W, H } = M, D = new Float32Array(W * H), INF = 1e9, r2 = Math.SQRT2;
+    for (let i = 0; i < W * H; i++) D[i] = a[i] >= .5 ? INF : 0;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const i = y * W + x; if (!D[i]) continue;
+      let v = D[i]; if (x) v = Math.min(v, D[i - 1] + 1); if (y) { v = Math.min(v, D[i - W] + 1); if (x) v = Math.min(v, D[i - W - 1] + r2); if (x < W - 1) v = Math.min(v, D[i - W + 1] + r2); } D[i] = v; }
+    for (let y = H - 1; y >= 0; y--) for (let x = W - 1; x >= 0; x--) { const i = y * W + x; if (!D[i]) continue;
+      let v = D[i]; if (x < W - 1) v = Math.min(v, D[i + 1] + 1); if (y < H - 1) { v = Math.min(v, D[i + W] + 1); if (x < W - 1) v = Math.min(v, D[i + W + 1] + r2); if (x) v = Math.min(v, D[i + W - 1] + r2); } D[i] = v; }
+    return D;
+  }
+  const PUFF = { wall: .5, R: 1.2, n: 4 };
+  function puffy(M, z0) {
+    const D = erode(M), tris = [], { wall, R, n } = PUFF;
+    extrude(M, z0, z0 + wall, tris);
+    let zp = z0 + wall;
+    for (let k = 1; k <= n; k++) {
+      const th = k * Math.PI / 2 / n, d = R * (1 - Math.cos(th - Math.PI / 4 / n)) * PX, z = z0 + wall + R * Math.sin(th);
+      const a = new Float32Array(D.length); let any = false;
+      for (let i = 0; i < D.length; i++) { const v = Math.min(1, Math.max(0, D[i] - d)); a[i] = v; if (v >= .5) any = true; }
+      if (!any) break;
+      extrude({ ...M, a }, zp, z, tris); zp = z;
+    }
+    return tris;
+  }
+  const textMesh = (L, o) => o.puffy ? puffy(mask(L, drawText), BASE_H) : extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []);
   async function mesh(o) {
     if (!window.earcut) throw new Error('earcut');
     await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
     const L = layout(o), b = bounds(L);
-    return { base: extrude(mask(L, drawBase), 0, BASE_H, []), text: extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []), box: b, w: b[2] - b[0], h: b[3] - b[1] };
+    return { base: extrude(mask(L, drawBase), 0, BASE_H, []), text: textMesh(L, o), box: b, w: b[2] - b[0], h: b[3] - b[1] };
   }
   /* 3D преглед (WebGL): влачене = въртене, колелце/два пръста = мащаб, двоен клик = начало */
   function viewer(cv) {
