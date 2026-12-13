@@ -57,6 +57,7 @@ public class OrderJob extends JobService {
 
     static void check(Context c) throws Exception {
         try { checkTracked(c); } catch (Exception ignored) { }
+        try { checkNew(c, true); } catch (Exception ignored) { }
         SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
         String topic = sp.getString("topic", "");
         if (topic.isEmpty()) return;
@@ -158,6 +159,36 @@ public class OrderJob extends JobService {
         }
         for (String id : drop) t.remove(id);
         sp.edit().putString("track", t.toString()).apply();
+    }
+
+    /** Нови продукти в магазина (само в DY SHOP 3D): сравняваме id-тата от data.json с видяните. */
+    static void checkNew(Context c, boolean tell) throws Exception {
+        if ("admin".equals(BuildConfig.FLAVOR)) return;
+        HttpURLConnection h = (HttpURLConnection) new URL(BuildConfig.START + "data.json?t=" + System.currentTimeMillis()).openConnection();
+        h.setUseCaches(false);
+        h.setConnectTimeout(15000);
+        h.setReadTimeout(20000);
+        StringBuilder b = new StringBuilder();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(h.getInputStream(), StandardCharsets.UTF_8))) {
+            for (String l; (l = r.readLine()) != null; ) b.append(l);
+        } finally { h.disconnect(); }
+        org.json.JSONArray items = new JSONObject(b.toString()).optJSONArray("items");
+        if (items == null) return;
+        SharedPreferences sp = c.getSharedPreferences(PREFS, MODE_PRIVATE);
+        String old = sp.getString("items", null);
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        if (old != null) for (String x : old.split("\n")) seen.add(x);
+        StringBuilder now = new StringBuilder();
+        java.util.List<String> fresh = new java.util.ArrayList<>();
+        for (int i = 0; i < items.length(); i++) {
+            JSONObject it = items.getJSONObject(i);
+            String id = it.optString("id");
+            now.append(id).append('\n');
+            if (old != null && !seen.contains(id)) fresh.add(it.optString("title", "Нов продукт"));
+        }
+        sp.edit().putString("items", now.toString()).apply();
+        if (!tell || fresh.isEmpty()) return;
+        show(c, 50, "🎉 Хей, има нещо ново!", fresh.size() == 1 ? fresh.get(0) : fresh.size() + " нови продукта: " + android.text.TextUtils.join(", ", fresh), "novo");
     }
 
     private static void notify(Context c, int n) {

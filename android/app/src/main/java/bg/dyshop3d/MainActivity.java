@@ -477,6 +477,9 @@ public class MainActivity extends Activity {
         refreshNotify();
         final Context app = getApplicationContext();
         new Thread(() -> { try { OrderJob.checkTracked(app); } catch (Exception ignored) { } }).start();   // веднага при отваряне
+        // отворено приложение: сайтът сам казва „има нещо ново“, тук само запомняме видяното; и пускаме проверката на всеки 15 мин
+        new Thread(() -> { try { OrderJob.checkNew(app, false); } catch (Exception ignored) { } }).start();
+        OrderJob.schedule(app);
         if (pausedAt > 0 && SystemClock.uptimeMillis() - pausedAt > 5 * 60 * 1000 && pending == null) web.reload();
     }
 

@@ -356,6 +356,11 @@ dialog.prod[open]{animation:pop .22s ease-out}
 /* DY – човечето */
 #buddy{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:25;width:84px;cursor:pointer;-webkit-tap-highlight-color:transparent;transform:translateY(160%);transition:transform .6s cubic-bezier(.3,1.6,.5,1)}
 #buddy.in{transform:none}
+#buddy.gone{display:none}
+#buddy .bx{position:absolute;right:-6px;top:14%;z-index:3;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:#1d1f25;color:var(--mute);font:700 12px/1 sans-serif;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .2s}
+#buddy:hover .bx,#buddy:focus-within .bx{opacity:1}
+@media(hover:none){#buddy .bx{opacity:.85}}
+html.classic #buddy .bx{background:#fffdf8;color:#555}
 #buddy svg{width:100%;height:auto;overflow:visible;filter:drop-shadow(0 0 12px #7c5cff44)}
 #buddy .all{transform-origin:60px 140px}
 #buddy .arm{transform-origin:101px 86px}
@@ -774,6 +779,7 @@ html.classic .shq summary{color:var(--hot)}
       <button type="button" class="th" data-th="classic"><span class="sw3"><i style="background:#f7f2e8"></i><i style="background:#1f3a5f"></i><i style="background:#b8893b"></i></span><b>Класическа</b><small>Слонова кост, синьо и златно</small></button>
       <button type="button" class="th" data-th="dark"><span class="sw3"><i style="background:#0e0f12"></i><i style="background:#7c5cff"></i><i style="background:#5f8bff"></i></span><b>Тъмна</b><small>Тъмно и лилаво</small></button>
     </div></section>
+  <section class="sg"><h3>🤖 Помощникът DY</h3><div class="srow"><span id="set-bd"></span><button type="button" class="btn ghost sbtn" id="set-bb"></button></div></section>
   <section class="sg"><h3>🔔 Известия</h3><div class="srow"><span id="set-nt"></span><button type="button" class="btn ghost sbtn" id="set-nb"></button></div></section>
   <section class="sg"><h3>🔗 Сподели DY SHOP 3D</h3><p class="mute">Изпрати линка на приятел – с един бутон.</p>
     <div class="shl"><span class="u" id="sh-u"></span><button type="button" class="btn ghost sbtn" data-copy="site">Копирай</button></div>
@@ -836,6 +842,7 @@ html.classic .shq summary{color:var(--hot)}
 </section>
 
 <div id="buddy" role="button" tabindex="0" aria-label="DY – натисни, за да го питаш нещо">
+  <button type="button" class="bx" id="buddy-x" aria-label="Скрий DY" title="Скрий DY">✕</button>
   <span class="talk" aria-hidden="true">💬</span>
   <div class="bubble" id="bubble" aria-live="polite"></div>
   <span class="z">z</span><span class="z">z</span>
@@ -1347,7 +1354,7 @@ if (webOn()) swReg();
 
 /* ---------- моите поръчки (номерата се пазят само на това устройство) и известията в камбанката ---------- */
 const MST = { new: ['Получена', 1], ok: ['Приета', 2], print: ['Печата се', 3], ready: ['Готова за взимане', 4], sent: ['Изпратена', 4], done: ['Предадена', 5], no: ['Отказана', 0], gone: ['Приключена', 5] };
-const ICO = { ok: '✅', print: '🖨️', ready: '🎁', sent: '📦', done: '💜', no: '✖', new: '🛒', gone: '✓' };
+const ICO = { newp: '✨', ok: '✅', print: '🖨️', ready: '🎁', sent: '📦', done: '💜', no: '✖', new: '🛒', gone: '✓' };
 const TRACK = { 'Еконт': n => 'https://www.econt.com/services/track-shipment/' + encodeURIComponent(n), 'Спиди': n => 'https://www.speedy.bg/bg/track-shipment?shipmentNumber=' + encodeURIComponent(n) };
 let mine = store('dy_orders') || [], notes = store('dy_notes') || [], ships = store('dy_ship') || {};
 const noOf = o => o.no || o.id.slice(0, 6).toUpperCase();
@@ -1360,8 +1367,8 @@ const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 
 function paintNotes() {
   const n = notes.filter(x => !x.read).length;
   $('noten').textContent = n || '';
-  $('nlist').innerHTML = notes.length ? notes.map((x, k) => `<button type="button" class="ni st-${esc(x.st)}${x.read ? '' : ' new'}" data-n="${k}"><span class="ic">${ICO[x.st] || '🔔'}</span><span><b>Поръчка #${esc(x.no)}</b><span>${esc(x.b)}</span><small>${ago(x.at)}</small></span></button>`).join('')
-    : '<div class="nempty">Още нямаш известия 🔔<br>Когато поръчаш, тук ще виждаш кога поръчката е приета, готова или изпратена.</div>';
+  $('nlist').innerHTML = notes.length ? notes.map((x, k) => `<button type="button" class="ni st-${esc(x.st)}${x.read ? '' : ' new'}" data-n="${k}"><span class="ic">${ICO[x.st] || '🔔'}</span><span><b>${x.st === 'newp' ? 'Ново в магазина' : 'Поръчка #' + esc(x.no)}</b><span>${esc(x.b)}</span><small>${ago(x.at)}</small></span></button>`).join('')
+    : '<div class="nempty">Още нямаш известия 🔔<br>Тук ще виждаш, когато в магазина има нещо ново, и кога поръчката ти е приета, готова или изпратена.</div>';
   $('nclr').hidden = !notes.length || !$('ndet').hidden;
 }
 function showList() { $('ndet').hidden = true; $('nmain').hidden = false; $('nback').hidden = true; $('ntitle').textContent = 'Известия'; paintNotes(); }
@@ -1387,7 +1394,8 @@ function showOrder(id) {
     ${mynotes.length ? `<div class="dmsg"><b>История</b><br>${mynotes.map(x => `${ICO[x.st] || '•'} ${esc(x.b)} <small>(${ago(x.at)})</small>`).join('<br>')}</div>` : ''}`;
 }
 document.addEventListener('click', e => { const p = $('npanel'); if (!p.hidden && !p.contains(e.target) && !e.target.closest('#hbell') && !e.target.closest('[data-ca]')) p.hidden = true; });
-$('nlist').addEventListener('click', e => { const b = e.target.closest('.ni'); if (!b) return; const x = notes[+b.dataset.n]; const o = mine.find(m => m.id === x.id || noOf(m) === x.no); if (o) showOrder(o.id); });
+$('nlist').addEventListener('click', e => { const b = e.target.closest('.ni'); if (!b) return; const x = notes[+b.dataset.n];
+  if (x.st === 'newp') { $('npanel').hidden = true; if (catalog.find(i => i.id === x.id)) openProd(x.id); return; } const o = mine.find(m => m.id === x.id || noOf(m) === x.no); if (o) showOrder(o.id); });
 $('mlist').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) showOrder(b.dataset.o); });
 $('nback').addEventListener('click', showList);
 $('ndet').addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (b) { b.textContent = await copy(b.dataset.copy) ? 'Копирано ✓' : 'Не стана'; } });
@@ -1506,7 +1514,18 @@ addEventListener('pointermove', e => {
   const r = buddy.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
   buddy.querySelector('.pup').style.transform = `translate(${(dx / d * 3).toFixed(1)}px,${(dy / d * 3).toFixed(1)}px)`;
 }, { passive: true });
-setTimeout(() => { buddy.classList.add('in'); setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋 Натисни ме, ако имаш въпрос.'); }, 700); }, 1200);
+const budOff = () => store('dy_buddy') === 'off';
+function paintBud() {
+  buddy.classList.toggle('gone', budOff());
+  $('set-bd').textContent = budOff() ? 'DY е скрит.' : 'DY е долу вляво и отговаря на въпроси.';
+  $('set-bb').textContent = budOff() ? 'Покажи DY' : 'Скрий DY';
+}
+function setBud(on) { store('dy_buddy', on ? 'on' : 'off'); paintBud(); if (on) { buddy.classList.add('in'); act('wave', 1900); say('Пак съм тук! 👋'); } }
+$('buddy-x').addEventListener('click', e => { e.stopPropagation(); setBud(false); toast('DY е скрит. Можеш да го върнеш от ⚙ Настройки.', 'Върни', () => setBud(true), 6000); });
+$('buddy-x').addEventListener('keydown', e => e.stopPropagation());
+$('set-bb').addEventListener('click', () => setBud(budOff()));
+paintBud();
+setTimeout(() => { buddy.classList.add('in'); if (budOff()) return; setTimeout(() => { act('wave', 1900); say('Здрасти! Аз съм DY 👋 Натисни ме, ако имаш въпрос.'); }, 700); }, 1200);
 if (!still) setInterval(() => {
   if (document.hidden || $('cart').open || $('prod').open || !chat.hidden || buddy.classList.contains('happy')) return;
   idle += 9;
@@ -1863,6 +1882,23 @@ function render(d) {
   if ($('o-send')) $('o-send').textContent = ORD ? 'Изпрати поръчката' : 'Подготви съобщението';
   if (d.delivery) $('delivery').textContent = d.delivery;
   cleanCart(); renderCats(); renderGrid(); renderSlides(); paintCart(); paintFav();
+  if (Array.isArray(d.items)) newItems();
+}
+/* „Хей, има нещо ново!“ – сравняваме с продуктите, които това устройство вече е видяло */
+function newItems() {
+  const ids = catalog.map(i => i.id), seen = store('dy_seen');
+  store('dy_seen', ids);
+  if (location.hash === '#novo' && catalog[0]) setTimeout(() => openProd(catalog[0].id), 500);
+  if (!Array.isArray(seen)) return;            // първо посещение – всичко е „ново“, не досаждаме
+  const nw = catalog.filter(i => !seen.includes(i.id));
+  if (!nw.length) return;
+  const what = nw.length === 1 ? `„${nw[0].title}“` : `${nw.length} нови продукта`;
+  addNote('newp', '', nw.length === 1 ? nw[0].title : nw.map(i => i.title).join(', '), nw[0].id);
+  setTimeout(() => {
+    toast(`🎉 Хей, има нещо ново! ${what}`, 'Виж', () => nw.length === 1 ? openProd(nw[0].id) : document.getElementById('grid')?.scrollIntoView({ behavior: 'smooth' }), 9000);
+    if (!budOff()) { act('wave', 1900); say('Хей, има нещо ново! 🎉'); }
+  }, 2600);
+  if (webOn()) showNote('✨ Ново в DY SHOP 3D', nw.length === 1 ? nw[0].title : what, './#novo');
 }
 render({ colors: [], prices: [], contacts: {} });
 fetch('data.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).then(render).catch(() => { loaded = true; renderGrid(); });
