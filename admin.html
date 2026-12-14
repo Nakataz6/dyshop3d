@@ -519,7 +519,7 @@ $('save-item').addEventListener('click', () => {
       let sha;
       try { sha = (await gh(path + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
       await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Снимка: ' + title, content: photo.b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
-      it.img = path; it.v = Date.now(); previews[it.id] = photo.url;
+      it.img = path; it.v = Date.now(); delete it.mk; previews[it.id] = photo.url;
     }
     if (stlParts().length) {
       const paths = [];

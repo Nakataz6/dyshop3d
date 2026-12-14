@@ -1084,11 +1084,52 @@ function openProd(id) {
   $('p-desc').textContent = it.desc || '';
   $('p-price').textContent = prc(it.price) || 'Цена по запитване';
   $('p-color').innerHTML = colorOpts('');
+  tintN++;
   $('p-add').hidden = it.buy === false;
   $('p-color').parentElement.hidden = it.buy === false;
   $('p-fav').setAttribute('aria-pressed', favs.includes(id));
   $('prod').showModal();
 }
+/* Цветът от списъка се показва върху самия детайл (маска images/m/<id>.png – само детайлът, без фон и сянка) */
+let tintN = 0;
+const tintCache = {};
+const loadIm = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function tintProd() {
+  const it = cur, n = ++tintN, img = $('p-img').querySelector('img');
+  if (!it || !img) return;
+  if (!img.dataset.orig) img.dataset.orig = img.getAttribute('src');
+  const c = colors.find(x => x.have && x.name === $('p-color').value);
+  const back = () => { img.src = img.dataset.orig; $('p-img').classList.remove('tinted'); };
+  if (!c || !it.mk || !/^[\w-]+$/.test(it.id)) return back();
+  const key = it.id + '|' + c.hex;
+  try {
+    if (!tintCache[key]) {
+      const [a, m] = await Promise.all([loadIm(img.dataset.orig), loadIm('images/m/' + it.id + '.png?v=' + (+it.mk || 0))]);
+      const W = a.naturalWidth, H = a.naturalHeight, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const x = cv.getContext('2d', { willReadFrequently: true });
+      x.drawImage(m, 0, 0, W, H); const md = x.getImageData(0, 0, W, H).data;
+      x.drawImage(a, 0, 0); const im = x.getImageData(0, 0, W, H), d = im.data;
+      const Ls = []; for (let i = 0; i < d.length; i += 16) if (md[i] > 200) Ls.push(.299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2]);
+      if (!Ls.length) throw 0;
+      Ls.sort((p, q) => p - q); const ref = Math.max(20, Ls[Math.floor(Ls.length * .8)]);
+      const h = safeHex(c.hex).slice(1), hx = h.length === 3 ? h.replace(/./g, '$&$&') : h.slice(0, 6);
+      const T = [0, 2, 4].map(k => parseInt(hx.substr(k, 2), 16)), lt = .299 * T[0] + .587 * T[1] + .114 * T[2], kk = lt < 60 ? .2 : .05;
+      for (let i = 0; i < d.length; i += 4) {
+        const al = md[i] / 255; if (!al) continue;
+        const L = .299 * d[i] + .587 * d[i + 1] + .114 * d[i + 2], s = L / ref;
+        for (let k = 0; k < 3; k++) {
+          let o = T[k] * Math.min(s, 1) + (s > 1 ? (255 - T[k]) * (s - 1) * .8 : 0);
+          o = o * (1 - kk) + L * kk;
+          d[i + k] = d[i + k] * (1 - al) + Math.min(255, o) * al;
+        }
+      }
+      x.putImageData(im, 0, 0); tintCache[key] = cv.toDataURL('image/jpeg', .9);
+    }
+    if (n !== tintN || cur !== it) return;
+    img.src = tintCache[key]; $('p-img').classList.add('tinted');
+  } catch { if (n === tintN) back(); }
+}
+$('p-color').addEventListener('change', tintProd);
 /* 3D преглед на продукта (STL от Tinkercad) */
 let p3 = null;
 function p3off() { if (!p3) return; try { p3.cv.getContext('webgl').getExtension('WEBGL_lose_context')?.loseContext(); } catch {} p3.cv.remove(); $('p-img').querySelector('.p3h')?.remove(); p3 = null; const b = $('p-img').querySelector('.p3b'); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🧊 3D'; } }
