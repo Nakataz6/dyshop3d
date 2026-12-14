@@ -21,7 +21,7 @@
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
 if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
-try { if ((localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme')) !== 'dark') document.documentElement.classList.add('classic'); } catch { document.documentElement.classList.add('classic'); }</script>
+try { const t = localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme') || 'classic'; if (t !== 'dark' && t !== 'koleda') document.documentElement.classList.add('classic'); if (t !== 'dark' && t !== 'classic') document.documentElement.dataset.skin = t; } catch { document.documentElement.classList.add('classic'); }</script>
 <style>
 :root{color-scheme:dark;
 --bg:#0e0f12;--bg2:#121318;--panel:#17181d;--panel2:#1d1f25;--line:#2a2c34;--ink:#f3efe9;--mute:#a3a6b0;
@@ -452,6 +452,25 @@ html.classic{color-scheme:light;
 --bg:#f7f2e8;--bg2:#f1eadc;--panel:#fffdf8;--panel2:#f8f2e6;--line:#e2d7c3;--ink:#1d2433;--mute:#6f685b;
 --hot:#1f3a5f;--hot2:#a67c2e;--gold:#b8893b;--glow:0 1px 2px #1d243312,0 10px 30px #1d24330f}
 html.classic body{background:var(--bg)}
+/* ---------- допълнителни теми (избират се от DY Контрол) ---------- */
+html[data-skin=svetal]{--bg:#f6f3ec;--bg2:#efe9dc;--panel:#fffdf8;--panel2:#f8f4ea;--line:#e7e0d0;--ink:#17171c;--mute:#55525e;--hot:#5b3df5;--hot2:#d63864;--gold:#5b3df5;--r:22px}
+html[data-skin=rabotilnitsa]{--bg:#ffd84d;--bg2:#ffcf26;--panel:#fffdf5;--panel2:#fff6d6;--line:#17171c2e;--ink:#17171c;--mute:#4a4536;--hot:#17171c;--hot2:#c8102e;--gold:#c8102e;--r:24px}
+html[data-skin=galeriya]{--bg:#ffffff;--bg2:#f5f5f5;--panel:#ffffff;--panel2:#f6f6f6;--line:#e6e6e6;--ink:#111111;--mute:#666666;--hot:#111111;--hot2:#555555;--gold:#111111;--r:6px}
+html[data-skin=galeriya] h2,html[data-skin=galeriya] .logo{letter-spacing:.06em}
+html[data-skin=pastel]{--bg:#fff4f2;--bg2:#ffe9e6;--panel:#ffffff;--panel2:#fff7f5;--line:#f3d6d6;--ink:#3b2a3f;--mute:#7a6a80;--hot:#e2557a;--hot2:#7c5cff;--gold:#e2557a;--r:26px}
+html[data-skin=smel]{--bg:#f1efe9;--bg2:#e9e6dd;--panel:#f1efe9;--panel2:#e9e6dd;--line:#111111;--ink:#111111;--mute:#333333;--hot:#ff5a1f;--hot2:#111111;--gold:#ff5a1f;--r:0px;--glow:none}
+html[data-skin=smel] .card,html[data-skin=smel] .hero{border:3px solid #111!important;box-shadow:6px 6px 0 #111!important;border-radius:0!important}
+html[data-skin=smel] .pic{border-bottom:3px solid #111;border-radius:0!important}
+html[data-skin=smel] .btn,html[data-skin=smel] .add{border-radius:0!important;border:3px solid #111!important;box-shadow:3px 3px 0 #111}
+html[data-skin=koleda]{color-scheme:dark;--bg:#0f3b2c;--bg2:#0d3326;--panel:#14483a;--panel2:#185241;--line:#2c6650;--ink:#fbf6ea;--mute:#bcd3c8;--hot:#c8102e;--hot2:#ffd77a;--glow:0 0 0 1px #ffd77a55,0 0 26px #c8102e40}
+html[data-skin=koleda] body{background:var(--bg)}
+html[data-skin=koleda] body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.5;background-image:radial-gradient(2px 2px at 20px 30px,#fff 50%,#0000 51%),radial-gradient(1.5px 1.5px at 90px 120px,#fff 50%,#0000 51%),radial-gradient(2.5px 2.5px at 160px 60px,#fff 50%,#0000 51%),radial-gradient(1.5px 1.5px at 230px 160px,#fff 50%,#0000 51%);background-size:250px 200px;animation:snow 18s linear infinite}
+html[data-skin][data-skin] .hero{background:var(--panel)}
+html[data-skin=koleda][data-skin] .hero{background:linear-gradient(105deg,#14483a 0%,#0f3b2c 45%,#4a0f1a 100%)}
+html[data-skin=rabotilnitsa][data-skin] .hero{background:#17171c;color:#fff}html[data-skin=rabotilnitsa][data-skin] .hero h1 em{color:#ffd84d}
+@keyframes snow{to{background-position:0 400px,0 400px,0 400px,0 400px}}
+@media(prefers-reduced-motion:reduce){html[data-skin=koleda] body::before{animation:none}}
+
 html.classic h1,html.classic h2,html.classic h3,html.classic .shead h2{font-family:'Playfair Display',Georgia,serif;letter-spacing:0}
 html.classic .logo b{font-family:'Playfair Display',Georgia,serif;font-weight:800;letter-spacing:.01em}
 html.classic .logo b i{color:var(--gold)}
@@ -784,10 +803,7 @@ html.classic .shq summary{color:var(--hot)}
 <dialog class="side" id="set" aria-labelledby="set-h">
   <div class="sethd"><h2 id="set-h">⚙ Настройки</h2><button class="x" id="set-x" aria-label="Затвори">✕</button></div>
   <section class="sg"><h3>🎨 Тема</h3><p class="mute">Избери как да изглежда магазинът.</p>
-    <div class="themes">
-      <button type="button" class="th" data-th="classic"><span class="sw3"><i style="background:#f7f2e8"></i><i style="background:#1f3a5f"></i><i style="background:#b8893b"></i></span><b>Класическа</b><small>Слонова кост, синьо и златно</small></button>
-      <button type="button" class="th" data-th="dark"><span class="sw3"><i style="background:#0e0f12"></i><i style="background:#7c5cff"></i><i style="background:#5f8bff"></i></span><b>Тъмна</b><small>Тъмно и лилаво</small></button>
-    </div></section>
+    <div class="themes" id="themes"></div></section>
   <section class="sg"><h3>🤖 Помощникът DY</h3><div class="srow"><span id="set-bd"></span><button type="button" class="btn ghost sbtn" id="set-bb"></button></div></section>
   <section class="sg"><h3>🔔 Известия</h3><div class="srow"><span id="set-nt"></span><button type="button" class="btn ghost sbtn" id="set-nb"></button></div></section>
   <section class="sg"><h3>🔗 Сподели DY SHOP 3D</h3><p class="mute">Изпрати линка на приятел – с един бутон.</p>
@@ -1714,13 +1730,27 @@ $('a2bar-x').addEventListener('click', () => { store('dy_a2x', 1); $('a2bar').hi
 if (IOS && !STANDALONE && !store('dy_a2x')) setTimeout(() => { $('a2bar').hidden = false; }, 3500);
 
 /* ---------- настройки: тема, известия, обновяване ---------- */
+const THEMES = [
+  ['classic', 'Класическа', 'Слонова кост, синьо и златно', ['#f7f2e8', '#1f3a5f', '#b8893b'], '#f7f2e8'],
+  ['dark', 'Неон', 'Тъмно и лилаво', ['#0e0f12', '#7c5cff', '#5f8bff'], '#0e0f12'],
+  ['svetal', 'Светъл магазин', 'Крем, лилаво и розово', ['#f6f3ec', '#5b3df5', '#d63864'], '#f6f3ec'],
+  ['rabotilnitsa', 'Работилница', 'Ярко жълто и черно', ['#ffd84d', '#17171c', '#c8102e'], '#ffd84d'],
+  ['galeriya', 'Галерия', 'Чисто бяло и черно', ['#ffffff', '#111111', '#666666'], '#ffffff'],
+  ['smel', 'Смел', 'Дебели рамки и оранжево', ['#f1efe9', '#111111', '#ff5a1f'], '#f1efe9'],
+  ['pastel', 'Пастел', 'Нежно розово за подаръци', ['#fff4f2', '#e2557a', '#7c5cff'], '#fff4f2'],
+  ['koleda', 'Коледа', 'Зелено, червено и сняг', ['#0f3b2c', '#c8102e', '#ffd77a'], '#0f3b2c']
+];
+const thOf = t => THEMES.find(x => x[0] === t) || THEMES[0];
+$('themes').innerHTML = THEMES.map(([k, n, d, c]) => `<button type="button" class="th" data-th="${k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('');
 function applyTheme(t) {
-  const dark = t === 'dark';
-  document.documentElement.classList.toggle('classic', !dark);
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = dark ? '#0e0f12' : '#f7f2e8';
-  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === (dark ? 'dark' : 'classic')));
+  const th = thOf(t); t = th[0];
+  const el = document.documentElement;
+  el.classList.toggle('classic', t !== 'dark' && t !== 'koleda');
+  if (t === 'dark' || t === 'classic') delete el.dataset.skin; else el.dataset.skin = t;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th[4];
+  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t));
 }
-function curTheme() { return document.documentElement.classList.contains('classic') ? 'classic' : 'dark'; }
+function curTheme() { const el = document.documentElement; return el.dataset.skin || (el.classList.contains('classic') ? 'classic' : 'dark'); }
 document.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => {
   try { localStorage.setItem('dy_theme_me', b.dataset.th); } catch {}
   applyTheme(b.dataset.th);
@@ -1884,7 +1914,7 @@ function renderKC(d) {
 addEventListener('resize', () => kcPaint());
 
 function render(d) {
-  if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) { const dark = d.theme === 'dark'; document.documentElement.classList.toggle('classic', !dark); try { localStorage.setItem('dy_theme', d.theme); } catch {} document.querySelector('meta[name=theme-color]').content = dark ? '#0e0f12' : '#f7f2e8'; }
+  if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) applyTheme(d.theme);
   renderNews(d.news);
   catalog = Array.isArray(d.items) ? d.items : [];
   if (d.items) loaded = true;
