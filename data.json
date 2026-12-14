@@ -370,5 +370,63 @@
     "speed": "mid",
     "color": "red"
   },
-  "themeT": 1797236883039
+  "themeT": 1797236883039,
+  "namekey": {
+    "on": true,
+    "price": "3",
+    "tpls": [
+      "initial",
+      "classic",
+      "tag",
+      "plate"
+    ],
+    "tplsOff": [
+      "hbar",
+      "flexi",
+      "bubble",
+      "bar",
+      "bone",
+      "cloud",
+      "heart",
+      "star",
+      "circle",
+      "paw",
+      "cat",
+      "crown",
+      "flower",
+      "house",
+      "shield",
+      "ball",
+      "car",
+      "hatch",
+      "sedan",
+      "wagon",
+      "coupe",
+      "suv",
+      "sport",
+      "jeep",
+      "pickup",
+      "van",
+      "retro",
+      "wheel"
+    ],
+    "fonts": [
+      "rubik",
+      "comfortaa",
+      "pacifico",
+      "lobster",
+      "russo",
+      "pattaya",
+      "caveat",
+      "yeseva",
+      "kelly",
+      "unbounded",
+      "dela",
+      "montalt",
+      "amatic",
+      "pixel",
+      "bubbles"
+    ],
+    "fontsOff": []
+  }
 }
