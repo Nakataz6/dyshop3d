@@ -13,6 +13,9 @@
     { id: 'russo', name: 'Спортен', fam: 'DYK Russo', f: 'russo-one', w: '400' }
   ];
   const TPL = [
+    { id: 'initial', name: 'Буква + име', nw: 1 },
+    { id: 'hbar', name: 'Табелка със сърце', g: 1, nw: 1 },
+    { id: 'flexi', name: 'Подвижни букви', g: 1, nw: 1 },
     { id: 'classic', name: 'Класика', g: 1 },
     { id: 'bubble', name: 'Балон', g: 1 },
     { id: 'bar', name: 'С лента', g: 1 },
@@ -114,6 +117,8 @@
       new FontFace(F.fam, `url(${BASE}fonts/${F.f}-${s}-${F.w}.woff2) format('woff2')`, { weight: F.w, unicodeRange: r }));
     return (loading[F.id] = Promise.all(faces.map(f => f.load().then(x => (document.fonts.add(x), x)))).catch(e => { delete loading[F.id]; throw e; }));
   }
+  /* шаблони, които ползват и Rubik (буквата, BG лентата) */
+  const prep = o => Promise.all([ready(o.font), (o.tpl === 'plate' || o.tpl === 'initial') ? ready('rubik') : 0]);
   const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
 
   /* ---- размери на надписа ---- */
@@ -134,12 +139,104 @@
     return Math.min(maxSize, maxW / Math.max(w, .01), maxH / Math.max(h, .01));
   }
 
+  /* най-горната точка на буквата (за ухото) – ляво горно рамо */
+  function glyphTop(ch, F, T) {
+    const k = 4, c = document.createElement('canvas'), W = Math.ceil(T.w * k) + 8, H = Math.ceil(T.h * k) + 8;
+    c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.font = `${F.w} ${T.size * k}px "${F.fam}"`; x.textBaseline = 'alphabetic';
+    const ox = 4 - (-T.w / 2) * k, oy = 4 - (-T.h / 2) * k;
+    x.fillText(T.ch || ch, ox + T.x * k, oy + T.y * k);
+    const d = x.getImageData(0, 0, W, H).data, A = (i, j) => d[(j * W + i) * 4 + 3] > 128;
+    for (let j = 0; j < H; j++) {
+      let i0 = -1, i1 = -1;
+      for (let i = 0; i < W; i++) if (A(i, j)) { if (i0 < 0) i0 = i; i1 = i; } else if (i0 >= 0) break;
+      if (i0 >= 0) return [((i0 + i1) / 2 - ox) / k, (j - oy) / k];
+    }
+    return [0, -T.h / 2];
+  }
+  /* подвижни букви: всяка буква е отделно парче, свързано с панта (вилка + език + щифт), печата се наведнъж */
+  const FX = { cap: 15, gap: 1.8, off: .6, R: 3.0, pin: 1.4, cl: .45, gapR: .5, body: 6.4, top: 1.6, z: [0, 2.0, 2.4, 4.0, 4.4, 6.4] };
+  function flexLayout(L, F) {
+    const chars = [...L.name.toLocaleUpperCase('bg')].slice(0, MAXLEN);
+    const mH = measure('НH', F), size = FX.cap / ((mH.a) / 100), k = size / 100;
+    const units = []; let x = 0;
+    chars.forEach(ch => {
+      if (ch === ' ') { units.push({ ch: '', x0: x, x1: x + 4 }); x += 4 + FX.gap; return; }
+      const m = measure(ch, F), w = (m.l + m.r) * k + 2 * (FX.off + L.bold);
+      units.push({ ch, x0: x, x1: x + w, tx: x + FX.off + L.bold + m.l * k, a: m.a * k, d: m.d * k });
+      x += w + FX.gap;
+    });
+    const tot = x - FX.gap, sh = -tot / 2;
+    units.forEach(u => { u.x0 += sh; u.x1 += sh; if (u.ch) u.tx += sh; });
+    const yb = FX.cap / 2, jy = yb + FX.R - .6;           // основна линия и оста на пантите
+    const joints = [];
+    for (let i = 0; i < units.length - 1; i++) joints.push((units[i].x1 + units[i + 1].x0) / 2);
+    units.forEach((u, i) => { u.b0 = i ? joints[i - 1] : u.x0 - 1; u.b1 = i < joints.length ? joints[i] : u.x1 + 1; });
+    L.flex = { units, joints, size, yb, jy };
+    L.text = { size, x: 0, y: yb, w: tot, h: FX.cap };
+    const t0 = units[0].b0 - TAB_R + 1.5;
+    L.tab = { x: t0, y: jy, r: TAB_R };
+    L.holes.push({ x: t0, y: jy, r: HOLE_R });
+    const asc = Math.max(...units.map(u => u.a || 0)), dsc = Math.max(0, ...units.map(u => u.d || 0));
+    L.box = [t0 - TAB_R, yb - asc - FX.off - L.bold, units[units.length - 1].b1 + FX.R, Math.max(jy + FX.R, yb + dsc + FX.off)];
+  }
+  /* слоевете на подвижните букви: 'body' тяло, 'fork' вилка, 'tongue' език, 'gap' процеп, 'top' горен цвят */
+  function flexDraw(ctx, L, s, part) {
+    const X = L.flex, R = FX.R, jy = X.jy;
+    ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.font = `${L.F.w} ${X.size * s}px "${L.F.fam}"`; ctx.textBaseline = 'alphabetic';
+    const glyphs = w => X.units.forEach(u => { if (!u.ch) return;
+      if (w && /[ЙЁЇÄÖÜ]/.test(u.ch)) for (let d = .4; d <= 3; d += .4) ctx.fillText(u.ch, u.tx * s, (X.yb + d) * s);   // точките/кратката да не са отделно парче
+      if (w) { ctx.lineWidth = w * 2 * s; ctx.strokeStyle = ctx.fillStyle; ctx.strokeText(u.ch, u.tx * s, X.yb * s); } ctx.fillText(u.ch, u.tx * s, X.yb * s); });
+    const disk = (x, r) => { ctx.beginPath(); ctx.arc(x * s, jy * s, r * s, 0, Math.PI * 2); ctx.fill(); };
+    const cut = () => { ctx.globalCompositeOperation = 'destination-out'; X.joints.forEach(j => disk(j, R + FX.gapR)); ctx.globalCompositeOperation = 'source-over'; };
+    if (part === 'top') { glyphs(L.bold); cut(); ctx.restore(); return; }
+    glyphs(FX.off + L.bold);
+    X.units.forEach((u, i) => {
+      const a = u.b0, b = u.b1, r = R;
+      ctx.beginPath(); ctx.roundRect(a * s, (jy - r) * s, (b - a) * s, 2 * r * s, [i ? 0 : r * s, i < X.joints.length ? 0 : r * s, i < X.joints.length ? 0 : r * s, i ? 0 : r * s]); ctx.fill();
+    });
+    disk(L.tab.x, L.tab.r); ctx.fillRect(L.tab.x * s, (jy - R) * s, (X.units[0].b0 - L.tab.x + .5) * s, 2 * R * s);
+    cut();
+    X.joints.forEach(j => {
+      if (part === 'fork' || part === 'view') { disk(j, R); ctx.fillRect((j - R - 1.6) * s, (jy - R) * s, (R + 1.6) * s, 2 * R * s); }
+      else if (part === 'tongue') {
+        disk(j, R); ctx.fillRect(j * s, (jy - R) * s, (R + 1.6) * s, 2 * R * s);
+        ctx.globalCompositeOperation = 'destination-out'; disk(j, FX.pin + FX.cl); ctx.globalCompositeOperation = 'source-over';
+        disk(j, FX.pin);
+      } else disk(j, FX.pin);   // процеп: само щифтът
+    });
+    ctx.restore();
+  }
+
   /* ---- геометрия (мм, y надолу) ---- */
   function layout(o) {
     const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
     const m = measure(name, F);
     const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)), bold: Math.min(.6, Math.max(0, +o.bold || 0)) };
-    if (t === 'classic') {
+    if (t === 'initial') {
+      /* голяма първа буква (Rubik) + името отгоре върху нея */
+      const ch = (name.replace(/[^\p{L}\p{N}]/gu, '')[0] || 'A').toLocaleUpperCase('bg'), LF = FONTS[0];
+      const mL = measure(ch, LF), ls = fit(mL, 46, 40, 400), LT = textAt(mL, ls, 0, 0);
+      const size = fit(m, 58, 13, 14), T = textAt(m, size, 0, 6), pad = 2.4, bb = L.bold;
+      L.letter = { ch, F: LF, ...LT }; L.text = T; L.pad = pad; L.sx = L.sy = 1;
+      const top = glyphTop(ch, LF, LT);
+      L.tab = { x: top[0], y: top[1] + 1.4, r: TAB_R };
+      L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
+      L.box = [Math.min(-LT.w / 2, -T.w / 2 - pad - bb), -LT.h / 2, Math.max(LT.w / 2, T.w / 2 + pad + bb), Math.max(LT.h / 2, 6 + T.h / 2 + pad + bb)];
+    } else if (t === 'hbar') {
+      /* табелка: дупка, сърце и поле с изрязано име */
+      const size = fit(m, 62, 10.5, 11), T0 = textAt(m, size, 0, 0), Wp = Math.max(30, T0.w + 9);
+      const total = 9 + 13 + Wp + 3, x0 = -total / 2, H = 20;
+      L.shape = { k: 'rr', x: x0, y: -H / 2, w: total, h: H, r: 5 };
+      L.panel = { x: x0 + 22, y: -7, w: Wp, h: 14, r: 3 };
+      L.heart = { x: x0 + 15.5, y: .3 };
+      L.text = textAt(m, size, x0 + 22 + Wp / 2, 0);
+      L.holes.push({ x: x0 + 5.5, y: 0, r: HOLE_R });
+    } else if (t === 'flexi') {
+      flexLayout(L, F); L.sx = L.sy = 1;
+    } else if (t === 'classic') {
       const size = fit(m, 72, 16, 15);
       const T = textAt(m, size, 0, 0);
       const pad = 3.2;
@@ -352,7 +449,18 @@
   }
   function fontCss(L, s) { return `${L.F.w} ${L.text.size * s}px "${L.F.fam}"`; }
   /* основа – запълва с текущия fillStyle */
-  function drawBase(ctx, L, s) {
+  const holesOut = (ctx, L, s, e) => { ctx.globalCompositeOperation = 'destination-out'; L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * L.sx * s, h.y * L.sy * s, (h.r + e) * s, 0, Math.PI * 2); ctx.fill(); }); };
+  function drawBase(ctx, L, s, part) {
+    if (L.flex) { ctx.save(); flexDraw(ctx, L, s, part || 'view'); holesOut(ctx, L, s, 0); ctx.restore(); return; }
+    if (L.letter) {
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      const G = L.letter; ctx.font = `${G.F.w} ${G.size * s}px "${G.F.fam}"`; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(G.ch, G.x * s, G.y * s);
+      ctx.font = fontCss(L, s); ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = (L.pad + L.bold) * 2 * s;
+      ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+      ctx.beginPath(); ctx.arc(L.tab.x * s, L.tab.y * s, L.tab.r * s, 0, Math.PI * 2); ctx.fill();
+      holesOut(ctx, L, s, 0); ctx.restore(); return;
+    }
     ctx.save();
     ctx.lineJoin = 'round'; ctx.lineCap = 'round';
     ctx.save(); ctx.scale(L.sx, L.sy);
@@ -377,6 +485,28 @@
   }
   /* надпис (+ рамка, ако шаблонът има) */
   function drawText(ctx, L, s) {
+    if (L.flex) { ctx.save(); flexDraw(ctx, L, s, 'top'); holesOut(ctx, L, s, 1.4); ctx.restore(); return; }
+    if (L.letter) {                   // рамка по ръба на буквата + името
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle;
+      const G = L.letter; ctx.font = `${G.F.w} ${G.size * s}px "${G.F.fam}"`; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(G.ch, G.x * s, G.y * s);
+      ctx.globalCompositeOperation = 'source-in'; ctx.lineWidth = 1.5 * 2 * s; ctx.strokeText(G.ch, G.x * s, G.y * s);
+      ctx.globalCompositeOperation = 'destination-out'; ctx.font = fontCss(L, s);
+      ctx.lineWidth = (L.pad + L.bold + .8) * 2 * s; ctx.strokeText(L.name, L.text.x * s, L.text.y * s);
+      ctx.globalCompositeOperation = 'source-over'; ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+      if (L.bold) { ctx.lineWidth = L.bold * 2 * s; ctx.strokeText(L.name, L.text.x * s, L.text.y * s); }
+      holesOut(ctx, L, s, 1.4); ctx.restore(); return;
+    }
+    if (L.panel) {                    // поле с изрязано име + сърце
+      ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      const P = L.panel; ctx.beginPath(); ctx.roundRect(P.x * s, P.y * s, P.w * s, P.h * s, P.r * s); ctx.fill();
+      ctx.globalCompositeOperation = 'destination-out'; ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
+      ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+      ctx.strokeStyle = '#000'; ctx.lineWidth = (L.bold + .2) * 2 * s; ctx.strokeText(L.name, L.text.x * s, L.text.y * s);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.save(); ctx.translate(L.heart.x * s, L.heart.y * s); shapePath(ctx, { k: 'heart', w: 11, h: 10 }, s); ctx.fill(); ctx.restore();
+      holesOut(ctx, L, s, 1.4); ctx.restore(); return;
+    }
     ctx.save(); ctx.save(); ctx.scale(L.sx, L.sy);
     ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic';
     ctx.fillText(L.name, L.text.x * s, L.text.y * s);
@@ -452,7 +582,7 @@
   };
   /* преглед върху canvas (поставя размера сам) */
   async function render(canvas, o) {
-    await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
+    await prep(o);
     const L = layout(o), b = bounds(L), dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = canvas.clientWidth || 360, ch = canvas.clientHeight || 200;
     canvas.width = cw * dpr; canvas.height = ch * dpr;
@@ -640,9 +770,9 @@
   }
   async function stl(o) {
     if (!window.earcut) throw new Error('earcut');
-    await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
+    await prep(o);
     const L = layout(o);
-    const base = extrude(mask(L, drawBase), 0, BASE_H, []);
+    const base = baseMesh(L);
     const text = textMesh(L, o);
     const b = bounds(L);
     return { base: stlBin(base, 'osnova'), text: stlBin(text, 'nadpis'), w: b[2] - b[0], h: b[3] - b[1], tris: [base.length, text.length] };
@@ -671,12 +801,22 @@
     }
     return tris;
   }
-  const textMesh = (L, o) => o.puffy ? puffy(mask(L, drawText), BASE_H) : extrude(mask(L, drawText), BASE_H, BASE_H + TEXT_H, []);
+  const textMesh = (L, o) => { const z0 = L.flex ? FX.body : BASE_H, z1 = L.flex ? FX.body + FX.top : BASE_H + TEXT_H;
+    return o.puffy ? puffy(mask(L, drawText), z0) : extrude(mask(L, drawText), z0, z1, []); };
+  /* основа; при подвижните букви – слой по слой: вилка / процеп / език / процеп / вилка */
+  function baseMesh(L) {
+    if (!L.flex) return extrude(mask(L, drawBase), 0, BASE_H, []);
+    const z = FX.z, tris = [], m = p => mask(L, (c, l, s) => drawBase(c, l, s, p));
+    const F = m('fork'), G = m('gap');
+    extrude(F, z[0], z[1], tris); extrude(G, z[1], z[2], tris); extrude(m('tongue'), z[2], z[3], tris);
+    extrude(G, z[3], z[4], tris); extrude(F, z[4], z[5], tris);
+    return tris;
+  }
   async function mesh(o) {
     if (!window.earcut) throw new Error('earcut');
-    await ready(o.font); if (o.tpl === 'plate') await ready('rubik');
+    await prep(o);
     const L = layout(o), b = bounds(L);
-    return { base: extrude(mask(L, drawBase), 0, BASE_H, []), text: textMesh(L, o), box: b, w: b[2] - b[0], h: b[3] - b[1] };
+    return { base: baseMesh(L), text: textMesh(L, o), box: b, w: b[2] - b[0], h: b[3] - b[1], zt: L.flex ? FX.body + FX.top : BASE_H + TEXT_H };
   }
   /* 3D преглед (WebGL): влачене = въртене, колелце/два пръста = мащаб, двоен клик = начало */
   function viewer(cv) {
@@ -747,7 +887,7 @@
       set(m, c1, c2) {
         parts.forEach(q => gl.deleteBuffer(q.b));
         parts = [buf(m.base, c1), buf(m.text, c2)];
-        const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; size = Math.max(bw, bh);
+        const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (m.zt || BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; size = Math.max(bw, bh);
         loop();
       },
       draw: loop,
@@ -756,5 +896,5 @@
     };
   }
   const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
-  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
+  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
 })();

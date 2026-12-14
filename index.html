@@ -252,6 +252,7 @@ html.classic .kc3b{background:#fff9;color:#222}html.classic .kc3b[aria-pressed="
 .kcch button i{font-style:normal;font-size:17px;color:var(--hot2)}
 .kcch button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg2))}
 .kcch.fonts button{font-size:19px;min-height:46px}
+.kcnw{font:800 10px/1 Manrope,sans-serif;font-style:normal;padding:3px 6px;border-radius:99px;background:linear-gradient(135deg,#ff4d6d,#ff9f1c);color:#fff;letter-spacing:.04em}
 .kcsw{display:flex;flex-wrap:wrap;gap:10px}
 .kcsw button{width:38px;height:38px;border-radius:50%;border:2px solid #0003;cursor:pointer;box-shadow:inset 0 -4px 6px #0002;position:relative}
 .kcsw button[aria-pressed=true]{outline:3px solid var(--hot);outline-offset:3px}
@@ -701,7 +702,7 @@ html.classic .shq summary{color:var(--hot)}
     <div class="panel kcf" data-tab="tpl">
       <label for="kc-name">Име или надпис<input id="kc-name" maxlength="14" placeholder="напр. Мария" autocomplete="off" enterkeyhint="done"></label>
       <div class="kctabs" role="tablist" aria-label="Избор"><button type="button" role="tab" data-k="tpl" aria-selected="true">🔷 Шаблон</button><button type="button" role="tab" data-k="font" aria-selected="false">🔤 Шрифт</button><button type="button" role="tab" data-k="col" aria-selected="false">🎨 Цветове</button><button type="button" role="tab" data-k="size" aria-selected="false">📏 Размер</button></div>
-      <div class="kcg" data-k="tpl"><div class="kcpf" id="kc-pf" role="group" aria-label="Вид на надписа"><button type="button" data-v="0">▭ Плосък надпис</button><button type="button" data-v="1">🫧 Изпъкнал надпис</button></div><b>Шаблон</b><small class="mute" style="margin-top:-4px">Първите 6 следват надписа – стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
+      <div class="kcg" data-k="tpl"><div class="kcpf" id="kc-pf" role="group" aria-label="Вид на надписа"><button type="button" data-v="0">▭ Плосък надпис</button><button type="button" data-v="1">🫧 Изпъкнал надпис</button></div><b>Шаблон</b><small class="mute" style="margin-top:-4px">Новите са най-отпред ✨ Повечето шаблони стават толкова дълги, колкото е името.</small><div class="kcch" id="kc-tpl"></div></div>
       <div class="kcg" data-k="font"><b>Шрифт</b><div class="kcch fonts" id="kc-font"></div>
         <div class="kcpf kcbw" id="kc-bw" role="group" aria-label="Дебелина на буквите"><button type="button" data-v="0">Нормални</button><button type="button" data-v="0.2">Дебели</button><button type="button" data-v="0.4">По-дебели</button><button type="button" data-v="0.6">Най-дебели</button></div></div>
       <div class="kcg" data-k="col"><b>Цвят на основата</b><div class="kcsw" id="kc-c1"></div></div>
@@ -1858,8 +1859,8 @@ function kcUI() {
   if (!window.DYKC) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
   if (!$('kc-tpl').children.length) {
-    const ic = { hatch: '🚗', sedan: '🚘', wagon: '🚙', coupe: '🏎️', suv: '🚙', sport: '🏎️', jeep: '🚙', pickup: '🛻', van: '🚐', retro: '🚕', plate: '🚘', wheel: '🛞', ball: '⚽', car: '🚗', classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
-    $('kc-tpl').innerHTML = DYKC.TPL.filter(t => !t.hide).map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}</button>`).join('');
+    const ic = { initial: 'N', hbar: '♡', flexi: '🔗', hatch: '🚗', sedan: '🚘', wagon: '🚙', coupe: '🏎️', suv: '🚙', sport: '🏎️', jeep: '🚙', pickup: '🛻', van: '🚐', retro: '🚕', plate: '🚘', wheel: '🛞', ball: '⚽', car: '🚗', classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
+    $('kc-tpl').innerHTML = DYKC.TPL.filter(t => !t.hide).map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}${t.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
     $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
   }
   const cl = kcColors();
