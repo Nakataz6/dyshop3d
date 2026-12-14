@@ -10,7 +10,17 @@
     { id: 'comfortaa', name: 'Закръглен', fam: 'DYK Comfortaa', f: 'comfortaa', w: '700' },
     { id: 'pacifico', name: 'Ръкописен', fam: 'DYK Pacifico', f: 'pacifico', w: '400' },
     { id: 'lobster', name: 'Елегантен', fam: 'DYK Lobster', f: 'lobster', w: '400' },
-    { id: 'russo', name: 'Спортен', fam: 'DYK Russo', f: 'russo-one', w: '400' }
+    { id: 'russo', name: 'Спортен', fam: 'DYK Russo', f: 'russo-one', w: '400' },
+    { id: 'pattaya', name: 'Дебел ръкописен', fam: 'DYK Pattaya', f: 'pattaya', w: '400', nw: 1 },
+    { id: 'caveat', name: 'Химикалка', fam: 'DYK Caveat', f: 'caveat', w: '700', nw: 1, mb: .15 },
+    { id: 'yeseva', name: 'Изискан', fam: 'DYK Yeseva', f: 'yeseva-one', w: '400', nw: 1 },
+    { id: 'kelly', name: 'Каубойски', fam: 'DYK Kelly', f: 'kelly-slab', w: '400', nw: 1, mb: .2 },
+    { id: 'unbounded', name: 'Широк', fam: 'DYK Unbounded', f: 'unbounded', w: '800', nw: 1 },
+    { id: 'dela', name: 'Мощен', fam: 'DYK Dela', f: 'dela-gothic-one', w: '400', nw: 1 },
+    { id: 'montalt', name: 'Модерен', fam: 'DYK MontAlt', f: 'montserrat-alternates', w: '800', nw: 1 },
+    { id: 'amatic', name: 'Тесен', fam: 'DYK Amatic', f: 'amatic-sc', w: '700', nw: 1, mb: .3 },
+    { id: 'pixel', name: 'Пиксели', fam: 'DYK Pixel', f: 'press-start-2p', w: '400', nw: 1 },
+    { id: 'bubbles', name: 'Балончета', fam: 'DYK Bubbles', f: 'rubik-bubbles', w: '400', nw: 1 }
   ];
   const TPL = [
     { id: 'initial', name: 'Буква + име', nw: 1 },
@@ -214,7 +224,7 @@
   function layout(o) {
     const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
     const m = measure(name, F);
-    const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)), bold: Math.min(.6, Math.max(0, +o.bold || 0)) };
+    const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)), bold: Math.min(.6, Math.max(F.mb || 0, +o.bold || 0)) };   // тънките шрифтове – малко удебелени, да се печатат здраво
     if (t === 'initial') {
       /* голяма първа буква (Rubik) + името отгоре върху нея */
       const ch = (name.replace(/[^\p{L}\p{N}]/gu, '')[0] || 'A').toLocaleUpperCase('bg'), LF = FONTS[0];

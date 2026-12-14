@@ -1861,7 +1861,7 @@ function kcUI() {
   if (!$('kc-tpl').children.length) {
     const ic = { initial: 'N', hbar: '♡', flexi: '🔗', hatch: '🚗', sedan: '🚘', wagon: '🚙', coupe: '🏎️', suv: '🚙', sport: '🏎️', jeep: '🚙', pickup: '🛻', van: '🚐', retro: '🚕', plate: '🚘', wheel: '🛞', ball: '⚽', car: '🚗', classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
     $('kc-tpl').innerHTML = DYKC.TPL.filter(t => !t.hide).map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}${t.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
-    $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
+    $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}${f.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
   }
   const cl = kcColors();
   if (!cl.find(c => c.name === kcSt.b)) kcSt.b = (cl.find(c => /бял/i.test(c.name)) || cl[0] || {}).name || '';
