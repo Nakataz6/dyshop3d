@@ -1753,7 +1753,7 @@ function applyTheme(t) {
 }
 function curTheme() { const el = document.documentElement; return el.dataset.skin || (el.classList.contains('classic') ? 'classic' : 'dark'); }
 document.querySelectorAll('.th').forEach(b => b.addEventListener('click', () => {
-  try { localStorage.setItem('dy_theme_me', b.dataset.th); } catch {}
+  try { localStorage.setItem('dy_theme_me', b.dataset.th); localStorage.setItem('dy_theme_meT', Date.now()); } catch {}
   applyTheme(b.dataset.th);
 }));
 const APKS = 'https://github.com/Nakataz6/dyshop3d/releases/download/app/';
@@ -1915,7 +1915,14 @@ function renderKC(d) {
 addEventListener('resize', () => kcPaint());
 
 function render(d) {
-  if (d.theme) { try { localStorage.setItem('dy_theme', d.theme); } catch {} } if (d.theme && !(() => { try { return localStorage.getItem('dy_theme_me'); } catch { return 0; } })()) applyTheme(d.theme);
+  /* темата от DY Контрол печели: личният избор от ⚙ важи само ако е направен след последната смяна в контрола */
+  if (d.theme) {
+    try {
+      localStorage.setItem('dy_theme', d.theme);
+      if (localStorage.getItem('dy_theme_me') && +(localStorage.getItem('dy_theme_meT') || 0) < (+d.themeT || 1)) { localStorage.removeItem('dy_theme_me'); localStorage.removeItem('dy_theme_meT'); }
+      if (!localStorage.getItem('dy_theme_me')) applyTheme(d.theme);
+    } catch { applyTheme(d.theme); }
+  }
   renderNews(d.news);
   catalog = Array.isArray(d.items) ? d.items : [];
   if (d.items) loaded = true;

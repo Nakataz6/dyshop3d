@@ -837,7 +837,7 @@ function paintThemes() {
 }
 document.querySelectorAll('#sth button').forEach(b => b.addEventListener('click', () => {
   if (!data || data.theme === b.dataset.v || (!data.theme && b.dataset.v === 'classic')) return paintThemes();
-  data.theme = b.dataset.v; paintThemes();
+  data.theme = b.dataset.v; data.themeT = Date.now(); paintThemes();
   run('Запазвам темата...', async () => { await saveData('Тема на сайта: ' + b.textContent); });
 }));
 document.querySelectorAll('#ath button').forEach(b => b.addEventListener('click', () => {
