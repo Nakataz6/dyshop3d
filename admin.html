@@ -33,6 +33,8 @@ main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 8
 .kcli input{width:22px;height:22px;min-height:0;accent-color:var(--hot);flex:none}
 .kcli small{font-weight:600;color:var(--mute,#888);font-size:12px}
 .kcli button{min-height:36px;min-width:36px;padding:0;font-size:13px}
+.stlbox{display:grid;gap:8px;border:1.5px dashed var(--line);border-radius:16px;padding:12px}
+.pair2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,26px);display:grid;gap:14px}
 .mute{color:var(--mute)}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -198,6 +200,12 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
             <label class="bar" style="font-weight:600"><input type="checkbox" id="i-new" checked> Етикет <b style="background:linear-gradient(135deg,#ff3d6e,#ff9a3d);color:#fff;border-radius:99px;padding:1px 8px;font-size:12px">NEW</b> на снимката</label>
           </div>
         </div>
+        <div class="stlbox">
+          <b>🧊 3D модел от Tinkercad (STL) – по желание</b>
+          <p class="mute" style="font-size:13px;margin:0">В Tinkercad: избери частите от един цвят → <b>Експортиране → „Избрани форми“ → .STL</b>. Ако е в 2 цвята – направи го 2 пъти. На сайта клиентите го въртят в 3D. Ако не избереш снимка, ще направя снимка от модела сам.</p>
+          <div class="pair2"><label>Част 1 – основен цвят<input type="file" id="i-stl1" accept=".stl"></label><label>Част 2 – 2-ри цвят (по желание)<input type="file" id="i-stl2" accept=".stl"></label></div>
+          <div class="bar"><span class="mute" id="i-stlm" style="font-size:14px"></span><button type="button" class="sm ghost" id="i-stlx" hidden>Махни 3D модела</button></div>
+        </div>
         <label for="i-desc">Описание (по желание)<textarea id="i-desc" placeholder="Кратко за изделието"></textarea></label>
         <div class="bar"><button class="go" id="save-item">Качи на сайта</button><button class="ghost" id="cancel-edit" hidden>Откажи</button></div>
       </div>
@@ -256,12 +264,15 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         <label for="kc-pr">Цена за брой (€)<input id="kc-pr" inputmode="decimal" placeholder="3" style="max-width:160px"></label>
         <details class="kcu"><summary style="cursor:pointer;font-weight:800">➕ Мои шаблони – качи своя форма</summary>
           <p class="mute" style="font-size:14px;margin:8px 0 0">Качи силует: <b>PNG без фон</b> или <b>черна форма на бял фон</b> (лого, животно, сърце, фланелка…). Формата става основата на ключодържателя, а името се пише отгоре в друг цвят. Ползвай само картинки, които си нарисувал сам или имаш право да ползваш.</p>
+          <p class="mute" style="font-size:14px;margin:6px 0 0">🎨 <b>От Canva:</b> направи дизайна в 2 цвята (напр. бяла форма + черен надпис/рисунка) → <b>Сподели → Изтегляне → PNG</b> → качи го тук. С Canva Pro сложи отметка „Прозрачен фон“; без Pro белият фон се маха сам, само той да не е в цвета на формата. Ако дизайнът е само текст – дай „Рамка около формата“ 1,5–2 мм, за да има плочка под буквите.</p>
           <div class="kcl" id="cu-list" style="margin-top:10px"></div>
           <div style="display:grid;gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
             <b id="cu-h">Нов шаблон</b>
             <label>Име на шаблона<input id="cu-n" maxlength="24" placeholder="напр. Рибка"></label>
             <label>Картинка<input type="file" id="cu-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
-            <label class="bar" style="font-weight:600"><input type="checkbox" id="cu-inv" style="width:22px;min-height:0"> Формата е светла на тъмен фон</label>
+            <label class="bar" style="font-weight:600" id="cu-decol"><input type="checkbox" id="cu-deco" style="width:22px;min-height:0"> Рисунката отгоре във 2-ри цвят <small class="mute" id="cu-decos"></small></label>
+            <label class="bar" style="font-weight:600"><input type="checkbox" id="cu-text" style="width:22px;min-height:0" checked> Клиентът пише име</label>
+            <label>Рамка около формата <output id="cu-rimv"></output><input type="range" id="cu-rim" min="0" max="4" step=".5" value="0"></label>
             <label>Ширина <output id="cu-wv"></output><input type="range" id="cu-w" min="25" max="100" step="1" value="50"></label>
             <label>Големина на надписа <output id="cu-twv"></output><input type="range" id="cu-tw" min="20" max="100" step="5" value="70"></label>
             <div class="seg" id="cu-mode"><button type="button" data-v="t" aria-pressed="true">🔤 Цъкни къде е надписът</button><button type="button" data-v="h" aria-pressed="false">📍 Цъкни къде е дупката</button><button type="button" data-v="x" aria-pressed="false">Без дупка</button></div>
@@ -434,7 +445,7 @@ function renderItems() {
   $('ilist').innerHTML = data.items.length ? data.items.map((it, k) => `
     <div class="it">
       ${it.img ? `<img src="${esc(imgSrc(it))}" alt="">` : '<div class="ph"></div>'}
-      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}${it.buy === false ? ' · без кошница' : ''}${it.new ? ' · NEW' : ''}</span></div>
+      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}${it.buy === false ? ' · без кошница' : ''}${it.new ? ' · NEW' : ''}${it.stl ? ' · 🧊 3D' : ''}</span>${it.stl ? `<span style="display:flex;gap:6px;flex-wrap:wrap">${it.stl.map((p, i) => `<a href="${esc(p)}?v=${+it.sv || 0}" download="${esc((it.title || 'model').replace(/[^\p{L}\p{N}]+/gu, '-'))}-${i + 1}.stl" style="font-size:13px;font-weight:700">⬇ STL ${it.stl.length > 1 ? i + 1 : ''}</a>`).join('')}</span>` : ''}</div>
       <div class="acts">
         <button class="sm ghost" data-a="up" data-k="${k}" aria-label="Нагоре" ${k ? '' : 'disabled'}>↑</button>
         <button class="sm ghost" data-a="down" data-k="${k}" aria-label="Надолу" ${k < data.items.length - 1 ? '' : 'disabled'}>↓</button>
@@ -443,8 +454,44 @@ function renderItems() {
       </div>
     </div>`).join('') : '<p class="mute">Още няма изделия. Добави първото отгоре.</p>';
 }
+/* ---------- 3D модел (STL) ---------- */
+let stl = [null, null], stlDrop = false;   /* stl[i] = {buf, name, tris} */
+const stlParts = () => stl.filter(Boolean).map(x => x.tris);
+function stlMsg(it) {
+  const P = stlParts();
+  if (P.length) { const m = DYKC.stlModel(P); $('i-stlm').textContent = `✓ ${P.length === 2 ? '2 части' : '1 част'}, ≈ ${Math.round(m.w)} × ${Math.round(m.h)} × ${Math.round(m.zt)} мм`; }
+  else $('i-stlm').textContent = it && it.stl && !stlDrop ? '✓ Има 3D модел' + (it.stl.length === 2 ? ' (2 части)' : '') : stlDrop ? '3D моделът ще бъде махнат' : '';
+  $('i-stlx').hidden = !(P.length || (it && it.stl && !stlDrop));
+}
+/* снимка от 3D модела – 1000×1000, светъл фон */
+function stlPhoto(parts) {
+  const hold = document.createElement('div'); hold.style.cssText = 'position:fixed;left:-3000px;top:0;width:500px;height:500px';
+  const cv = document.createElement('canvas'); cv.style.cssText = 'width:500px;height:500px;display:block'; hold.append(cv); document.body.append(hold);
+  try {
+    const v = DYKC.viewer(cv, { keep: true }); if (!v) return null;
+    v.set(DYKC.stlModel(parts), '#f4f4f4', '#d6304f');
+    const im = v.snap();
+    return new Promise(ok => { const i = new Image(); i.onload = () => {
+      const o = document.createElement('canvas'); o.width = o.height = 1000; const x = o.getContext('2d');
+      x.fillStyle = '#efe9df'; x.fillRect(0, 0, 1000, 1000); x.drawImage(i, 0, 0, 1000, 1000);
+      const url = o.toDataURL('image/jpeg', .88); hold.remove(); ok({ url, b64: url.split(',')[1], auto: true }); }; i.src = im; });
+  } catch { hold.remove(); return null; }
+}
+['i-stl1', 'i-stl2'].forEach((id, k) => $(id).addEventListener('change', async () => {
+  const f = $(id).files[0]; stl[k] = null;
+  if (f) {
+    if (f.size > 25e6) { say('STL файлът е над 25 MB – в Tinkercad го направи по-прост.', 'err'); $(id).value = ''; }
+    else { const buf = await f.arrayBuffer(), tris = DYKC.parseSTL(buf); if (!tris.length) { say('Това не прилича на STL файл.', 'err'); $(id).value = ''; } else { stl[k] = { buf, name: f.name, tris }; stlDrop = false; } }
+  }
+  const it = editing && data.items.find(x => x.id === editing); stlMsg(it);
+  if (stlParts().length && (!photo || photo.auto) && !(it && it.img && !photo)) { const ph = await stlPhoto(stlParts()); if (ph) { photo = ph; showPhoto(ph.url); } }
+}));
+$('i-stlx').addEventListener('click', () => { stl = [null, null]; $('i-stl1').value = $('i-stl2').value = ''; stlDrop = true; if (photo && photo.auto) { photo = null; const it = editing && data.items.find(x => x.id === editing); showPhoto(it ? imgSrc(it) : ''); } stlMsg(editing && data.items.find(x => x.id === editing)); });
+const ab64 = buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
+
 function resetForm() {
   editing = null; photo = null; $('file').value = '';
+  stl = [null, null]; stlDrop = false; $('i-stl1').value = $('i-stl2').value = ''; if (window.DYKC) stlMsg();
   ['i-title', 'i-details', 'i-price', 'i-desc'].forEach(id => $(id).value = ''); $('i-buy').checked = true; $('i-new').checked = true; $('i-cat').value = '';
   showPhoto(''); $('ftitle').textContent = 'Ново изделие'; $('save-item').textContent = 'Качи на сайта'; $('cancel-edit').hidden = true;
 }
@@ -463,7 +510,7 @@ async function run(label, fn, done) {
 $('save-item').addEventListener('click', () => {
   const title = $('i-title').value.trim();
   if (!title) { say('Напиши име на изделието.', 'err'); $('i-title').focus(); return; }
-  if (!editing && !photo) { say('Избери снимка.', 'err'); return; }
+  if (!editing && !photo) { say('Избери снимка или качи 3D модел (STL).', 'err'); return; }
   run('Качвам...', async () => {
     const it = editing ? data.items.find(x => x.id === editing) : { id: Date.now().toString(36) };
     if (!it) throw new Error('изделието липсва');
@@ -474,10 +521,21 @@ $('save-item').addEventListener('click', () => {
       await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Снимка: ' + title, content: photo.b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
       it.img = path; it.v = Date.now(); previews[it.id] = photo.url;
     }
+    if (stlParts().length) {
+      const paths = [];
+      for (const [k, x] of stl.filter(Boolean).entries()) {
+        const path = 'models/' + it.id + '-' + (k + 1) + '.stl'; let sha;
+        try { sha = (await gh(path + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
+        await gh(path, { method: 'PUT', body: JSON.stringify({ message: '3D модел: ' + title, content: ab64(x.buf), branch: BRANCH, ...(sha ? { sha } : {}) }) });
+        paths.push(path);
+      }
+      it.stl = paths; it.sv = Date.now();
+    } else if (stlDrop) { delete it.stl; delete it.sv; }
     it.title = title;
     it.details = $('i-details').value.trim();
     it.price = $('i-price').value.trim();
     it.desc = $('i-desc').value.trim();
+    if (photo && photo.auto && !/3D визуализация/.test(it.desc)) it.desc = (it.desc ? it.desc + ' ' : '') + 'Снимката е 3D визуализация.';
     if ($('i-buy').checked) delete it.buy; else it.buy = false;
     if ($('i-new').checked) it.new = true; else delete it.new;
     if ($('i-cat').value) it.cat = $('i-cat').value; else delete it.cat;
@@ -493,6 +551,7 @@ $('ilist').addEventListener('click', e => {
   if (b.dataset.a === 'edit') {
     editing = it.id; photo = null;
     $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || ''; $('i-buy').checked = it.buy !== false; $('i-new').checked = !!it.new; $('i-cat').value = it.cat || '';
+    stl = [null, null]; stlDrop = false; $('i-stl1').value = $('i-stl2').value = ''; if (window.DYKC) stlMsg(it);
     showPhoto(imgSrc(it)); $('ftitle').textContent = 'Промяна: ' + it.title; $('save-item').textContent = 'Запази промените'; $('cancel-edit').hidden = false;
     $('ftitle').scrollIntoView({ behavior: 'smooth' });
     return;
@@ -800,8 +859,8 @@ const cuNew = () => ({ id: 'u' + Date.now().toString(36), name: '', img: '', v: 
 function cuReg(extra) {
   if (!window.DYKC) return;
   const list = (((data && data.namekey) || {}).custom || []).filter(c => !extra || c.id !== extra.id).map(c => ({ ...c }));
-  if (extra && (extra.img || cuPrev[extra.id])) list.push({ ...extra, img: extra.img || 'x' });
-  DYKC.setCustom(list, c => cuPrev[c.id] || (c.img + (c.v ? '?v=' + c.v : '')));
+  if (extra && (extra.img || cuPrev[extra.id])) list.push({ ...extra, img: extra.img || 'x', deco: extra.useD ? (extra.deco || 'x') : null });
+  DYKC.setCustom(list, c => (c._d ? cuPrev[c.id + '-d'] : cuPrev[c.id]) || (c.img + (c.v ? '?v=' + c.v : '')));
 }
 function cuList() {
   const L = ((data && data.namekey) || {}).custom || [];
@@ -809,45 +868,59 @@ function cuList() {
 }
 function cuForm() {
   $('cu-h').textContent = cu.img ? 'Промени „' + cu.name + '“' : 'Нов шаблон';
-  $('cu-n').value = cu.name; $('cu-w').value = cu.w; $('cu-tw').value = Math.round(cu.tw * 100); $('cu-file').value = '';
+  $('cu-n').value = cu.name; $('cu-w').value = cu.w; $('cu-rim').value = cu.rim || 0; $('cu-text').checked = cu.text !== false; $('cu-deco').checked = !!cu.useD; $('cu-deco').disabled = !cu.hasD; $('cu-tw').value = Math.round(cu.tw * 100); $('cu-file').value = '';
   document.querySelectorAll('#cu-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (cu.hx == null && cu.mode === 'h' ? 'x' : cu.mode)));
   cuPaint();
 }
 let cuView = null;
 async function cuPaint() {
-  $('cu-wv').textContent = cu.w + ' мм'; $('cu-twv').textContent = Math.round(cu.tw * 100) + '%';
+  $('cu-wv').textContent = cu.w + ' мм'; $('cu-rimv').textContent = (cu.rim || 0) ? String(cu.rim).replace('.', ',') + ' мм' : 'без';
+  $('cu-deco').checked = !!cu.useD; $('cu-deco').disabled = !cu.hasD; $('cu-decos').textContent = cu.hasD ? '' : '(в картинката няма 2-ри цвят)'; $('cu-twv').textContent = Math.round(cu.tw * 100) + '%';
   const cv = $('cu-pv'), ctx = cv.getContext('2d');
   if (!cu.img && !cuPrev[cu.id]) { cv.width = cv.clientWidth; cv.height = cv.clientHeight; ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#888'; ctx.font = '15px Manrope,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Избери картинка', cv.width / 2, cv.height / 2); cuView = null; return; }
   cuReg(cu);
   try { const r = await DYKC.render(cv, { name: DYKC.clean($('cu-name').value) || 'Мария', tpl: cu.id, font: 'rubik', c1: '#ffffff', c2: '#c8102e' }); cuView = r.view; }
   catch { say('Картинката не се зарежда.', 'err'); }
 }
-/* картинка → черен силует (прозрачен фон), изрязан по формата */
-function cuProcess(file, inv) {
+/* картинка (напр. от Canva) → 2 маски: форма (основа) и рисунка във 2-ри цвят. Фонът се маха сам: прозрачен или едноцветен по краищата */
+function cuProcess(file) {
   return new Promise((ok, no) => {
     const im = new Image(), u = URL.createObjectURL(file);
     im.onload = () => {
       URL.revokeObjectURL(u);
-      const k = Math.min(1, 700 / Math.max(im.naturalWidth || 700, im.naturalHeight || 700));
-      const W = Math.max(1, Math.round((im.naturalWidth || 700) * k)), H = Math.max(1, Math.round((im.naturalHeight || 700) * k));
+      const k = Math.min(1, 800 / Math.max(im.naturalWidth || 800, im.naturalHeight || 800));
+      const W = Math.max(1, Math.round((im.naturalWidth || 800) * k)), H = Math.max(1, Math.round((im.naturalHeight || 800) * k));
       const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
       x.drawImage(im, 0, 0, W, H);
-      const d = x.getImageData(0, 0, W, H), p = d.data; let tr = 0;
-      for (let i = 3; i < p.length; i += 4) if (p[i] < 200) tr++;
-      const useA = tr > W * H * .02;
-      let x0 = W, y0 = H, x1 = -1, y1 = -1;
-      for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
-        const i = (y * W + xx) * 4, lum = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11);
-        const a = useA ? p[i + 3] : (p[i + 3] < 128 ? 0 : (inv ? lum > 128 : lum < 128) ? 255 : 0);
-        p[i] = p[i + 1] = p[i + 2] = 0; p[i + 3] = a;
-        if (a > 127) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const p = x.getImageData(0, 0, W, H).data, N = W * H, fg = new Uint8Array(N);
+      let tr = 0; for (let i = 0; i < N; i++) if (p[i * 4 + 3] < 200) tr++;
+      const dist = (i, c3) => Math.hypot(p[i * 4] - c3[0], p[i * 4 + 1] - c3[1], p[i * 4 + 2] - c3[2]);
+      let bg = null;
+      if (tr > N * .02) for (let i = 0; i < N; i++) fg[i] = p[i * 4 + 3] >= 128 ? 1 : 0;
+      else {                                    /* фонът = цветът по краищата, запълваме от ръба навътре */
+        const e = []; for (let xx = 0; xx < W; xx++) e.push(xx, (H - 1) * W + xx); for (let y = 0; y < H; y++) e.push(y * W, y * W + W - 1);
+        bg = [0, 1, 2].map(j => { const v = e.map(i => p[i * 4 + j]).sort((a, b) => a - b); return v[v.length >> 1]; });
+        fg.fill(1); const st = e.filter(i => dist(i, bg) < 48);
+        st.forEach(i => fg[i] = 0);
+        while (st.length) { const i = st.pop(), xx = i % W; [xx ? i - 1 : -1, xx < W - 1 ? i + 1 : -1, i - W, i + W].forEach(j => { if (j >= 0 && j < N && fg[j] && dist(j, bg) < 48) { fg[j] = 0; st.push(j); } }); }
       }
-      if (x1 < 0) return no(new Error('В картинката не намерих форма. Пробвай отметката „светла на тъмен фон“.'));
-      x.putImageData(d, 0, 0);
-      const o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5;
-      o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height);
-      const url = o.toDataURL('image/png');
-      ok({ url, b64: url.split(',')[1], ar: Math.round(o.height / o.width * 1000) / 1000 });
+      /* основният цвят на формата = най-честият; всичко много различно от него = рисунка */
+      const hist = {}; let best = null, bn = 0;
+      for (let i = 0; i < N; i++) if (fg[i] && p[i * 4 + 3] > 230) { const key = (p[i * 4] >> 4) + ',' + (p[i * 4 + 1] >> 4) + ',' + (p[i * 4 + 2] >> 4); const n = (hist[key] = (hist[key] || 0) + 1); if (n > bn) { bn = n; best = key; } }
+      let main = best ? best.split(',').map(v => +v * 16 + 8) : [0, 0, 0];
+      const dc = new Uint8Array(N); let nd = 0, nf = 0;
+      for (let i = 0; i < N; i++) { if (!fg[i]) continue; nf++; if (p[i * 4 + 3] > 230 && dist(i, main) > 90 && (!bg || dist(i, bg) > 40)) dc[i] = 1; }
+      const d2 = new Uint8Array(N);              /* махаме самотни точки (ръбове) */
+      for (let y = 1; y < H - 1; y++) for (let xx = 1; xx < W - 1; xx++) { const i = y * W + xx; if (dc[i] && dc[i - 1] + dc[i + 1] + dc[i - W] + dc[i + W] >= 3) { d2[i] = 1; nd++; } }
+      if (!nf) return no(new Error('В картинката не намерих форма.'));
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let i = 0; i < N; i++) if (fg[i]) { const xx = i % W, y = (i / W) | 0; if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const out = m => { const o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5; const ox = o.getContext('2d'), d = ox.createImageData(o.width, o.height);
+        for (let y = y0; y <= y1; y++) for (let xx = x0; xx <= x1; xx++) if (m[y * W + xx]) d.data[((y - y0 + 2) * o.width + (xx - x0 + 2)) * 4 + 3] = 255;
+        ox.putImageData(d, 0, 0); return o.toDataURL('image/png'); };
+      const hasD = nd > nf * .005 && nd < nf * .85;
+      const url = out(fg), durl = hasD ? out(d2) : null;
+      ok({ url, b64: url.split(',')[1], durl, db64: durl && durl.split(',')[1], ar: Math.round((y1 - y0 + 5) / (x1 - x0 + 5) * 1000) / 1000 });
     };
     im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Не мога да отворя тази картинка.')); };
     im.src = u;
@@ -856,12 +929,14 @@ function cuProcess(file, inv) {
 let cuFile = null;
 async function cuLoadFile() {
   if (!cuFile) return;
-  try { const r = await cuProcess(cuFile, $('cu-inv').checked); cuPrev[cu.id] = r.url; cu.b64 = r.b64; cu.ar = r.ar; $('cu-msg').textContent = ''; if (!cu.name) { cu.name = cuFile.name.replace(/\.[^.]+$/, '').slice(0, 24); $('cu-n').value = cu.name; } cuPaint(); }
+  try { const r = await cuProcess(cuFile); cuPrev[cu.id] = r.url; cu.b64 = r.b64; cu.ar = r.ar; cuPrev[cu.id + '-d'] = r.durl; cu.db64 = r.db64; cu.hasD = !!r.durl; cu.useD = !!r.durl; cu.deco = r.durl ? 'x' : null; $('cu-msg').textContent = ''; if (!cu.name) { cu.name = cuFile.name.replace(/\.[^.]+$/, '').slice(0, 24); $('cu-n').value = cu.name; } cuPaint(); }
   catch (e) { $('cu-msg').textContent = e.message; }
 }
 document.querySelector('.kcu').addEventListener('toggle', e => { if (e.target.open) cuPaint(); });
 $('cu-file').addEventListener('change', e => { cuFile = e.target.files[0] || null; cuLoadFile(); });
-$('cu-inv').addEventListener('change', cuLoadFile);
+$('cu-deco').addEventListener('change', e => { cu.useD = e.target.checked; cuPaint(); });
+$('cu-text').addEventListener('change', e => { cu.text = e.target.checked; cuPaint(); });
+$('cu-rim').addEventListener('input', e => { cu.rim = +e.target.value; cuPaint(); });
 $('cu-n').addEventListener('input', e => { cu.name = e.target.value.trim(); });
 $('cu-name').addEventListener('input', () => cuPaint());
 $('cu-w').addEventListener('input', e => { cu.w = +e.target.value; cuPaint(); });
@@ -881,11 +956,11 @@ $('cu-pv').addEventListener('click', e => {
   else { cu.tx = fx; cu.ty = fy; }
   cuPaint();
 });
-$('cu-new').addEventListener('click', () => { cu = cuNew(); cuFile = null; $('cu-inv').checked = false; $('cu-msg').textContent = ''; cuForm(); });
+$('cu-new').addEventListener('click', () => { cu = cuNew(); cuFile = null; $('cu-msg').textContent = ''; cuForm(); });
 $('cu-list').addEventListener('click', e => {
   const ed = e.target.closest('[data-cue]'), dl = e.target.closest('[data-cud]');
   const L = ((data && data.namekey) || {}).custom || [];
-  if (ed) { const c = L.find(x => x.id === ed.dataset.cue); if (!c) return; cu = { ...c, mode: 't' }; cuFile = null; $('cu-inv').checked = false; cuForm(); $('cu-h').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (ed) { const c = L.find(x => x.id === ed.dataset.cue); if (!c) return; cu = { ...c, mode: 't', hasD: !!c.deco, useD: !!c.deco }; cuFile = null; cuForm(); $('cu-h').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
   if (dl) {
     const c = L.find(x => x.id === dl.dataset.cud); if (!c || !confirm(`Да изтрия ли шаблона „${c.name}“? Ако някой вече го е поръчал, ще видиш поръчката с обикновен шаблон.`)) return;
     const nk = data.namekey; nk.custom = L.filter(x => x !== c);
@@ -903,8 +978,15 @@ $('cu-save').addEventListener('click', () => {
       try { sha = (await gh(path + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
       await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Мой шаблон (картинка): ' + cu.name, content: cu.b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
       cu.img = path; cu.v = Date.now(); delete cu.b64;
+      if (cu.db64) {
+        const dp = 'images/kc/' + cu.id + '-d.png'; let ds;
+        try { ds = (await gh(dp + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
+        await gh(dp, { method: 'PUT', body: JSON.stringify({ message: 'Мой шаблон (рисунка): ' + cu.name, content: cu.db64, branch: BRANCH, ...(ds ? { sha: ds } : {}) }) });
+        cu.dpath = dp; delete cu.db64;
+      } else cu.dpath = null;
     }
-    const e = { id: cu.id, name: cu.name, img: cu.img, v: cu.v, w: cu.w, ar: cu.ar, tx: cu.tx, ty: cu.ty, tw: cu.tw, th: cu.th, hx: cu.hx, hy: cu.hy };
+    const dp = cu.useD ? (cu.dpath !== undefined ? cu.dpath : (cu.deco && cu.deco !== 'x' ? cu.deco : 'images/kc/' + cu.id + '-d.png')) : null;
+    const e = { id: cu.id, name: cu.name, img: cu.img, v: cu.v, w: cu.w, ar: cu.ar, tx: cu.tx, ty: cu.ty, tw: cu.tw, th: cu.th, hx: cu.hx, hy: cu.hy, rim: cu.rim || 0, text: cu.text !== false, deco: dp || null };
     data.namekey = data.namekey || {}; const L = data.namekey.custom = data.namekey.custom || [];
     const i = L.findIndex(x => x.id === e.id); if (i >= 0) L[i] = e; else L.push(e);
     await saveData('Мой шаблон: ' + cu.name);

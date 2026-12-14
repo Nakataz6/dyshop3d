@@ -125,8 +125,8 @@
     for (let i = TPL.length - 1; i >= 0; i--) if (TPL[i].custom) TPL.splice(i, 1);
     (Array.isArray(list) ? list : []).forEach(c => { if (c && c.id && c.img) TPL.push({ id: c.id, name: c.name || 'Мой шаблон', g: 0, custom: c, hide: c.off ? 1 : 0 }); });
   }
-  function loadImg(c) {
-    const u = SRC(c);
+  function loadImg(c, deco) {
+    const u = deco ? SRC({ ...c, img: c.deco, _d: 1 }) : SRC(c);
     if (IMGS[u]) return IMGS[u];
     return (IMGS[u] = new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => { delete IMGS[u]; no(new Error('img')); }; im.src = u; }));
   }
@@ -141,7 +141,7 @@
     return (loading[F.id] = Promise.all(faces.map(f => f.load().then(x => (document.fonts.add(x), x)))).catch(e => { delete loading[F.id]; throw e; }));
   }
   /* шаблони, които ползват и Rubik (буквата, BG лентата) */
-  const prep = o => { const c = tpl(o.tpl).custom; return Promise.all([ready(o.font), (o.tpl === 'plate' || o.tpl === 'initial') ? ready('rubik') : 0, c ? loadImg(c).then(im => { c._im = im; }) : 0]); };
+  const prep = o => { const c = tpl(o.tpl).custom; return Promise.all([ready(o.font), (o.tpl === 'plate' || o.tpl === 'initial') ? ready('rubik') : 0, c ? loadImg(c).then(im => { c._im = im; }) : 0, c && c.deco ? loadImg(c, 1).then(im => { c._dm = im; }) : 0]); };
   const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
 
   /* ---- размери на надписа ---- */
@@ -241,13 +241,14 @@
     const CU = tpl(o.tpl).custom;
     if (CU && CU._im) {
       const W = Math.min(120, Math.max(20, +CU.w || 50)), H = W * (+CU.ar || 1), th = Math.min(14, Math.max(5, (+CU.th || .3) * H));
-      L.cimg = CU._im; L.cw = W; L.ch = H;
+      L.cimg = CU._im; L.cw = W; L.ch = H; L.cdeco = CU.deco ? CU._dm : null; L.rim = Math.min(5, Math.max(0, +CU.rim || 0));
+      L.notext = CU.text === false;
       L.text = textAt(m, fit(m, (+CU.tw || .7) * W, th, 14), ((+CU.tx || .5) - .5) * W, ((CU.ty ?? .5) - .5) * H);
       if (CU.hx != null && CU.hy != null) {
         L.tab = { x: (CU.hx - .5) * W, y: (CU.hy - .5) * H, r: TAB_R };
         L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
       }
-      L.box = [-W / 2, -H / 2, W / 2, H / 2];
+      L.box = [-W / 2 - L.rim, -H / 2 - L.rim, W / 2 + L.rim, H / 2 + L.rim];
     } else if (t === 'initial') {
       /* голяма първа буква (Rubik) + името отгоре върху нея */
       const ch = (name.replace(/[^\p{L}\p{N}]/gu, '')[0] || 'A').toLocaleUpperCase('bg'), LF = FONTS[0];
@@ -509,7 +510,11 @@
       ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
       if (L.bar) { ctx.beginPath(); ctx.roundRect((L.bar.x) * s, L.bar.y * s, L.bar.w * s, L.bar.h * s, L.bar.h / 2 * s); ctx.fill(); ctx.fillRect(L.tab.x * s, L.bar.y * s, (L.bar.x - L.tab.x + 2) * s, L.bar.h * s); }
       else ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
-    } else if (L.cimg) ctx.drawImage(tint(L.cimg, ctx.fillStyle), -L.cw / 2 * s, -L.ch / 2 * s, L.cw * s, L.ch * s);
+    } else if (L.cimg) {
+      const im = tint(L.cimg, ctx.fillStyle), dr = (dx, dy) => ctx.drawImage(im, (dx - L.cw / 2) * s, (dy - L.ch / 2) * s, L.cw * s, L.ch * s);
+      dr(0, 0);
+      if (L.rim) [L.rim / 3, L.rim * 2 / 3, L.rim].forEach(r => { for (let k = 0; k < 32; k++) dr(r * Math.cos(k * Math.PI / 16), r * Math.sin(k * Math.PI / 16)); });   // рамка около формата
+    }
     else shapePath(ctx, L.shape, s), ctx.fill();
     if (L.shape && L.shape.k === 'sil') {   // процеп около гумата (калник)
       const G = L.shape.g, w = L.shape.w; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'butt'; ctx.lineWidth = .9 * s;
@@ -525,6 +530,15 @@
   }
   /* надпис (+ рамка, ако шаблонът има) */
   function drawText(ctx, L, s) {
+    if (L.cimg) {                     // мой шаблон: рисунката отгоре + името
+      ctx.save(); ctx.scale(L.sx, L.sy); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      if (L.cdeco) ctx.drawImage(tint(L.cdeco, ctx.fillStyle), -L.cw / 2 * s, -L.ch / 2 * s, L.cw * s, L.ch * s);
+      if (!L.notext) {
+        ctx.font = fontCss(L, s); ctx.textBaseline = 'alphabetic'; ctx.fillText(L.name, L.text.x * s, L.text.y * s);
+        if (L.bold) { ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = L.bold * 2 * s; ctx.strokeText(L.name, L.text.x * s, L.text.y * s); }
+      }
+      ctx.restore(); ctx.save(); holesOut(ctx, L, s, 1.4); ctx.restore(); return;
+    }
     if (L.flex) { ctx.save(); flexDraw(ctx, L, s, 'top'); holesOut(ctx, L, s, 1.4); ctx.restore(); return; }
     if (L.letter) {                   // рамка по ръба на буквата + името
       ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ctx.fillStyle;
@@ -859,8 +873,28 @@
     return { base: baseMesh(L), text: textMesh(L, o), box: b, w: b[2] - b[0], h: b[3] - b[1], zt: L.flex ? FX.body + FX.top : BASE_H + TEXT_H };
   }
   /* 3D преглед (WebGL): влачене = въртене, колелце/два пръста = мащаб, двоен клик = начало */
-  function viewer(cv) {
-    const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
+  /* STL (двоичен или текстов) → триъгълници */
+  function parseSTL(buf) {
+    const dv = new DataView(buf), n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0, tris = [];
+    if (n && 84 + n * 50 === buf.byteLength) {
+      for (let i = 0, o = 84; i < n; i++, o += 50) { const t = []; for (let v = 0; v < 3; v++) { const q = o + 12 + v * 12; t.push([dv.getFloat32(q, true), dv.getFloat32(q + 4, true), dv.getFloat32(q + 8, true)]); } tris.push(t); }
+      return tris;
+    }
+    const txt = new TextDecoder().decode(buf), re = /vertex\s+(\S+)\s+(\S+)\s+(\S+)/g; let m, cur = [];
+    while ((m = re.exec(txt))) { cur.push([+m[1], +m[2], +m[3]]); if (cur.length === 3) { tris.push(cur); cur = []; } }
+    return tris;
+  }
+  /* 1–2 STL части → модел за прегледа (центриран, легнал на z=0) */
+  function stlModel(parts) {
+    let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+    parts.forEach(T => T.forEach(t => t.forEach(v => { for (let k = 0; k < 3; k++) { if (v[k] < a[k]) a[k] = v[k]; if (v[k] > b[k]) b[k] = v[k]; } })));
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, a[2]];
+    const mv = T => T.map(t => t.map(v => [v[0] - c[0], v[1] - c[1], v[2] - c[2]]));
+    const w = b[0] - a[0], h = b[1] - a[1];
+    return { base: mv(parts[0] || []), text: mv(parts[1] || []), box: [-w / 2, -h / 2, w / 2, h / 2], zt: b[2] - a[2], bz: b[2] - a[2], w, h };
+  }
+  function viewer(cv, opt) {
+    const gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: !!(opt && opt.keep) });
     if (!gl) return null;
     const sh = (t, src) => { const x = gl.createShader(t); gl.shaderSource(x, src); gl.compileShader(x); return x; };
     const pr = gl.createProgram();
@@ -868,7 +902,7 @@
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform vec3 c;varying vec3 v;void main(){vec3 N=normalize(v);if(!gl_FrontFacing)N=-N;float d=max(dot(N,normalize(vec3(.35,.55,1.))),0.);float e=max(dot(N,normalize(vec3(-.6,-.4,.5))),0.);float s=pow(max(dot(N,normalize(vec3(.2,.3,1.))),0.),40.);gl_FragColor=vec4(c*(.34+.62*d+.16*e)+.12*s,1.);}'));
     gl.linkProgram(pr); gl.useProgram(pr);
     const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), uM = gl.getUniformLocation(pr, 'M'), uR = gl.getUniformLocation(pr, 'R'), uC = gl.getUniformLocation(pr, 'c');
-    let parts = [], ctr = [0, 0, 0], size = 50, bw = 50, bh = 30, yaw = -.3, pitch = -.45, zoom = 1, spin = true, t0 = performance.now(), raf = 0;
+    let parts = [], ctr = [0, 0, 0], size = 50, bw = 50, bh = 30, bz = 0, yaw = -.3, pitch = -.45, zoom = 1, spin = true, t0 = performance.now(), raf = 0;
     const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const mul = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
     const rx = a => [1, 0, 0, 0, 0, Math.cos(a), Math.sin(a), 0, 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 0, 1];
@@ -883,7 +917,7 @@
       const t = (performance.now() - t0) / 1000;
       if (spin && t > 14) { yaw += Math.sin(t * .8) * .45; spin = false; }
       const y = yaw + (spin ? Math.sin(t * .8) * .45 : 0);
-      const asp = W / H, f = 1 / Math.tan(.26), D = Math.max(bw / asp, bh) * f * .62 / zoom + 4, near = 1, far = D + size * 3;
+      const asp = W / H, f = 1 / Math.tan(.26), D = Math.max(bw / asp, bh, bz * 1.2) * f * .62 / zoom + 4, near = 1, far = D + size * 3;
       const P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
       const R = mul(rx(pitch), ry(y));
       gl.uniformMatrix4fv(uM, false, mul(P, mul(tr(0, 0, -D), mul(R, tr(-ctr[0], -ctr[1], -ctr[2])))));
@@ -927,10 +961,11 @@
       set(m, c1, c2) {
         parts.forEach(q => gl.deleteBuffer(q.b));
         parts = [buf(m.base, c1), buf(m.text, c2)];
-        const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (m.zt || BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; size = Math.max(bw, bh);
+        const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (m.zt || BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; bz = m.bz || 0; size = Math.max(bw, bh, bz);
         loop();
       },
       draw: loop,
+      snap(type) { spin = false; yaw = -.3; draw(); return cv.toDataURL(type || 'image/png'); },
       reset() { yaw = -.3; pitch = -.45; zoom = 1; spin = true; t0 = performance.now(); loop(); },
       stop() { spin = false; }
     };
@@ -944,5 +979,5 @@
     return r.length ? r : def;
   }
   const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
-  window.DYKC = { FONTS, TPL, MAXLEN, shown, setCustom, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
+  window.DYKC = { FONTS, TPL, MAXLEN, shown, setCustom, parseSTL, stlModel, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
 })();

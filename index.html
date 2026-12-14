@@ -179,6 +179,10 @@ html.classic #hai[aria-pressed=true]{background:var(--hot);box-shadow:none}
 .nw{position:absolute;top:12px;right:12px;z-index:2;padding:5px 11px;border-radius:999px;background:linear-gradient(135deg,#ff3d6e,#ff9a3d);color:#fff;font:900 13px/1 Manrope,system-ui,sans-serif;letter-spacing:.08em;box-shadow:0 4px 14px #ff3d6e66;pointer-events:none;animation:nwp 2.4s ease-in-out infinite}
 .card.isnew .heart{top:50px}
 #p-img{position:relative}#p-img .nw{right:auto;left:14px;top:14px;font-size:15px}
+#p-img .p3b{position:absolute;right:14px;bottom:14px;z-index:2;min-height:40px;padding:0 16px;border-radius:99px;border:0;background:#17181ccc;color:#fff;font:800 15px Manrope,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+#p-img .p3b[aria-pressed=true]{background:var(--hot)}
+#p-img canvas.p3d{position:absolute;inset:0;width:100%;height:100%;touch-action:none;background:radial-gradient(circle at 50% 40%,#ffffff,#e4ddd2)}
+#p-img .p3h{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:2;font:700 13px Manrope,sans-serif;background:#0009;color:#fff;padding:5px 12px;border-radius:99px;pointer-events:none}
 @keyframes nwp{50%{transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.nw{animation:none}}
 .heart[aria-pressed=true]{color:var(--hot)}
@@ -1070,10 +1074,11 @@ $('slides').addEventListener('click', e => { const b = e.target.closest('[data-s
 let cur = null;
 function colorOpts(sel) { return ['Както на снимката'].concat(colors.filter(c => c.have).map(c => c.name)).map(o => `<option${o === sel ? ' selected' : ''}>${esc(o)}</option>`).join(''); }
 function openProd(id) {
-  const it = findItem(id); if (!it) return; cur = it;
+  const it = findItem(id); if (!it) return; p3off(); cur = it;
   const img = safeImg(it.img);
   $('p-img').innerHTML = img ? `<img src="${esc(img)}" alt="${esc(it.title)}">` : `<div style="position:relative;height:100%">${NOPIC}</div>`;
   if (it.new) $('p-img').insertAdjacentHTML('beforeend', '<span class="nw">NEW</span>');
+  if (Array.isArray(it.stl) && it.stl.length && window.DYKC) $('p-img').insertAdjacentHTML('beforeend', '<button type="button" class="p3b" aria-pressed="false">🧊 3D</button>');
   $('p-title').textContent = it.title;
   $('p-details').textContent = [catName(it.cat), it.details].filter(Boolean).join(' • ');
   $('p-desc').textContent = it.desc || '';
@@ -1084,6 +1089,25 @@ function openProd(id) {
   $('p-fav').setAttribute('aria-pressed', favs.includes(id));
   $('prod').showModal();
 }
+/* 3D преглед на продукта (STL от Tinkercad) */
+let p3 = null;
+function p3off() { if (!p3) return; try { p3.cv.getContext('webgl').getExtension('WEBGL_lose_context')?.loseContext(); } catch {} p3.cv.remove(); $('p-img').querySelector('.p3h')?.remove(); p3 = null; const b = $('p-img').querySelector('.p3b'); if (b) { b.setAttribute('aria-pressed', 'false'); b.textContent = '🧊 3D'; } }
+$('p-img').addEventListener('click', async e => {
+  const b = e.target.closest('.p3b'); if (!b || !cur) return;
+  if (p3) return p3off();
+  const it = cur; b.textContent = 'Зареждам…'; b.disabled = true;
+  try {
+    const parts = await Promise.all(it.stl.slice(0, 2).map(p => fetch((/^models\/[\w.-]+\.stl$/.test(p) ? p : 'x') + '?v=' + (+it.sv || 0)).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(DYKC.parseSTL)));
+    if (cur !== it) return;
+    const cv = document.createElement('canvas'); cv.className = 'p3d'; cv.setAttribute('aria-label', '3D модел – върти с пръст'); b.before(cv);
+    const v = DYKC.viewer(cv); if (!v) throw 0;
+    v.set(DYKC.stlModel(parts), '#f4f4f4', '#d6304f');
+    p3 = { cv, v }; b.setAttribute('aria-pressed', 'true'); b.textContent = '✕ Снимка';
+    b.insertAdjacentHTML('afterend', '<span class="p3h">👆 Върти с пръст</span>'); setTimeout(() => { const h = $('p-img').querySelector('.p3h'); if (h) h.remove(); }, 3000);
+  } catch { b.textContent = '🧊 3D'; toast('3D моделът не се зареди. Опитай пак.'); }
+  finally { b.disabled = false; }
+});
+$('prod').addEventListener('close', p3off);
 $('prod-x').addEventListener('click', () => $('prod').close());
 $('prod').addEventListener('click', e => { if (e.target === $('prod')) $('prod').close(); });
 $('p-fav').addEventListener('click', () => { toggleFav(cur.id); $('p-fav').setAttribute('aria-pressed', favs.includes(cur.id)); });
@@ -1895,7 +1919,8 @@ addEventListener('resize', setHH); setHH(); setTimeout(setHH, 800);
 $('kc-m').addEventListener('click', () => { kcQty = Math.max(1, kcQty - 1); $('kc-q').textContent = kcQty; });
 $('kc-p').addEventListener('click', () => { kcQty = Math.min(50, kcQty + 1); $('kc-q').textContent = kcQty; });
 $('kc-add').addEventListener('click', () => {
-  const n = DYKC.clean($('kc-name').value);
+  const tp = DYKC.tpl(kcSt.t), fixed = !!(tp.custom && tp.custom.text === false);   // готов дизайн – без име
+  const n = DYKC.clean($('kc-name').value) || (fixed ? DYKC.clean(tp.name) : '');
   if (!n) { $('kc-msg').textContent = 'Напиши име или надпис.'; $('kc-name').focus(); return; }
   if (kcSt.b === kcSt.c) { $('kc-msg').textContent = 'Избери различни цветове за основата и надписа.'; return; }
   const kc = { n, t: kcSt.t, f: kcSt.f, b: kcSt.b, c: kcSt.c, p: kcSt.p === '1' ? '1' : '0', w: String(+kcSt.w || 0), sx: +kcSt.sx || 100, sy: +kcSt.sy || 100 };
