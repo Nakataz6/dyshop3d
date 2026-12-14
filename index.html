@@ -250,6 +250,7 @@ html.classic .kc3b{background:#fff9;color:#222}html.classic .kc3b[aria-pressed="
 .kcpf button[aria-pressed=true]{background:color-mix(in srgb,var(--hot) 22%,var(--bg2));color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--hot)}
 .kcch button{min-height:42px;padding:6px 13px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);font:700 15px Manrope,sans-serif;cursor:pointer;display:flex;align-items:center;gap:7px}
 .kcch button i{font-style:normal;font-size:17px;color:var(--hot2)}
+.kcch button i.kcui{width:20px;height:20px;background:var(--hot2);-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .kcch button[aria-pressed=true]{border-color:var(--hot);box-shadow:inset 0 0 0 1.5px var(--hot);background:color-mix(in srgb,var(--hot) 14%,var(--bg2))}
 .kcch.fonts button{font-size:19px;min-height:46px}
 .kcnw{font:800 10px/1 Manrope,sans-serif;font-style:normal;padding:3px 6px;border-radius:99px;background:linear-gradient(135deg,#ff4d6d,#ff9f1c);color:#fff;letter-spacing:.04em}
@@ -1835,8 +1836,7 @@ function renderNews(n) {
 /* ---------- ключодържател с име ---------- */
 let KCP = { on: true, price: '3' };
 const kcSt = Object.assign({ n: '', t: 'classic', f: 'rubik', b: '', c: '' }, store('dy_kc') || {});
-if (window.DYKC && (DYKC.tpl(kcSt.t).id !== kcSt.t || DYKC.tpl(kcSt.t).hide)) kcSt.t = 'classic';
-let kcQty = 1;
+let kcQty = 1; const kcFL = {};
 const kcColors = () => colors.filter(c => c.have);
 const kcHex = name => { const c = colors.find(x => x.name === name); return c ? safeHex(c.hex) : '#ffffff'; };
 const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', bold: +k.w || 0, sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
@@ -1858,10 +1858,15 @@ $('kc-3d').addEventListener('pointerdown', () => { $('kc-hint').style.opacity = 
 function kcUI() {
   if (!window.DYKC) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
-  if (!$('kc-tpl').children.length) {
+  const TS = DYKC.shown(DYKC.TPL, KCP.tpls, KCP.tplsOff), FS = DYKC.shown(DYKC.FONTS, KCP.fonts, KCP.fontsOff);
+  if (!TS.find(t => t.id === kcSt.t)) kcSt.t = TS[0].id;
+  if (!FS.find(f => f.id === kcSt.f)) kcSt.f = FS[0].id;
+  const sig = TS.map(t => t.id + (t.custom ? t.custom.v + t.name : '')) + '|' + FS.map(f => f.id);
+  if (kcUI.sig !== sig) {
+    kcUI.sig = sig;
     const ic = { initial: 'N', hbar: '♡', flexi: '🔗', hatch: '🚗', sedan: '🚘', wagon: '🚙', coupe: '🏎️', suv: '🚙', sport: '🏎️', jeep: '🚙', pickup: '🛻', van: '🚐', retro: '🚕', plate: '🚘', wheel: '🛞', ball: '⚽', car: '🚗', classic: 'Aa', bubble: '●', bar: '▁', tag: '▭', bone: '🦴', cloud: '☁', heart: '♥', star: '★', circle: '◉', paw: '🐾', cat: '🐱', crown: '👑', flower: '✿', house: '⌂', shield: '🛡' };
-    $('kc-tpl').innerHTML = DYKC.TPL.filter(t => !t.hide).map(t => `<button type="button" data-v="${t.id}"><i>${ic[t.id]}</i>${t.name}${t.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
-    $('kc-font').innerHTML = DYKC.FONTS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}">${f.name}${f.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
+    $('kc-tpl').innerHTML = TS.map(t => `<button type="button" data-v="${esc(t.id)}">${t.custom ? `<i class="kcui" style="--m:url('${esc(t.custom.img)}?v=${+t.custom.v || 0}')"></i>` : `<i>${ic[t.id]}</i>`}${esc(t.name)}${t.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
+    $('kc-font').innerHTML = FS.map(f => `<button type="button" data-v="${f.id}" title="${f.name}" aria-label="Шрифт: ${f.name}"${kcFL[f.id] ? ` style="font:${f.w} 19px '${f.fam}'"` : ''}>${f.name}${f.nw ? '<em class="kcnw">NEW</em>' : ''}</button>`).join('');
   }
   const cl = kcColors();
   if (!cl.find(c => c.name === kcSt.b)) kcSt.b = (cl.find(c => /бял/i.test(c.name)) || cl[0] || {}).name || '';
@@ -1903,11 +1908,12 @@ $('kc-add').addEventListener('click', () => {
 });
 function renderKC(d) {
   const k = d.namekey || {};
-  KCP = { on: k.on !== false, price: k.price || '3' };
+  if (window.DYKC) DYKC.setCustom(k.custom);
+  KCP = { on: k.on !== false, price: k.price || '3', tpls: k.tpls, tplsOff: k.tplsOff, fonts: k.fonts, fontsOff: k.fontsOff };
   $('namekey').hidden = $('hkc').hidden = !KCP.on || !window.DYKC;
   if ($('namekey').hidden) return;
   if (!renderKC.io) {
-    renderKC.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { kcVis = true; renderKC.io.disconnect(); DYKC.FONTS.forEach(f => DYKC.ready(f.id).then(() => { const b = $('kc-font').querySelector(`[data-v="${f.id}"]`); if (b) b.style.font = `${f.w} 19px "${f.fam}"`; }).catch(() => {})); kcPaint(); } }, { rootMargin: '200px' });
+    renderKC.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { kcVis = true; renderKC.io.disconnect(); DYKC.FONTS.forEach(f => DYKC.ready(f.id).then(() => { kcFL[f.id] = 1; const b = $('kc-font').querySelector(`[data-v="${f.id}"]`); if (b) b.style.font = `${f.w} 19px "${f.fam}"`; }).catch(() => {})); kcPaint(); } }, { rootMargin: '200px' });
     renderKC.io.observe($('namekey'));
   }
   kcUI();

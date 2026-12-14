@@ -25,6 +25,14 @@ header svg{width:34px;height:34px;flex:none}
 header .sp{margin-inline-start:auto;display:flex;gap:10px;flex-wrap:wrap}
 header a{color:#b3a6ff;font-weight:600}
 main{max-width:1100px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px) 80px;display:grid;gap:22px}
+.kcl2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:10px}
+.kcl{display:grid;gap:6px;margin-top:6px}
+.kcli{display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:12px;padding:4px 6px 4px 10px}
+.kcli.off{opacity:.5}
+.kcli label{flex:1;display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer;min-height:40px}
+.kcli input{width:22px;height:22px;min-height:0;accent-color:var(--hot);flex:none}
+.kcli small{font-weight:600;color:var(--mute,#888);font-size:12px}
+.kcli button{min-height:36px;min-width:36px;padding:0;font-size:13px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.5vw,26px);display:grid;gap:14px}
 .mute{color:var(--mute)}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
@@ -246,6 +254,26 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         <p class="mute">На сайта клиентите си правят ключодържател с име (шаблон, шрифт, 2 цвята). В поръчката ще видиш бутон „⬇ STL“ – сваля 2 файла: основа и надпис.</p>
         <label class="bar" style="font-weight:600"><input type="checkbox" id="kc-on"> Показвай на сайта</label>
         <label for="kc-pr">Цена за брой (€)<input id="kc-pr" inputmode="decimal" placeholder="3" style="max-width:160px"></label>
+        <details class="kcu"><summary style="cursor:pointer;font-weight:800">➕ Мои шаблони – качи своя форма</summary>
+          <p class="mute" style="font-size:14px;margin:8px 0 0">Качи силует: <b>PNG без фон</b> или <b>черна форма на бял фон</b> (лого, животно, сърце, фланелка…). Формата става основата на ключодържателя, а името се пише отгоре в друг цвят. Ползвай само картинки, които си нарисувал сам или имаш право да ползваш.</p>
+          <div class="kcl" id="cu-list" style="margin-top:10px"></div>
+          <div style="display:grid;gap:10px;margin-top:12px;border-top:1px solid var(--line);padding-top:12px">
+            <b id="cu-h">Нов шаблон</b>
+            <label>Име на шаблона<input id="cu-n" maxlength="24" placeholder="напр. Рибка"></label>
+            <label>Картинка<input type="file" id="cu-file" accept="image/png,image/jpeg,image/webp,image/svg+xml"></label>
+            <label class="bar" style="font-weight:600"><input type="checkbox" id="cu-inv" style="width:22px;min-height:0"> Формата е светла на тъмен фон</label>
+            <label>Ширина <output id="cu-wv"></output><input type="range" id="cu-w" min="25" max="100" step="1" value="50"></label>
+            <label>Големина на надписа <output id="cu-twv"></output><input type="range" id="cu-tw" min="20" max="100" step="5" value="70"></label>
+            <div class="seg" id="cu-mode"><button type="button" data-v="t" aria-pressed="true">🔤 Цъкни къде е надписът</button><button type="button" data-v="h" aria-pressed="false">📍 Цъкни къде е дупката</button><button type="button" data-v="x" aria-pressed="false">Без дупка</button></div>
+            <canvas id="cu-pv" class="kcpv" style="height:230px;cursor:crosshair;touch-action:manipulation" aria-label="Преглед – цъкни, за да поставиш надписа или дупката"></canvas>
+            <label>Пробно име<input id="cu-name" maxlength="14" value="Мария"></label>
+            <div class="bar"><button class="go" id="cu-save">Запази шаблона</button><button type="button" class="ghost" id="cu-new">Изчисти</button><span class="mute" id="cu-msg" style="font-size:14px"></span></div>
+          </div>
+        </details>
+        <details class="kcls"><summary style="cursor:pointer;font-weight:800">🧩 Шаблони и шрифтове на сайта</summary>
+          <p class="mute" style="font-size:14px;margin:8px 0 0">Отметка = показва се на сайта. Махни отметката, за да скриеш нещо, и сложи на друго, за да го покажеш вместо него. Със стрелките ▲▼ ги подреждаш. Накрая натисни „Запази“.</p>
+          <div class="kcl2"><div><b>Шаблони</b><div class="kcl" id="kc-lt"></div></div><div><b>Шрифтове</b><div class="kcl" id="kc-lf"></div></div></div>
+        </details>
         <div class="bar"><button class="go" id="kc-save">Запази</button><span class="mute" id="kc-msg" style="font-size:14px"></span></div>
         <details><summary style="cursor:pointer;font-weight:800">🛠 Направи STL сам (напр. за поръчка по телефона)</summary>
           <div style="display:grid;gap:10px;margin-top:10px">
@@ -741,7 +769,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
 addEventListener('hashchange', toOrders); toOrders();
 
-function renderAll() { renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
+function renderAll() { cuReg(); if (window.DYKC) { cuList(); if (!cu) { cu = cuNew(); cuForm(); } } renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
 /* ---------- ключодържатели с име ---------- */
 const kcHex = name => { const c = ((data && data.colors) || []).find(x => x.name === name); return c && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '#ffffff'; };
 const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', bold: +k.w || 0, sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
@@ -765,13 +793,151 @@ async function kcFiles(k, pre) {
     dl(r.text, `${pre || ''}${nm}${q}_2-nadpis_${lat(k.c).toLowerCase()}.stl`);
     return r;
 }
+/* ---------- мои шаблони ---------- */
+const cuPrev = {};                     /* току-що качени картинки (докато сайтът се обнови) */
+let cu = null;
+const cuNew = () => ({ id: 'u' + Date.now().toString(36), name: '', img: '', v: 0, w: 50, ar: 1, tx: .5, ty: .5, tw: .7, th: .3, hx: .5, hy: .08, mode: 't' });
+function cuReg(extra) {
+  if (!window.DYKC) return;
+  const list = (((data && data.namekey) || {}).custom || []).filter(c => !extra || c.id !== extra.id).map(c => ({ ...c }));
+  if (extra && (extra.img || cuPrev[extra.id])) list.push({ ...extra, img: extra.img || 'x' });
+  DYKC.setCustom(list, c => cuPrev[c.id] || (c.img + (c.v ? '?v=' + c.v : '')));
+}
+function cuList() {
+  const L = ((data && data.namekey) || {}).custom || [];
+  $('cu-list').innerHTML = L.length ? L.map(c => `<div class="kcli"><label style="cursor:default"><i style="width:26px;height:26px;background:var(--hot2);-webkit-mask:url('${esc(cuPrev[c.id] || c.img + '?v=' + c.v)}') center/contain no-repeat;mask:url('${esc(cuPrev[c.id] || c.img + '?v=' + c.v)}') center/contain no-repeat"></i>${esc(c.name)}<small>${+c.w} мм</small></label><button type="button" class="sm" data-cue="${esc(c.id)}">✏️ Промени</button><button type="button" class="sm" data-cud="${esc(c.id)}" aria-label="Изтрий">🗑</button></div>`).join('') : '<p class="mute" style="font-size:14px;margin:0">Още нямаш свои шаблони.</p>';
+}
+function cuForm() {
+  $('cu-h').textContent = cu.img ? 'Промени „' + cu.name + '“' : 'Нов шаблон';
+  $('cu-n').value = cu.name; $('cu-w').value = cu.w; $('cu-tw').value = Math.round(cu.tw * 100); $('cu-file').value = '';
+  document.querySelectorAll('#cu-mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === (cu.hx == null && cu.mode === 'h' ? 'x' : cu.mode)));
+  cuPaint();
+}
+let cuView = null;
+async function cuPaint() {
+  $('cu-wv').textContent = cu.w + ' мм'; $('cu-twv').textContent = Math.round(cu.tw * 100) + '%';
+  const cv = $('cu-pv'), ctx = cv.getContext('2d');
+  if (!cu.img && !cuPrev[cu.id]) { cv.width = cv.clientWidth; cv.height = cv.clientHeight; ctx.clearRect(0, 0, cv.width, cv.height); ctx.fillStyle = '#888'; ctx.font = '15px Manrope,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Избери картинка', cv.width / 2, cv.height / 2); cuView = null; return; }
+  cuReg(cu);
+  try { const r = await DYKC.render(cv, { name: DYKC.clean($('cu-name').value) || 'Мария', tpl: cu.id, font: 'rubik', c1: '#ffffff', c2: '#c8102e' }); cuView = r.view; }
+  catch { say('Картинката не се зарежда.', 'err'); }
+}
+/* картинка → черен силует (прозрачен фон), изрязан по формата */
+function cuProcess(file, inv) {
+  return new Promise((ok, no) => {
+    const im = new Image(), u = URL.createObjectURL(file);
+    im.onload = () => {
+      URL.revokeObjectURL(u);
+      const k = Math.min(1, 700 / Math.max(im.naturalWidth || 700, im.naturalHeight || 700));
+      const W = Math.max(1, Math.round((im.naturalWidth || 700) * k)), H = Math.max(1, Math.round((im.naturalHeight || 700) * k));
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(im, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H), p = d.data; let tr = 0;
+      for (let i = 3; i < p.length; i += 4) if (p[i] < 200) tr++;
+      const useA = tr > W * H * .02;
+      let x0 = W, y0 = H, x1 = -1, y1 = -1;
+      for (let y = 0; y < H; y++) for (let xx = 0; xx < W; xx++) {
+        const i = (y * W + xx) * 4, lum = (p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11);
+        const a = useA ? p[i + 3] : (p[i + 3] < 128 ? 0 : (inv ? lum > 128 : lum < 128) ? 255 : 0);
+        p[i] = p[i + 1] = p[i + 2] = 0; p[i + 3] = a;
+        if (a > 127) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return no(new Error('В картинката не намерих форма. Пробвай отметката „светла на тъмен фон“.'));
+      x.putImageData(d, 0, 0);
+      const o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5;
+      o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height);
+      const url = o.toDataURL('image/png');
+      ok({ url, b64: url.split(',')[1], ar: Math.round(o.height / o.width * 1000) / 1000 });
+    };
+    im.onerror = () => { URL.revokeObjectURL(u); no(new Error('Не мога да отворя тази картинка.')); };
+    im.src = u;
+  });
+}
+let cuFile = null;
+async function cuLoadFile() {
+  if (!cuFile) return;
+  try { const r = await cuProcess(cuFile, $('cu-inv').checked); cuPrev[cu.id] = r.url; cu.b64 = r.b64; cu.ar = r.ar; $('cu-msg').textContent = ''; if (!cu.name) { cu.name = cuFile.name.replace(/\.[^.]+$/, '').slice(0, 24); $('cu-n').value = cu.name; } cuPaint(); }
+  catch (e) { $('cu-msg').textContent = e.message; }
+}
+document.querySelector('.kcu').addEventListener('toggle', e => { if (e.target.open) cuPaint(); });
+$('cu-file').addEventListener('change', e => { cuFile = e.target.files[0] || null; cuLoadFile(); });
+$('cu-inv').addEventListener('change', cuLoadFile);
+$('cu-n').addEventListener('input', e => { cu.name = e.target.value.trim(); });
+$('cu-name').addEventListener('input', () => cuPaint());
+$('cu-w').addEventListener('input', e => { cu.w = +e.target.value; cuPaint(); });
+$('cu-tw').addEventListener('input', e => { cu.tw = +e.target.value / 100; cuPaint(); });
+$('cu-mode').addEventListener('click', e => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  if (b.dataset.v === 'x') { cu.hx = cu.hy = null; cu.mode = 'h'; } else cu.mode = b.dataset.v;
+  document.querySelectorAll('#cu-mode button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  cuPaint();
+});
+$('cu-pv').addEventListener('click', e => {
+  if (!cuView) return;
+  const r = e.currentTarget.getBoundingClientRect(), H = cu.w * cu.ar;
+  const fx = Math.round(((e.clientX - r.left - cuView.ox) / cuView.s / cu.w + .5) * 1000) / 1000, fy = Math.round(((e.clientY - r.top - cuView.oy) / cuView.s / H + .5) * 1000) / 1000;
+  if (fx < -.2 || fx > 1.2 || fy < -.2 || fy > 1.2) return;
+  if (cu.mode === 'h') { cu.hx = fx; cu.hy = fy; document.querySelectorAll('#cu-mode button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v === 'h')); }
+  else { cu.tx = fx; cu.ty = fy; }
+  cuPaint();
+});
+$('cu-new').addEventListener('click', () => { cu = cuNew(); cuFile = null; $('cu-inv').checked = false; $('cu-msg').textContent = ''; cuForm(); });
+$('cu-list').addEventListener('click', e => {
+  const ed = e.target.closest('[data-cue]'), dl = e.target.closest('[data-cud]');
+  const L = ((data && data.namekey) || {}).custom || [];
+  if (ed) { const c = L.find(x => x.id === ed.dataset.cue); if (!c) return; cu = { ...c, mode: 't' }; cuFile = null; $('cu-inv').checked = false; cuForm(); $('cu-h').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  if (dl) {
+    const c = L.find(x => x.id === dl.dataset.cud); if (!c || !confirm(`Да изтрия ли шаблона „${c.name}“? Ако някой вече го е поръчал, ще видиш поръчката с обикновен шаблон.`)) return;
+    const nk = data.namekey; nk.custom = L.filter(x => x !== c);
+    ['tpls', 'tplsOff'].forEach(k => { if (Array.isArray(nk[k])) nk[k] = nk[k].filter(id => id !== c.id); });
+    run('Изтривам шаблона...', async () => { await saveData('Мой шаблон изтрит: ' + c.name); cuReg(); cuList(); loadKC(); if (cu && cu.id === c.id) { cu = cuNew(); cuForm(); } });
+  }
+});
+$('cu-save').addEventListener('click', () => {
+  cu.name = $('cu-n').value.trim();
+  if (!cu.name) { $('cu-msg').textContent = 'Напиши име на шаблона.'; $('cu-n').focus(); return; }
+  if (!cu.img && !cu.b64) { $('cu-msg').textContent = 'Избери картинка.'; return; }
+  run('Качвам шаблона...', async () => {
+    if (cu.b64) {
+      const path = 'images/kc/' + cu.id + '.png'; let sha;
+      try { sha = (await gh(path + '?ref=' + BRANCH)).sha; } catch (e) { if (e.status !== 404) throw e; }
+      await gh(path, { method: 'PUT', body: JSON.stringify({ message: 'Мой шаблон (картинка): ' + cu.name, content: cu.b64, branch: BRANCH, ...(sha ? { sha } : {}) }) });
+      cu.img = path; cu.v = Date.now(); delete cu.b64;
+    }
+    const e = { id: cu.id, name: cu.name, img: cu.img, v: cu.v, w: cu.w, ar: cu.ar, tx: cu.tx, ty: cu.ty, tw: cu.tw, th: cu.th, hx: cu.hx, hy: cu.hy };
+    data.namekey = data.namekey || {}; const L = data.namekey.custom = data.namekey.custom || [];
+    const i = L.findIndex(x => x.id === e.id); if (i >= 0) L[i] = e; else L.push(e);
+    await saveData('Мой шаблон: ' + cu.name);
+    cuReg(); cuList(); loadKC(); $('cu-msg').textContent = '✓ Запазен – появява се на сайта до 1–2 минути'; cuForm();
+  });
+});
+
+const kcL = { t: [], f: [] }, kcFL = {};
+function paintKcL() {
+  const row = (k, r, i, n) => `<div class="kcli${r.on ? '' : ' off'}"><label><input type="checkbox" data-l="${k}" data-i="${i}"${r.on ? ' checked' : ''}><span${k === 'f' ? ` data-fid="${r.x.id}"${kcFL[r.x.id] ? ` style="font:${r.x.w} 18px '${r.x.fam}'"` : ''}` : ''}>${esc(r.x.name)}</span>${r.x.hide ? '<small>(коли)</small>' : ''}</label><button type="button" class="sm" data-mv="${k}|${i}|-1" aria-label="Нагоре"${i ? '' : ' disabled'}>▲</button><button type="button" class="sm" data-mv="${k}|${i}|1" aria-label="Надолу"${i < n - 1 ? '' : ' disabled'}>▼</button></div>`;
+  $('kc-lt').innerHTML = kcL.t.map((r, i) => row('t', r, i, kcL.t.length)).join('');
+  $('kc-lf').innerHTML = kcL.f.map((r, i) => row('f', r, i, kcL.f.length)).join('');
+}
+document.querySelector('.kcls').addEventListener('change', e => { const c = e.target.closest('[data-l]'); if (!c) return; kcL[c.dataset.l][+c.dataset.i].on = c.checked; paintKcL(); $('kc-msg').textContent = 'Не е запазено – натисни „Запази“'; });
+document.querySelector('.kcls').addEventListener('click', e => {
+  const b = e.target.closest('[data-mv]'); if (!b) return;
+  const [k, i, d] = b.dataset.mv.split('|'), a = kcL[k], j = +i + +d;
+  if (j < 0 || j >= a.length) return;
+  [a[+i], a[j]] = [a[j], a[+i]]; paintKcL(); $('kc-msg').textContent = 'Не е запазено – натисни „Запази“';
+  const nb = document.querySelector(`[data-mv="${k}|${j}|${d}"]`); if (nb && !nb.disabled) nb.focus();
+});
 function loadKC() {
   const k = (data && data.namekey) || {};
   $('kc-on').checked = k.on !== false; $('kc-pr').value = k.price || '3'; $('kc-msg').textContent = '';
   if (!window.DYKC) return;
   const cl = ((data && data.colors) || []).filter(c => c.have).map(c => c.name);
   const opts = (arr, v) => arr.map(([id, t]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
-  $('kc-t').innerHTML = opts(DYKC.TPL.filter(t => !t.hide).map(t => [t.id, t.name]), $('kc-t').value || 'classic');
+  $('kc-t').innerHTML = opts(DYKC.TPL.map(t => [t.id, t.name]), $('kc-t').value || 'classic');
+  /* списъци: първо показаните по ред, после скритите */
+  const mk = (all, on, off) => { const sh = DYKC.shown(all, on, off); return sh.map(x => ({ x, on: true })).concat(all.filter(x => !sh.includes(x)).map(x => ({ x, on: false }))); };
+  kcL.t = mk(DYKC.TPL, k.tpls, k.tplsOff); kcL.f = mk(DYKC.FONTS, k.fonts, k.fontsOff);
+  paintKcL();
+  DYKC.FONTS.forEach(f => DYKC.ready(f.id).then(() => { kcFL[f.id] = 1; const e = document.querySelector(`#kc-lf [data-fid="${f.id}"]`); if (e) e.style.font = `${f.w} 18px "${f.fam}"`; }).catch(() => {}));
   $('kc-f').innerHTML = opts(DYKC.FONTS.map(f => [f.id, f.name]), $('kc-f').value || 'rubik');
   $('kc-b').innerHTML = opts(cl.map(c => [c, c]), $('kc-b').value || cl.find(c => /бял/i.test(c)) || cl[0]);
   $('kc-c').innerHTML = opts(cl.map(c => [c, c]), $('kc-c').value || cl.find(c => /черен/i.test(c)) || cl[1]);
@@ -784,7 +950,10 @@ $('kc-pv').closest('details').addEventListener('toggle', kcPrev);
 $('kc-dl').addEventListener('click', e => kcDownload(kcForm(), e.currentTarget));
 $('kc-save').addEventListener('click', () => {
   const on = $('kc-on').checked, price = $('kc-pr').value.replace(/[^\d.,]/g, '').replace(',', '.') || '3';
-  data.namekey = { on, price };
+  const T = kcL.t.filter(r => r.on), F = kcL.f.filter(r => r.on);
+  if (window.DYKC && (!T.length || !F.length)) { $('kc-msg').textContent = 'Остави поне 1 шаблон и 1 шрифт с отметка.'; return; }
+  data.namekey = Object.assign({}, data.namekey, { on, price });
+  if (window.DYKC && kcL.t.length) Object.assign(data.namekey, { tpls: T.map(r => r.x.id), tplsOff: kcL.t.filter(r => !r.on).map(r => r.x.id), fonts: F.map(r => r.x.id), fontsOff: kcL.f.filter(r => !r.on).map(r => r.x.id) });
   run('Запазвам...', async () => { await saveData(on ? 'Ключодържатели с име: ' + price + ' €' : 'Ключодържатели с име: скрити'); $('kc-msg').textContent = on ? '✓ Показва се на сайта до 1–2 минути' : '✓ Скрито от сайта'; });
 });
 

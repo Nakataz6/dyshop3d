@@ -117,6 +117,19 @@
         body: [halfEll(cx, -2, rx, 12, 24)],
         win: splitWin(halfEll(cx, -3.6, rx - 3.2, 9.2, 24), cx, .8) }; }
   };
+  /* собствени шаблони от DY Контрол: силует (PNG маска) + къде е надписът и дупката */
+  const IMGS = {};
+  let SRC = c => BASE + c.img + (c.v ? '?v=' + c.v : '');
+  function setCustom(list, src) {
+    if (src) SRC = src;
+    for (let i = TPL.length - 1; i >= 0; i--) if (TPL[i].custom) TPL.splice(i, 1);
+    (Array.isArray(list) ? list : []).forEach(c => { if (c && c.id && c.img) TPL.push({ id: c.id, name: c.name || 'Мой шаблон', g: 0, custom: c, hide: c.off ? 1 : 0 }); });
+  }
+  function loadImg(c) {
+    const u = SRC(c);
+    if (IMGS[u]) return IMGS[u];
+    return (IMGS[u] = new Promise((ok, no) => { const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => ok(im); im.onerror = () => { delete IMGS[u]; no(new Error('img')); }; im.src = u; }));
+  }
   const font = id => FONTS.find(f => f.id === id) || FONTS[0];
   const tpl = id => TPL.find(t => t.id === id) || TPL[0];
   const loading = {};
@@ -128,7 +141,7 @@
     return (loading[F.id] = Promise.all(faces.map(f => f.load().then(x => (document.fonts.add(x), x)))).catch(e => { delete loading[F.id]; throw e; }));
   }
   /* шаблони, които ползват и Rubik (буквата, BG лентата) */
-  const prep = o => Promise.all([ready(o.font), (o.tpl === 'plate' || o.tpl === 'initial') ? ready('rubik') : 0]);
+  const prep = o => { const c = tpl(o.tpl).custom; return Promise.all([ready(o.font), (o.tpl === 'plate' || o.tpl === 'initial') ? ready('rubik') : 0, c ? loadImg(c).then(im => { c._im = im; }) : 0]); };
   const clean = s => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, MAXLEN);
 
   /* ---- размери на надписа ---- */
@@ -225,7 +238,17 @@
     const F = font(o.font), name = clean(o.name) || 'Име', t = tpl(o.tpl).id;
     const m = measure(name, F);
     const L = { F, name, t, holes: [], shape: null, sx: Math.min(1.6, Math.max(.6, +o.sx || 1)), sy: Math.min(1.6, Math.max(.6, +o.sy || 1)), bold: Math.min(.6, Math.max(F.mb || 0, +o.bold || 0)) };   // тънките шрифтове – малко удебелени, да се печатат здраво
-    if (t === 'initial') {
+    const CU = tpl(o.tpl).custom;
+    if (CU && CU._im) {
+      const W = Math.min(120, Math.max(20, +CU.w || 50)), H = W * (+CU.ar || 1), th = Math.min(14, Math.max(5, (+CU.th || .3) * H));
+      L.cimg = CU._im; L.cw = W; L.ch = H;
+      L.text = textAt(m, fit(m, (+CU.tw || .7) * W, th, 14), ((+CU.tx || .5) - .5) * W, ((CU.ty ?? .5) - .5) * H);
+      if (CU.hx != null && CU.hy != null) {
+        L.tab = { x: (CU.hx - .5) * W, y: (CU.hy - .5) * H, r: TAB_R };
+        L.holes.push({ x: L.tab.x, y: L.tab.y, r: HOLE_R });
+      }
+      L.box = [-W / 2, -H / 2, W / 2, H / 2];
+    } else if (t === 'initial') {
       /* голяма първа буква (Rubik) + името отгоре върху нея */
       const ch = (name.replace(/[^\p{L}\p{N}]/gu, '')[0] || 'A').toLocaleUpperCase('bg'), LF = FONTS[0];
       const mL = measure(ch, LF), ls = fit(mL, 46, 40, 400), LT = textAt(mL, ls, 0, 0);
@@ -459,6 +482,12 @@
   }
   function fontCss(L, s) { return `${L.F.w} ${L.text.size * s}px "${L.F.fam}"`; }
   /* основа – запълва с текущия fillStyle */
+  /* силуетът, оцветен в текущия цвят */
+  function tint(im, col) {
+    const c = document.createElement('canvas'); c.width = im.naturalWidth || im.width; c.height = im.naturalHeight || im.height;
+    const x = c.getContext('2d'); x.drawImage(im, 0, 0); x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
   const holesOut = (ctx, L, s, e) => { ctx.globalCompositeOperation = 'destination-out'; L.holes.forEach(h => { ctx.beginPath(); ctx.arc(h.x * L.sx * s, h.y * L.sy * s, (h.r + e) * s, 0, Math.PI * 2); ctx.fill(); }); };
   function drawBase(ctx, L, s, part) {
     if (L.flex) { ctx.save(); flexDraw(ctx, L, s, part || 'view'); holesOut(ctx, L, s, 0); ctx.restore(); return; }
@@ -480,7 +509,8 @@
       ctx.strokeText(L.name, L.text.x * s, L.text.y * s); ctx.fillText(L.name, L.text.x * s, L.text.y * s);
       if (L.bar) { ctx.beginPath(); ctx.roundRect((L.bar.x) * s, L.bar.y * s, L.bar.w * s, L.bar.h * s, L.bar.h / 2 * s); ctx.fill(); ctx.fillRect(L.tab.x * s, L.bar.y * s, (L.bar.x - L.tab.x + 2) * s, L.bar.h * s); }
       else ctx.fillRect((L.tab.x) * s, -2.6 * s, (L.text.x - L.tab.x + 1) * s, 5.2 * s);
-    } else shapePath(ctx, L.shape, s), ctx.fill();
+    } else if (L.cimg) ctx.drawImage(tint(L.cimg, ctx.fillStyle), -L.cw / 2 * s, -L.ch / 2 * s, L.cw * s, L.ch * s);
+    else shapePath(ctx, L.shape, s), ctx.fill();
     if (L.shape && L.shape.k === 'sil') {   // процеп около гумата (калник)
       const G = L.shape.g, w = L.shape.w; ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineCap = 'butt'; ctx.lineWidth = .9 * s;
       (G.wx || [-(w / 2 - 10), w / 2 - 10]).forEach(x => { ctx.beginPath(); ctx.arc(x * s, 10 * s, (G.wr + .85) * s, Math.PI + .4, Math.PI * 2 - .4); ctx.stroke(); });
@@ -621,7 +651,7 @@
       };
       rim('#ffffff', .55, .55, .55); rim('#000000', -.5, -.5, .3);
     }
-    return { w: Math.round((b[2] - b[0]) * 10) / 10, h: Math.round((b[3] - b[1]) * 10) / 10 };
+    return { w: Math.round((b[2] - b[0]) * 10) / 10, h: Math.round((b[3] - b[1]) * 10) / 10, view: { s: s / dpr, ox: ox / dpr, oy: oy / dpr } };
   }
 
   /* ---- STL: маска → контури (marching squares) → earcut → екструзия ---- */
@@ -905,6 +935,14 @@
       stop() { spin = false; }
     };
   }
+  /* кои шаблони/шрифтове се показват и в какъв ред (от DY Контрол): on = показани по ред, off = скрити; новите се добавят сами */
+  function shown(all, on, off) {
+    const def = all.filter(x => !x.hide);
+    if (!Array.isArray(on)) return def;
+    const r = on.map(id => all.find(x => x.id === id)).filter(Boolean);
+    def.forEach(x => { if (!on.includes(x.id) && !(off || []).includes(x.id)) r.push(x); });
+    return r.length ? r : def;
+  }
   const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
-  window.DYKC = { FONTS, TPL, MAXLEN, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
+  window.DYKC = { FONTS, TPL, MAXLEN, shown, setCustom, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
 })();
