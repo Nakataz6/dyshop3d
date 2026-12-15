@@ -473,7 +473,7 @@ function stlPhoto(parts) {
     const im = v.snap();
     return new Promise(ok => { const i = new Image(); i.onload = () => {
       const o = document.createElement('canvas'); o.width = o.height = 1000; const x = o.getContext('2d');
-      x.fillStyle = '#efe9df'; x.fillRect(0, 0, 1000, 1000); x.drawImage(i, 0, 0, 1000, 1000);
+      const g = x.createRadialGradient(500, 430, 0, 500, 430, 760); g.addColorStop(0, '#686c72'); g.addColorStop(1, '#222327'); x.fillStyle = g; x.fillRect(0, 0, 1000, 1000); x.drawImage(i, 0, 0, 1000, 1000);
       const url = o.toDataURL('image/jpeg', .88); hold.remove(); ok({ url, b64: url.split(',')[1], auto: true }); }; i.src = im; });
   } catch { hold.remove(); return null; }
 }
