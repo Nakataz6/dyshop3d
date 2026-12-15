@@ -62,6 +62,12 @@ button:disabled{opacity:.5;cursor:default}
 .it{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:16px;padding:10px}
 .it img,.it .ph{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--line)}
 .it .t b{display:block}.it .t span{color:var(--mute);font-size:14px}
+.nwt{border:2px dashed var(--line);background:none;color:var(--mute);border-radius:99px;padding:4px 12px;font:800 13px/1.2 inherit;cursor:pointer;min-height:34px}
+.nwt[aria-pressed=true]{border:2px solid transparent;background:linear-gradient(135deg,#ff3d6e,#ff9a3d);color:#fff;box-shadow:0 3px 12px #ff3d6e55}
+.nwt.ch{outline:3px solid #ffd77a;outline-offset:2px}
+.nwbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.nwbar .msg{flex:1 1 100%;color:var(--mute);font-size:14px}
+.it.isnew{border-color:#ff6d5a88}
 .it .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:560px){.it{grid-template-columns:64px minmax(0,1fr)}.it img,.it .ph{width:64px;height:64px}.it .acts{grid-column:1/-1;justify-content:flex-start}}
 .rows{display:grid;gap:10px}
@@ -211,6 +217,13 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
       </div>
       <div class="card">
         <h2>На сайта</h2>
+        <div class="nwbar" id="nwbar">
+          <span class="msg">Натисни <b>NEW</b> до артикул, за да пуснеш или махнеш етикета. Маркирай колкото искаш, после „Запази“.</span>
+          <button class="sm ghost" type="button" id="nw-all">Всички NEW</button>
+          <button class="sm ghost" type="button" id="nw-none">Махни NEW от всички</button>
+          <button class="sm go" type="button" id="nw-save" hidden>Запази NEW</button>
+          <button class="sm ghost" type="button" id="nw-undo" hidden>Откажи</button>
+        </div>
         <div class="items" id="ilist"></div>
       </div>
     </div>
@@ -440,13 +453,23 @@ const drop = $('drop');
 ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, () => drop.classList.remove('over')));
 
 /* ---------- изделия ---------- */
+/* етикет NEW – маркираш, после „Запази“ (една промяна в data.json) */
+let nwPend = Object.create(null);
+const isNew = it => it.id in nwPend ? nwPend[it.id] : !!it.new;
+function nwSet(it, v) { if (!!it.new === v) delete nwPend[it.id]; else nwPend[it.id] = v; }
+function nwBar() {
+  const n = Object.keys(nwPend).length;
+  $('nw-save').hidden = $('nw-undo').hidden = !n;
+  $('nw-save').textContent = n ? `Запази NEW (${n} ${n === 1 ? 'промяна' : 'промени'})` : 'Запази NEW';
+}
 const imgSrc = it => previews[it.id] || (it.img ? it.img + '?v=' + (it.v || 0) : '');
 function renderItems() {
   $('ilist').innerHTML = data.items.length ? data.items.map((it, k) => `
-    <div class="it">
+    <div class="it${isNew(it) ? ' isnew' : ''}">
       ${it.img ? `<img src="${esc(imgSrc(it))}" alt="">` : '<div class="ph"></div>'}
-      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}${it.buy === false ? ' · без кошница' : ''}${it.new ? ' · NEW' : ''}${it.stl ? ' · 🧊 3D' : ''}</span>${it.stl ? `<span style="display:flex;gap:6px;flex-wrap:wrap">${it.stl.map((p, i) => `<a href="${esc(p)}?v=${+it.sv || 0}" download="${esc((it.title || 'model').replace(/[^\p{L}\p{N}]+/gu, '-'))}-${i + 1}.stl" style="font-size:13px;font-weight:700">⬇ STL ${it.stl.length > 1 ? i + 1 : ''}</a>`).join('')}</span>` : ''}</div>
+      <div class="t"><b>${esc(it.title)}</b><span>${esc([it.details, it.price].filter(Boolean).join(' · '))}${it.buy === false ? ' · без кошница' : ''}${it.stl ? ' · 🧊 3D' : ''}</span>${it.stl ? `<span style="display:flex;gap:6px;flex-wrap:wrap">${it.stl.map((p, i) => `<a href="${esc(p)}?v=${+it.sv || 0}" download="${esc((it.title || 'model').replace(/[^\p{L}\p{N}]+/gu, '-'))}-${i + 1}.stl" style="font-size:13px;font-weight:700">⬇ STL ${it.stl.length > 1 ? i + 1 : ''}</a>`).join('')}</span>` : ''}</div>
       <div class="acts">
+        <button class="nwt${it.id in nwPend ? ' ch' : ''}" type="button" data-a="nw" data-k="${k}" aria-pressed="${isNew(it)}" aria-label="Етикет NEW за ${esc(it.title)}">${isNew(it) ? '✓ NEW' : '+ NEW'}</button>
         <button class="sm ghost" data-a="up" data-k="${k}" aria-label="Нагоре" ${k ? '' : 'disabled'}>↑</button>
         <button class="sm ghost" data-a="down" data-k="${k}" aria-label="Надолу" ${k < data.items.length - 1 ? '' : 'disabled'}>↓</button>
         <button class="sm ghost" data-a="edit" data-k="${k}">Промени</button>
@@ -545,9 +568,22 @@ $('save-item').addEventListener('click', () => {
   });
 });
 
+$('nw-all').addEventListener('click', () => { data.items.forEach(it => nwSet(it, true)); renderItems(); nwBar(); });
+$('nw-none').addEventListener('click', () => { data.items.forEach(it => nwSet(it, false)); renderItems(); nwBar(); });
+$('nw-undo').addEventListener('click', () => { nwPend = Object.create(null); renderItems(); nwBar(); });
+$('nw-save').addEventListener('click', () => {
+  const ch = Object.entries(nwPend); if (!ch.length) return;
+  run('Запазвам NEW...', async () => {
+    for (const [id, v] of ch) { const it = data.items.find(x => x.id === id); if (!it) continue; if (v) it.new = true; else delete it.new; }
+    const on = ch.filter(c => c[1]).length;
+    await saveData(`NEW: ${on} пуснати, ${ch.length - on} махнати`);
+    nwPend = Object.create(null); renderItems(); nwBar();
+  }, 'NEW етикетите са запазени ✓ Сайтът се обновява до минута.');
+});
 $('ilist').addEventListener('click', e => {
   const b = e.target.closest('button[data-a]'); if (!b) return;
   const k = +b.dataset.k, it = data.items[k];
+  if (b.dataset.a === 'nw') { nwSet(it, !isNew(it)); renderItems(); nwBar(); return; }
   if (b.dataset.a === 'edit') {
     editing = it.id; photo = null;
     $('i-title').value = it.title || ''; $('i-details').value = it.details || ''; $('i-price').value = it.price || ''; $('i-desc').value = it.desc || ''; $('i-buy').checked = it.buy !== false; $('i-new').checked = !!it.new; $('i-cat').value = it.cat || '';
