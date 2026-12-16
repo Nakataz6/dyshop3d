@@ -26,8 +26,8 @@ label.l{font-size:14px;color:var(--m)}.pick{font-size:19px;padding:22px}.pick in
   <div class="msg" id="cm"></div><button id="save">Запази и провери</button></div>
 <div class="hide" id="app">
   <div class="card"><div class="st" id="st"><i></i><span id="stt">Проверявам…</span></div></div>
-  <div class="card"><label class="pick">📷 Избери снимки и видеа<input type="file" id="f" multiple accept="image/*,video/*"></label>
-  <div class="tot"><span id="tl">Снимки до 45 MB, кратки видеа</span><span id="tr"></span></div></div>
+  <div class="card"><label class="pick">📷 Избери снимки<input type="file" id="f" multiple accept="image/*"></label>
+  <div class="tot"><span id="tl">Само снимки (до 45 MB всяка)</span><span id="tr"></span></div></div>
   <div class="card hide" id="qc"><b>Изпращане</b><div id="q"></div></div>
   <p class="sub" style="font-size:13px">☁ = качена, чака лаптопа · 💻 = вече е на диска на лаптопа (и е изтрита от GitHub).<br>Съвет: в Галерията избери снимки → „Сподели“ → <b>DY Снимки</b>. Лаптопът ги сваля сам, щом е включен.</p>
 </div>
@@ -76,6 +76,7 @@ function add(files) {
     row.innerHTML = '<span class="n"></span><span class="s">чака</span><div class="bar"><i></i></div>'; row.querySelector('.n').textContent = f.name;
     $('q').prepend(row);
     if (sent[key(f)]) { row.classList.add('ok'); row.querySelector('.s').textContent = '✓ вече е пратена'; row.querySelector('i').style.width = '100%'; continue; }
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|heic|heif|webp|gif|dng|bmp|tiff?)$/i.test(f.name)) { row.classList.add('err'); row.querySelector('.s').textContent = 'не е снимка – пропусната'; continue; }
     if (f.size > MAX) { row.classList.add('err'); row.querySelector('.s').textContent = 'над 45 MB – GitHub не го приема'; continue; }
     queue.push({ f, row }); total += f.size;
   }
