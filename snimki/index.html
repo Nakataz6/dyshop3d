@@ -33,6 +33,7 @@ label.l{font-size:14px;color:var(--m)}.pick{font-size:19px;padding:22px}.pick in
 </div>
 </main><script>
 const $ = id => document.getElementById(id);
+const APP = window.DYSnimki;     // в приложението за Android
 const API = localStorage.getItem('dys_api') || 'https://api.github.com';
 const MAX = 45 * 1048576;
 const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0) + ' MB';
@@ -41,7 +42,7 @@ const key = f => f.name + '|' + f.size + '|' + f.lastModified;
 let S = JSON.parse(localStorage.getItem('dys_cfg') || 'null'), queue = [], busy = false, done = 0, total = 0;
 const okRepo = r => /^[\w.-]+\/[\w.-]+$/.test(r);
 const gh = (path, o = {}) => fetch(API + '/repos/' + S.repo + path, { ...o, headers: { Authorization: 'Bearer ' + S.tok, Accept: 'application/vnd.github+json', ...(o.headers || {}) } });
-function view() { const has = !!S; $('cfg').classList.toggle('hide', has); $('app').classList.toggle('hide', !has); $('set').classList.toggle('hide', !has); if (has) status(); }
+function view() { const has = !!S; $('cfg').classList.toggle('hide', has); $('app').classList.toggle('hide', !has); $('set').classList.toggle('hide', !has); if (has) { status(); window.dyShared && dyShared(); } }
 $('set').onclick = () => { $('repo').value = S.repo; $('tok').value = ''; $('cfg').classList.remove('hide'); $('app').classList.add('hide'); };
 $('save').onclick = async () => {
   const repo = $('repo').value.trim(), tok = $('tok').value.trim() || (S && S.tok) || '';
@@ -75,6 +76,7 @@ function add(files) {
     const row = document.createElement('div'); row.className = 'row';
     row.innerHTML = '<span class="n"></span><span class="s">чака</span><div class="bar"><i></i></div>'; row.querySelector('.n').textContent = f.name;
     $('q').prepend(row);
+    if (f.bad) { row.classList.add('err'); row.querySelector('.s').textContent = 'не мога да прочета файла'; continue; }
     if (sent[key(f)]) { row.classList.add('ok'); row.querySelector('.s').textContent = '✓ вече е пратена'; row.querySelector('i').style.width = '100%'; continue; }
     if (f.size > MAX) { row.classList.add('err'); row.querySelector('.s').textContent = 'над 45 MB – GitHub не го приема'; continue; }
     queue.push({ f, row }); total += f.size;
@@ -110,9 +112,9 @@ async function up({ f, row }) {
   row.classList.add('err'); s.textContent = 'няма връзка – избери я пак по-късно';
 }
 async function run() {
-  if (busy) return; busy = true;
+  if (busy) return; busy = true; APP && APP.busy(true);
   while (queue.length) { $('tl').textContent = `Остават ${queue.length}`; $('tr').textContent = mb(done) + ' / ' + mb(total); if (await up(queue.shift()) === 401) { queue = []; break; } }
-  busy = false; $('tl').textContent = 'Готово ✓'; $('tr').textContent = mb(done); status();
+  busy = false; APP && APP.busy(false); $('tl').textContent = 'Готово ✓'; $('tr').textContent = mb(done); status();
 }
 /* следим кога лаптопът е свалил всяка снимка (изчезва от GitHub) */
 let wait = [], wt = 0, wbusy = 0;
@@ -142,6 +144,23 @@ async function shared() {
   for (const k of ks) { const r = await c.match(k); const b = await r.blob(); files.push(new File([b], decodeURIComponent(r.headers.get('X-Name') || 'snimka.jpg'), { type: b.type, lastModified: +r.headers.get('X-Mod') || Date.now() })); await c.delete(k); }
   history.replaceState(null, '', './'); add(files);
 }
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+/* приложението за Android дава избраните/споделените файлове оттук */
+let tk = false;
+async function dyShared() {
+  if (!APP || !S || tk) return; tk = true;
+  try {
+    let L; try { L = JSON.parse(APP.take()); } catch { L = []; }
+    const files = [];
+    for (const x of L) {
+      try { const r = await fetch('./__dy/' + x.i, { cache: 'no-store' }); if (!r.ok) throw 0; const b = await r.blob();
+        files.push(new File([b], x.name, { type: x.type || b.type, lastModified: x.mod || Date.now() })); }
+      catch { files.push(Object.assign(new File([], x.name), { bad: 1 })); }
+      APP.done(x.i);
+    }
+    if (files.length) add(files);
+  } finally { tk = false; }
+}
+window.dyShared = dyShared;
+if (!APP && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
 view(); shared();
 </script></body></html>
