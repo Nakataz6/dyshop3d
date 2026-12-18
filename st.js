@@ -6,7 +6,6 @@
   /* размери в мм */
   const H = 16, T = 5, TOP = 1.2, OUT = 4, D = H, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
   const MT = 1, FS = 13, BACK = 6, M = 8, G = 8, BEDMAX = 248;      // основа: височина, вграден надпис, предна ивица, отзад, краища, между частите
-  const TV = 62;                                                     // плочка: ширина и видима височина
   const CAPS = [34, 30, 26, 22];
   const EMB = [
     { id: 'none', name: 'Без плочка', ic: '✕' },
@@ -31,6 +30,7 @@
     const e = emb(o.emb), tile = e.id !== 'none';
     const m = K().geo.measure(name, F);                 // при 100px
     const TW = Math.min(90, Math.max(50, Math.round(+o.tw || 60)));   // ширина на плочката (регулира се)
+    const TV = Math.min(100, Math.max(45, Math.round(+o.th || 62)));  // видима височина на плочката (регулира се)
     const maxPW = BEDMAX - 2 * M - (tile ? TW + G : 0);
     let k = 0;
     for (const cap of CAPS) { k = cap / Math.max(m.a, 1); if ((m.l + m.r) * k + 2 * OUT <= maxPW) break; }
@@ -43,16 +43,17 @@
     const BL = M + (tile ? TW + G : 0) + PW + M, BD = BACK + SW + 3 + FS;
     const sv0 = BACK;                                    // процепите (отзад напред)
     const px0 = M + (tile ? TW + G : 0);                 // табелата започва тук (по дължина)
-    const B = { BL, BD, sv0, slots: [[px0 + P.bar[0] - .3, P.bar[2] + px0 + .3]], motto, mu: [M, 2.5, BL - M, H - 2.5] };          // надписът е на предната стена (отгоре надолу)
+    const XB = tile ? Math.round(Math.max(0, (TV - 50) * .32 + (TW - 60) * .12)) : 0;   // по-голяма плочка → по-дълбока опора отзад
+    const B = { BL, BD, XB, XL: M + TW + G / 2, sv0, slots: [[px0 + P.bar[0] - .3, P.bar[2] + px0 + .3]], motto, mu: [M, 2.5, BL - M, H - 2.5] };          // надписът е на предната стена (отгоре надолу)
     let Tl = null;
     if (tile) {                                         // плочка: 3 звездички отгоре, емблема, надпис отдолу
       const tt = clean(o.tt, 10), x = String(o.x || ''), st3 = x.includes('s'), ring = x.includes('r');
       const top = st3 ? 17 : 4, bot = tt ? TV - 17 : TV - 4;
-      let s = Math.min(42, bot - top, TW - 14); if (ring) s = Math.min(s, bot - top - 7, TW - 20);
+      let s = Math.min(Math.max(42, Math.min(TW, TV) * .72), bot - top, TW - 14); if (ring) s = Math.min(s, bot - top - 7, TW - 20);
       Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10' };
     }
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
-    return { o, F, P, B, Tl, tile, TW };
+    return { o, F, P, B, Tl, tile, TW, TV };
   }
 
   /* ---- рисуване (мм; canvas е мащабиран) ---- */
@@ -73,7 +74,7 @@
   function star(c, cx, cy, R, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; c.lineTo(cx + rr * Math.cos(q), cy + rr * Math.sin(q)); } c.closePath(); }
   function ngon(c, cx, cy, r, n, rot) { c.beginPath(); for (let i = 0; i < n; i++) { const q = rot + i * 2 * Math.PI / n; c.lineTo(cx + r * Math.cos(q), cy + r * Math.sin(q)); } c.closePath(); }
   function tileTop(c, L) {
-    const Tl = L.Tl, TW = L.TW;
+    const Tl = L.Tl, TW = L.TW, TV = L.TV;
     c.save(); embDraw(c, L); c.restore();
     if (Tl.ring) { c.lineWidth = 1.8; c.beginPath(); c.arc(Tl.cx, Tl.cy, Tl.s / 2 + 3.2, 0, Math.PI * 2); c.stroke(); }
     if (Tl.st3) [[TW / 2 - TW / 4, 10.5, 4.2], [TW / 2, 9, 5.2], [TW / 2 + TW / 4, 10.5, 4.2]].forEach(([x, y, r]) => { star(c, x, y, r, r * .45); c.fill(); });
@@ -132,6 +133,7 @@
   function baseBody(c, L) {                 // основата с процепите
     const B = L.B;
     rrect(c, 0, 0, B.BL, B.BD, 5); c.fill();
+    if (B.XB) { rrect(c, 0, -B.XB, B.XL, B.BD, 5); c.fill(); c.fillRect(B.XL - 6, -.01, 6, 6); }   // опората на плочката – назад
     c.save(); c.globalCompositeOperation = 'destination-out';
     B.slots.forEach(([u0, u1]) => c.fillRect(u0, B.sv0, u1 - u0, SW));
     c.restore();
@@ -162,7 +164,7 @@
     const plate = { body: ext(pb, c => plateBody(c, L), 0, T, null, 1), top: ext(pb, c => plateTop(c, L), T, T + TOP) };
     let tile = null;
     if (L.tile) { const TW = L.TW, tb = [-1, -1, TW + 1, L.Tl.PH + 1]; tile = { body: ext(tb, c => tileBody(c, L), 0, T), top: ext(tb, c => tileTop(c, L), T, T + TOP) }; }
-    const bb = [-1, -1, B.BL + 1, B.BD + 1];
+    const bb = [-1, -1 - B.XB, B.BL + 1, B.BD + 1];
     const front = B.motto ? ext([-1, -1, B.BL + 1, H + 1], c => mottoText(c, L), 0, MT).map(t => t.map(v => [v[0], -B.BD - v[2], H + v[1]])) : [];
     const base = { body: ext(bb, c => baseBody(c, L), 0, H), top: front };   // изпъкнал 1 мм на предната стена
     return { plate, tile, base };
@@ -178,7 +180,7 @@
     add(out.base, p.plate.body, pf); add(out.text, p.plate.top, pf);
     if (p.tile) { const tf = stand(M, L.Tl.PH); add(out.base, p.tile.body, tf); add(out.text, p.tile.top, tf); }
     const hMax = H - D + Math.max(L.P.PH, L.tile ? L.Tl.PH : 0);
-    return { ...out, box: [0, -hMax, B.BL, 0], zt: B.BD, bz: B.BD, w: B.BL, h: hMax, d: B.BD };
+    return { ...out, box: [0, -hMax, B.BL, 0], zt: B.BD - B.XB, bz: B.BD + B.XB, w: B.BL, h: hMax, d: B.BD + B.XB };
   }
   async function mesh(o) {
     if (!window.earcut) throw new Error('earcut');
@@ -203,7 +205,7 @@
     await ready(o);
     const L = layout(o), B = L.B, dpr = Math.min(2, window.devicePixelRatio || 1);
     const cw = cv.clientWidth || 160, ch = cv.clientHeight || 90; cv.width = cw * dpr; cv.height = ch * dpr;
-    const hTot = H + Math.max(L.P.eb, L.tile ? TV : 0), s = Math.min((cv.width - 8 * dpr) / B.BL, (cv.height - 8 * dpr) / hTot);
+    const TV = L.TV, hTot = H + Math.max(L.P.eb, L.tile ? TV : 0), s = Math.min((cv.width - 8 * dpr) / B.BL, (cv.height - 8 * dpr) / hTot);
     const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height);
     const c1 = o.c1 || '#c8102e', c2 = o.c2 || '#ffffff', ox = (cv.width - B.BL * s) / 2, oy = (cv.height + hTot * s) / 2;
     const lay = (fn, col, x, y) => {             // рисува част в мм с горен ляв ъгъл (x, y от горе на основата нагоре)
@@ -217,7 +219,7 @@
     lay(g => { rrect(g, 0, 0, B.BL, H, 2.5); g.fill(); }, c1, 0, H);
     lay(g => { g.globalAlpha = .18; g.fillStyle = '#000'; g.fillRect(0, H * .55, B.BL, H * .45); }, '#000', 0, H);
     if (B.motto) lay(g => mottoText(g, L), c2, 0, H);
-    return { w: B.BL, h: H - D + Math.max(L.P.PH, L.tile ? L.Tl.PH : 0), d: B.BD };
+    return { w: B.BL, h: H - D + Math.max(L.P.PH, L.tile ? L.Tl.PH : 0), d: B.BD + B.XB };
   }
 
   const XTRA = [{ id: 's', name: '3 звездички отгоре', ic: '⋆⋆⋆' }, { id: 'r', name: 'Кръг около емблемата', ic: '◯' }];
