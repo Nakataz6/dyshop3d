@@ -6,7 +6,7 @@
   /* размери в мм */
   const H = 16, T = 5, TOP = 1.2, OUT = 4, D = H, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
   const MT = 1, FS = 13, BACK = 6, M = 8, G = 8, BEDMAX = 248;      // основа: височина, вграден надпис, предна ивица, отзад, краища, между частите
-  const TW = 60, TV = 62;                                                     // плочка: ширина и видима височина
+  const TV = 62;                                                     // плочка: ширина и видима височина
   const CAPS = [34, 30, 26, 22];
   const EMB = [
     { id: 'none', name: 'Без плочка', ic: '✕' },
@@ -30,6 +30,7 @@
     const motto = clean(o.motto, MAXM);
     const e = emb(o.emb), tile = e.id !== 'none';
     const m = K().geo.measure(name, F);                 // при 100px
+    const TW = Math.min(90, Math.max(50, Math.round(+o.tw || 60)));   // ширина на плочката (регулира се)
     const maxPW = BEDMAX - 2 * M - (tile ? TW + G : 0);
     let k = 0;
     for (const cap of CAPS) { k = cap / Math.max(m.a, 1); if ((m.l + m.r) * k + 2 * OUT <= maxPW) break; }
@@ -51,7 +52,7 @@
       Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10' };
     }
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
-    return { o, F, P, B, Tl, tile };
+    return { o, F, P, B, Tl, tile, TW };
   }
 
   /* ---- рисуване (мм; canvas е мащабиран) ---- */
@@ -68,14 +69,14 @@
     const [x0, y0, x1, y1] = P.bar; rrect(c, x0, y0, x1, y1, 3, true); c.fill();
   }
   function plateTop(c, L) { nameText(c, L); c.fillText(L.P.name, L.P.x, L.P.vb); }
-  function tileBody(c, L) { rrect(c, 0, 0, TW, L.Tl.PH, 7, true); c.fill(); }
+  function tileBody(c, L) { const TW = L.TW; rrect(c, 0, 0, TW, L.Tl.PH, 7, true); c.fill(); }
   function star(c, cx, cy, R, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; c.lineTo(cx + rr * Math.cos(q), cy + rr * Math.sin(q)); } c.closePath(); }
   function ngon(c, cx, cy, r, n, rot) { c.beginPath(); for (let i = 0; i < n; i++) { const q = rot + i * 2 * Math.PI / n; c.lineTo(cx + r * Math.cos(q), cy + r * Math.sin(q)); } c.closePath(); }
   function tileTop(c, L) {
-    const Tl = L.Tl;
+    const Tl = L.Tl, TW = L.TW;
     c.save(); embDraw(c, L); c.restore();
     if (Tl.ring) { c.lineWidth = 1.8; c.beginPath(); c.arc(Tl.cx, Tl.cy, Tl.s / 2 + 3.2, 0, Math.PI * 2); c.stroke(); }
-    if (Tl.st3) [[TW / 2 - 15, 10.5, 4.2], [TW / 2, 9, 5.2], [TW / 2 + 15, 10.5, 4.2]].forEach(([x, y, r]) => { star(c, x, y, r, r * .45); c.fill(); });
+    if (Tl.st3) [[TW / 2 - TW / 4, 10.5, 4.2], [TW / 2, 9, 5.2], [TW / 2 + TW / 4, 10.5, 4.2]].forEach(([x, y, r]) => { star(c, x, y, r, r * .45); c.fill(); });
     if (Tl.tt) {
       const m = K().geo.measure(Tl.tt, L.F), y0 = TV - 15, y1 = TV - 4;
       const k = Math.min((y1 - y0) / Math.max(m.a + Math.max(0, m.d), 1), (TW - 9) / Math.max(m.l + m.r, 1));
@@ -160,7 +161,7 @@
     const P = L.P, B = L.B, pb = [-1, -1, P.PW + 1, P.PH + 1];
     const plate = { body: ext(pb, c => plateBody(c, L), 0, T, null, 1), top: ext(pb, c => plateTop(c, L), T, T + TOP) };
     let tile = null;
-    if (L.tile) { const tb = [-1, -1, TW + 1, L.Tl.PH + 1]; tile = { body: ext(tb, c => tileBody(c, L), 0, T), top: ext(tb, c => tileTop(c, L), T, T + TOP) }; }
+    if (L.tile) { const TW = L.TW, tb = [-1, -1, TW + 1, L.Tl.PH + 1]; tile = { body: ext(tb, c => tileBody(c, L), 0, T), top: ext(tb, c => tileTop(c, L), T, T + TOP) }; }
     const bb = [-1, -1, B.BL + 1, B.BD + 1];
     const front = B.motto ? ext([-1, -1, B.BL + 1, H + 1], c => mottoText(c, L), 0, MT).map(t => t.map(v => [v[0], -B.BD - v[2], H + v[1]])) : [];
     const base = { body: ext(bb, c => baseBody(c, L), 0, H), top: front };   // изпъкнал 1 мм на предната стена
@@ -212,7 +213,7 @@
     const px = B.slots[B.slots.length - 1][0] + .3 - L.P.bar[0];
     lay(g => { g.beginPath(); g.rect(0, 0, px + L.P.PW, L.P.eb); g.clip(); plateBody(g, L); }, c1, px, H + L.P.eb);
     lay(g => plateTop(g, L), c2, px, H + L.P.eb);
-    if (L.tile) { lay(g => { g.beginPath(); g.rect(0, 0, TW, TV); g.clip(); tileBody(g, L); }, c1, M, H + TV); lay(g => tileTop(g, L), c2, M, H + TV); }
+    if (L.tile) { const TW = L.TW; lay(g => { g.beginPath(); g.rect(0, 0, TW, TV); g.clip(); tileBody(g, L); }, c1, M, H + TV); lay(g => tileTop(g, L), c2, M, H + TV); }
     lay(g => { rrect(g, 0, 0, B.BL, H, 2.5); g.fill(); }, c1, 0, H);
     lay(g => { g.globalAlpha = .18; g.fillStyle = '#000'; g.fillRect(0, H * .55, B.BL, H * .45); }, '#000', 0, H);
     if (B.motto) lay(g => mottoText(g, L), c2, 0, H);

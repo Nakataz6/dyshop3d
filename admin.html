@@ -328,6 +328,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
             <label>Надпис на основата<input id="sd-m" maxlength="40" placeholder="по желание"></label>
             <label>Плочка<select id="sd-e"></select></label>
             <label>Номер (за „Номер“)<input id="sd-u" inputmode="numeric" maxlength="3" placeholder="10" style="max-width:140px"></label>
+            <label>Ширина на плочката (50–90 мм)<input id="sd-w" type="number" min="50" max="90" step="5" value="60" style="max-width:140px"></label>
             <label>Надпис под емблемата<input id="sd-t" maxlength="10" placeholder="по желание"></label>
             <label>Добави към плочката<select id="sd-x"><option value="">нищо</option><option value="s">3 звездички отгоре</option><option value="r">кръг около емблемата</option><option value="sr">звездички + кръг</option></select></label>
             <label>Шрифт<select id="sd-f"></select></label>
@@ -366,7 +367,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 
 <script src="lib/earcut.min.js"></script>
 <script src="kc.js?v=st1"></script>
-<script src="st.js?v=3"></script>
+<script src="st.js?v=4"></script>
 <script>
 {
 const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -918,8 +919,8 @@ async function kcFiles(k, pre) {
 }
 /* ---------- стойки с име ---------- */
 const SD_FONTS = ['russo', 'rubik', 'dela', 'unbounded', 'montalt', 'comfortaa', 'lobster'];
-const sdOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, tt: s.t, x: s.x, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
-const sdDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.m ? `, надпис „${s.m}“` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
+const sdOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, tt: s.t, x: s.x, tw: +s.w || 60, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
+const sdDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && (+s.w || 60) !== 60 ? `, плочка ${+s.w} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
 async function sdDownload(k, btn) {
   if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
@@ -949,9 +950,9 @@ function loadSD() {
   $('sd-c').innerHTML = opts(cl.map(c => [c, c]), $('sd-c').value || cl.find(c => /бял/i.test(c)) || cl[1]);
   sdPrev();
 }
-const sdForm = () => ({ n: DYST.clean($('sd-n').value, 12) || 'Краси', m: DYST.clean($('sd-m').value, 40), e: $('sd-e').value, u: $('sd-u').value.replace(/\D/g, ''), t: DYST.clean($('sd-t').value, 10), x: $('sd-x').value, f: $('sd-f').value, b: $('sd-b').value, c: $('sd-c').value });
+const sdForm = () => ({ n: DYST.clean($('sd-n').value, 12) || 'Краси', m: DYST.clean($('sd-m').value, 40), e: $('sd-e').value, u: $('sd-u').value.replace(/\D/g, ''), t: DYST.clean($('sd-t').value, 10), x: $('sd-x').value, w: +$('sd-w').value || 60, f: $('sd-f').value, b: $('sd-b').value, c: $('sd-c').value });
 function sdPrev() { if (window.DYST && $('sd-pv').closest('details').open) DYST.render($('sd-pv'), sdOpts(sdForm())).catch(() => {}); }
-['sd-n', 'sd-m', 'sd-e', 'sd-u', 'sd-t', 'sd-x', 'sd-f', 'sd-b', 'sd-c'].forEach(id => $(id).addEventListener('input', sdPrev));
+['sd-n', 'sd-m', 'sd-e', 'sd-u', 'sd-t', 'sd-x', 'sd-w', 'sd-f', 'sd-b', 'sd-c'].forEach(id => $(id).addEventListener('input', sdPrev));
 $('sd-pv').closest('details').addEventListener('toggle', sdPrev);
 $('sd-dl').addEventListener('click', e => sdDownload(sdForm(), e.currentTarget));
 $('sd-save').addEventListener('click', () => {
