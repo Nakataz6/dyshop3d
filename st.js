@@ -136,7 +136,13 @@
     if (B.XB) { rrect(c, 0, -B.XB, B.XL, B.BD, 5); c.fill(); c.fillRect(B.XL - 6, -.01, 6, 6); }   // опората на плочката – назад
     c.save(); c.globalCompositeOperation = 'destination-out';
     B.slots.forEach(([u0, u1]) => c.fillRect(u0, B.sv0, u1 - u0, SW));
+    if (B.motto) c.fillRect(5, B.BD - MT, B.BL - 10, MT + 1);   // място за предната „кожа“ с вградения надпис
     c.restore();
+  }
+  /* предната стена (1 мм) с дупки за буквите – буквите влизат в тях и са на едно ниво със стената */
+  function skin(c, L) {
+    c.fillRect(5, 0, L.B.BL - 10, H);
+    c.save(); c.globalCompositeOperation = 'destination-out'; mottoText(c, L); c.restore();
   }
   function mottoText(c, L) {
     const B = L.B, [x0, y0, x1, y1] = B.mu, m = K().geo.measure(B.motto, L.F);
@@ -165,8 +171,10 @@
     let tile = null;
     if (L.tile) { const TW = L.TW, tb = [-1, -1, TW + 1, L.Tl.PH + 1]; tile = { body: ext(tb, c => tileBody(c, L), 0, T), top: ext(tb, c => tileTop(c, L), T, T + TOP) }; }
     const bb = [-1, -1 - B.XB, B.BL + 1, B.BD + 1];
-    const front = B.motto ? ext([-1, -1, B.BL + 1, H + 1], c => mottoText(c, L), 0, MT).map(t => t.map(v => [v[0], -B.BD - v[2], H + v[1]])) : [];
-    const base = { body: ext(bb, c => baseBody(c, L), 0, H), top: front };   // изпъкнал 1 мм на предната стена
+    const fb = [-1, -1, B.BL + 1, H + 1], onFront = tris => tris.map(t => t.map(v => [v[0], -B.BD + MT - v[2], H + v[1]]));
+    const body = ext(bb, c => baseBody(c, L), 0, H);
+    if (B.motto) onFront(ext(fb, c => skin(c, L), 0, MT)).forEach(t => body.push(t));
+    const base = { body, top: B.motto ? onFront(ext(fb, c => mottoText(c, L), 0, MT)) : [] };   // надписът е вграден, на нивото на стената
     return { plate, tile, base };
   }
   /* сглобена за 3D прегледа: X – дължина, Y – нагоре, Z – към нас */
