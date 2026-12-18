@@ -13,11 +13,13 @@
     { id: 'heart', name: 'Сърце', ic: '♥' },
     { id: 'ball', name: 'Топка', ic: '⚽' },
     { id: 'crown', name: 'Корона', ic: '👑' },
-    { id: 'initial', name: 'Буква', ic: 'A' },
+    { id: 'initial', name: 'Букви', ic: 'AБ' },
     { id: 'num', name: 'Номер', ic: '10' }
   ];
   const MAXN = 12, MAXM = 40;
   const clean = (s, n) => String(s || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  /* букви за плочката: до 4 знака (букви, цифри, & . -) */
+  const lettersOf = s => Array.from(clean(s, 12).replace(/[^\p{L}\p{N}&.\-]/gu, '')).slice(0, 4).join('');
   const emb = id => EMB.find(e => e.id === id) || EMB[1];
   const fontOf = id => K().font(id || 'russo');
   const fcss = (F, px) => `${F.w} ${px}px "${F.fam}"`;
@@ -50,7 +52,7 @@
       const tt = clean(o.tt, 10), x = String(o.x || ''), st3 = x.includes('s'), ring = x.includes('r');
       const top = st3 ? 17 : 4, bot = tt ? TV - 17 : TV - 4;
       let s = Math.min(Math.max(42, Math.min(TW, TV) * .72), bot - top, TW - 14); if (ring) s = Math.min(s, bot - top - 7, TW - 20);
-      Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10' };
+      Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10', lt: lettersOf(o.lt) };
     }
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
     return { o, F, P, B, Tl, tile, TW, TV };
@@ -123,9 +125,10 @@
       return;
     }
     /* буква или номер в кръг */
-    const txt = e.id === 'num' ? L.Tl.num : (L.P.name.match(/[\p{L}\p{N}]/u) || ['A'])[0];
-    c.lineWidth = 2.6; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke();
-    const m = K().geo.measure(txt, L.F), hh = R * 1.05, ww = R * 1.45;
+    const txt = e.id === 'num' ? L.Tl.num : (L.Tl.lt || (L.P.name.match(/[\p{L}\p{N}]/u) || ['A'])[0]);
+    const wide = Array.from(txt).length > 2;           // 3–4 букви: без кръг, през цялата плочка
+    if (!wide) { c.lineWidth = 2.6; c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.stroke(); }
+    const m = K().geo.measure(txt, L.F), hh = wide ? R * (L.Tl.ring ? 1 : 1.25) : R * 1.05, ww = wide ? (L.Tl.ring ? R * 1.75 : L.TW - 10) : R * 1.45;
     const k = Math.min(hh / Math.max(m.a + Math.max(0, m.d), 1), ww / Math.max(m.l + m.r, 1));
     c.font = fcss(L.F, 100 * k); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     c.fillText(txt, cx - (m.r - m.l) / 2 * k, cy + (m.a - m.d) / 2 * k);
@@ -231,5 +234,5 @@
   }
 
   const XTRA = [{ id: 's', name: '3 звездички отгоре', ic: '⋆⋆⋆' }, { id: 'r', name: 'Кръг около емблемата', ic: '◯' }];
-  window.DYST = { XTRA, EMB, MAXN, MAXM, emb, clean, mesh, stl, render, layout };
+  window.DYST = { lettersOf, XTRA, EMB, MAXN, MAXM, emb, clean, mesh, stl, render, layout };
 })();
