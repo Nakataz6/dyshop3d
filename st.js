@@ -4,7 +4,7 @@
   'use strict';
   const K = () => window.DYKC;
   /* размери в мм */
-  const H = 14, T = 5, TOP = 1.2, OUT = 4, D = H, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
+  const H = 16, T = 5, TOP = 1.2, OUT = 4, D = H, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
   const MT = 1, FS = 13, BACK = 6, M = 8, G = 8, BEDMAX = 248;      // основа: височина, вграден надпис, предна ивица, отзад, краища, между частите
   const TW = 60, TV = 62;                                                     // плочка: ширина и видима височина
   const CAPS = [34, 30, 26, 22];
@@ -42,7 +42,7 @@
     const BL = M + (tile ? TW + G : 0) + PW + M, BD = BACK + SW + 3 + FS;
     const sv0 = BACK;                                    // процепите (отзад напред)
     const px0 = M + (tile ? TW + G : 0);                 // табелата започва тук (по дължина)
-    const B = { BL, BD, sv0, slots: [[px0 + P.bar[0] - .3, P.bar[2] + px0 + .3]], motto, mu: [M, BD - FS + 1.5, BL - M, BD - 1.5] };
+    const B = { BL, BD, sv0, slots: [[px0 + P.bar[0] - .3, P.bar[2] + px0 + .3]], motto, mu: [M, 2.5, BL - M, H - 2.5] };          // надписът е на предната стена (отгоре надолу)
     const Tl = tile ? { e, x0: M, PH: TV + D, top: 0, cx: TW / 2, cy: TV / 2 + 1, s: 42, num: clean(o.num, 3).replace(/\D/g, '') || '10' } : null;
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
     return { o, F, P, B, Tl, tile };
@@ -144,7 +144,8 @@
     let tile = null;
     if (L.tile) { const tb = [-1, -1, TW + 1, L.Tl.PH + 1]; tile = { body: ext(tb, c => tileBody(c, L), 0, T), top: ext(tb, c => tileTop(c, L), T, T + TOP) }; }
     const bb = [-1, -1, B.BL + 1, B.BD + 1];
-    const base = { body: ext(bb, c => baseBody(c, L), 0, H), top: B.motto ? ext(bb, c => mottoText(c, L), H, H + MT) : [] };
+    const front = B.motto ? ext([-1, -1, B.BL + 1, H + 1], c => mottoText(c, L), 0, MT).map(t => t.map(v => [v[0], -B.BD - v[2], H + v[1]])) : [];
+    const base = { body: ext(bb, c => baseBody(c, L), 0, H), top: front };   // изпъкнал 1 мм на предната стена
     return { plate, tile, base };
   }
   /* сглобена за 3D прегледа: X – дължина, Y – нагоре, Z – към нас */
@@ -196,7 +197,7 @@
     if (L.tile) { lay(g => { g.beginPath(); g.rect(0, 0, TW, TV); g.clip(); tileBody(g, L); }, c1, M, H + TV); lay(g => tileTop(g, L), c2, M, H + TV); }
     lay(g => { rrect(g, 0, 0, B.BL, H, 2.5); g.fill(); }, c1, 0, H);
     lay(g => { g.globalAlpha = .18; g.fillStyle = '#000'; g.fillRect(0, H * .55, B.BL, H * .45); }, '#000', 0, H);
-    if (B.motto) lay(g => { g.translate(0, -B.BD + FS + H * .5 - FS / 2); mottoText(g, L); }, c2, 0, H);
+    if (B.motto) lay(g => mottoText(g, L), c2, 0, H);
     return { w: B.BL, h: H - D + Math.max(L.P.PH, L.tile ? L.Tl.PH : 0), d: B.BD };
   }
 
