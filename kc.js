@@ -680,6 +680,16 @@
     for (let i = 0; i < W * H; i++) a[i] = d[i * 4 + 3] / 255;
     return { a, W, H, ox: b[0] * PX - pad, oy: b[1] * PX - pad };
   }
+  /* маска по дадени граници в мм [x0, y0, x1, y1] (за стойката с име и др.) */
+  function maskBox(b, fn) {
+    const pad = 3, W = Math.ceil((b[2] - b[0]) * PX) + pad * 2, H = Math.ceil((b[3] - b[1]) * PX) + pad * 2;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.translate(pad - b[0] * PX, pad - b[1] * PX); x.scale(PX, PX); x.fillStyle = '#000'; x.strokeStyle = '#000'; fn(x);
+    const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) a[i] = d[i * 4 + 3] / 255;
+    return { a, W, H, ox: b[0] * PX - pad, oy: b[1] * PX - pad };
+  }
   function contours(M) {
     const { a, W, H } = M, th = .5, segs = [], at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? 0 : a[y * W + x];
     const pt = {}, key = (k, x, y) => k + x + ',' + y;
@@ -902,7 +912,8 @@
     gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, 'precision mediump float;uniform vec3 c;varying vec3 v;void main(){vec3 N=normalize(v);if(!gl_FrontFacing)N=-N;float d=max(dot(N,normalize(vec3(.35,.55,1.))),0.);float e=max(dot(N,normalize(vec3(-.6,-.4,.5))),0.);float s=pow(max(dot(N,normalize(vec3(.2,.3,1.))),0.),40.);gl_FragColor=vec4(c*(.34+.62*d+.16*e)+.12*s,1.);}'));
     gl.linkProgram(pr); gl.useProgram(pr);
     const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n'), uM = gl.getUniformLocation(pr, 'M'), uR = gl.getUniformLocation(pr, 'R'), uC = gl.getUniformLocation(pr, 'c');
-    let parts = [], ctr = [0, 0, 0], size = 50, bw = 50, bh = 30, bz = 0, yaw = -.3, pitch = -.45, zoom = 1, spin = true, t0 = performance.now(), raf = 0;
+    const P0 = opt && opt.pitch != null ? opt.pitch : -.45, FIT = (opt && opt.fit) || 1;
+    let parts = [], ctr = [0, 0, 0], size = 50, bw = 50, bh = 30, bz = 0, yaw = -.3, pitch = P0, zoom = 1, spin = true, t0 = performance.now(), raf = 0;
     const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
     const mul = (a, b) => { const r = new Array(16).fill(0); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) r[j * 4 + i] += a[k * 4 + i] * b[j * 4 + k]; return r; };
     const rx = a => [1, 0, 0, 0, 0, Math.cos(a), Math.sin(a), 0, 0, -Math.sin(a), Math.cos(a), 0, 0, 0, 0, 1];
@@ -917,7 +928,7 @@
       const t = (performance.now() - t0) / 1000;
       if (spin && t > 14) { yaw += Math.sin(t * .8) * .45; spin = false; }
       const y = yaw + (spin ? Math.sin(t * .8) * .45 : 0);
-      const asp = W / H, f = 1 / Math.tan(.26), D = Math.max(bw / asp, bh, bz * 1.2) * f * .62 / zoom + 4, near = 1, far = D + size * 3;
+      const asp = W / H, f = 1 / Math.tan(.26), D = Math.max(bw / asp, bh, bz * 1.2) * f * .62 * FIT / zoom + 4, near = 1, far = D + size * 3;
       const P = [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0];
       const R = mul(rx(pitch), ry(y));
       gl.uniformMatrix4fv(uM, false, mul(P, mul(tr(0, 0, -D), mul(R, tr(-ctr[0], -ctr[1], -ctr[2])))));
@@ -956,7 +967,7 @@
     const up = e => { pts.delete(e.pointerId); pinch = 0; };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.min(4, Math.max(.5, zoom * Math.exp(-e.deltaY * .0015))); loop(); }, { passive: false });
-    cv.addEventListener('dblclick', () => { yaw = -.3; pitch = -.45; zoom = 1; spin = true; t0 = performance.now(); loop(); });
+    cv.addEventListener('dblclick', () => { yaw = -.3; pitch = P0; zoom = 1; spin = true; t0 = performance.now(); loop(); });
     return {
       set(m, c1, c2) {
         parts.forEach(q => gl.deleteBuffer(q.b));
@@ -966,7 +977,7 @@
       },
       draw: loop,
       snap(type) { spin = false; yaw = -.3; draw(); return cv.toDataURL(type || 'image/png'); },
-      reset() { yaw = -.3; pitch = -.45; zoom = 1; spin = true; t0 = performance.now(); loop(); },
+      reset() { yaw = -.3; pitch = P0; zoom = 1; spin = true; t0 = performance.now(); loop(); },
       stop() { spin = false; }
     };
   }
@@ -979,5 +990,5 @@
     return r.length ? r : def;
   }
   const slug = s => clean(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'ime';
-  window.DYKC = { FONTS, TPL, MAXLEN, shown, setCustom, parseSTL, stlModel, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
+  window.DYKC = { geo: { maskBox, extrude, stlBin, measure, PX }, FONTS, TPL, MAXLEN, shown, setCustom, parseSTL, stlModel, BASE_H, TEXT_H, FX, ready, render, stl, mesh, viewer, clean, slug, font, tpl };
 })();

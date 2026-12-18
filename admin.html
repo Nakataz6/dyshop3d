@@ -316,6 +316,27 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         </details>
         <p class="mute" style="font-size:14px">В Bambu Studio: отвори двата файла заедно → „Да“ на въпроса за един обект с няколко части → дай цвят на основата и на надписа. Основа 3 мм + надпис 1,2 мм, печата се легнал, без подпори.</p>
       </div>
+      <div class="card" style="display:grid;gap:12px" id="sd-card">
+        <h2>🏆 Стойки с име</h2>
+        <p class="mute">На сайта клиентите си правят стойка: име с контур, плочка с емблема (звезда, сърце, топка, корона, буква, номер) и основа с надпис по желание. В поръчката има бутон „⬇ STL“ – сваля всички части по цветове.</p>
+        <label class="bar" style="font-weight:600"><input type="checkbox" id="sd-on"> Показвай на сайта</label>
+        <label for="sd-pr">Цена за брой (€) – празно = по запитване<input id="sd-pr" inputmode="decimal" placeholder="по запитване" style="max-width:160px"></label>
+        <div class="bar"><button class="go" id="sd-save">Запази</button><span class="mute" id="sd-msg" style="font-size:14px"></span></div>
+        <details><summary style="cursor:pointer;font-weight:800">🧪 Направи стойка сам (без поръчка)</summary>
+          <div style="display:grid;gap:10px;margin-top:10px">
+            <label>Име<input id="sd-n" maxlength="12" placeholder="Краси"></label>
+            <label>Надпис на основата<input id="sd-m" maxlength="40" placeholder="по желание"></label>
+            <label>Плочка<select id="sd-e"></select></label>
+            <label>Номер (за „Номер“)<input id="sd-u" inputmode="numeric" maxlength="3" placeholder="10" style="max-width:140px"></label>
+            <label>Шрифт<select id="sd-f"></select></label>
+            <label>Цвят на основата<select id="sd-b"></select></label>
+            <label>Цвят на буквите<select id="sd-c"></select></label>
+            <canvas id="sd-pv" class="kcpv" style="height:150px" aria-label="Преглед на стойката"></canvas>
+            <div class="bar"><button class="go" id="sd-dl">⬇ Свали STL (всички части)</button></div>
+          </div>
+        </details>
+        <p class="mute" style="font-size:14px">В Bambu Studio: отвори заедно файловете на всяка част (напр. 3-tabela + 4-tabela-bukvi) → „Да“ на въпроса за един обект с няколко части → дай цветовете. Всичко се печата легнало, без подпори: основа 14 мм + надпис 1 мм, табела и плочка 5 мм + букви 1,2 мм. Процепите минават през основата – табелата и плочката стъпват на масата.</p>
+      </div>
       <div class="card" style="display:grid;gap:12px">
         <h2>🎨 Тема на сайта</h2>
         <p class="mute">Как изглежда магазинът за всички клиенти. (Всеки клиент може да си смени темата и сам от ⚙ на сайта.)</p>
@@ -342,7 +363,8 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 </main>
 
 <script src="lib/earcut.min.js"></script>
-<script src="kc.js"></script>
+<script src="kc.js?v=st1"></script>
+<script src="st.js?v=1"></script>
 <script>
 {
 const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -799,12 +821,14 @@ function renderOrders() {
         <select data-st="${esc(o.id)}" aria-label="Състояние">${ST.map(([k, t]) => `<option value="${k}"${k === st ? ' selected' : ''}>${t}</option>`).join('')}</select></div>
       <pre>${d.bad ? 'Тази поръчка не може да се отвори (заключена е с друг ключ).' : esc(d.t || '')}</pre>
       ${Array.isArray(d.kc) && d.kc.length && window.DYKC ? `<div class="kcs">${d.kc.map((k, i) => `<div class="kci"><canvas data-kcv="${esc(o.id)}|${i}"></canvas><span><b>🔑 ${esc(k.n)}</b> × ${+k.q || 1}<br><small class="mute">${esc(kcDesc(k))}</small></span><button class="sm go" data-kcs="${esc(o.id)}|${i}">⬇ STL</button></div>`).join('')}</div>` : ''}
+      ${Array.isArray(d.st) && d.st.length && window.DYST ? `<div class="kcs">${d.st.map((k, i) => `<div class="kci"><canvas data-sdv="${esc(o.id)}|${i}"></canvas><span><b>🏆 ${esc(k.n)}</b> × ${+k.q || 1}<br><small class="mute">${esc(sdDesc(k))}</small></span><button class="sm go" data-sds="${esc(o.id)}|${i}">⬇ STL</button></div>`).join('')}</div>` : ''}
       ${st === 'sent' ? shipForm(o, d) : ''}
       ${TELL[st] && tel ? `<div class="tell"><span>Клиентът вижда „${esc(ST.find(x => x[0] === st)[1])}“ на сайта${st === 'sent' ? ' и получава известие в приложението' : ''}. Прати му и SMS:</span><a class="sm go" href="sms:${esc(tel)}?body=${encodeURIComponent('Здравей' + (d.n ? ', ' + d.n : '') + '! Поръчката ти #' + o.id.slice(0, 6).toUpperCase() + ' от DY SHOP 3D ' + TELL[st] + (st === 'sent' && shipSeen[o.id] ? ` с ${shipSeen[o.id].c}, № ${shipSeen[o.id].n}` + (TRACK[shipSeen[o.id].c] ? '. Проследи я: ' + TRACK[shipSeen[o.id].c](shipSeen[o.id].n) : '') : '') + '.')}">✉ Уведоми клиента</a></div>` : ''}
       <div class="acts">${tel ? `<a class="sm" href="tel:${esc(tel)}">📞 Обади се</a><a class="sm" href="viber://chat?number=${encodeURIComponent(tel.replace(/^0/, '+359'))}">Viber</a>` : ''}
         <button class="sm ghost" data-cp="${esc(o.id)}">Копирай</button><button class="sm ghost del" data-rm="${esc(o.id)}">Изтрий</button></div>
     </div>`;
   }).join('') : `<p class="mute">${ords.list.length ? 'Няма поръчки тук.' : 'Още няма поръчки. Когато клиент натисне „Изпрати поръчката“, тя ще се появи тук.'}</p>`;
+  document.querySelectorAll('[data-sdv]').forEach(c => { const [id, i] = c.dataset.sdv.split('|'), k = ((plain[id] || {}).st || [])[+i]; if (k) DYST.render(c, sdOpts(k)).catch(() => {}); });
   document.querySelectorAll('[data-kcv]').forEach(c => { const [id, i] = c.dataset.kcv.split('|'), k = ((plain[id] || {}).kc || [])[+i]; if (k) DYKC.render(c, kcOpts(k)).catch(() => {}); });
   const max = ords.list.reduce((a, o) => Math.max(a, o.time), 0);
   if (max && window.DYApp && DYApp.seen) try { DYApp.seen(max); } catch {}
@@ -819,6 +843,8 @@ $('olist').addEventListener('change', e => {
 $('olist').addEventListener('click', async e => {
   const kb = e.target.closest('[data-kcs]');
   if (kb) { const [id, i] = kb.dataset.kcs.split('|'), k = ((plain[id] || {}).kc || [])[+i]; if (k) kcDownload(k, kb); return; }
+  const sdb = e.target.closest('[data-sds]');
+  if (sdb) { const [id, i] = sdb.dataset.sds.split('|'), k = ((plain[id] || {}).st || [])[+i]; if (k) sdDownload(k, sdb); return; }
   const sb = e.target.closest('[data-ship]');
   if (sb) {
     const id = sb.dataset.ship, o = ords.list.find(x => x.id === id), d = plain[id] || {};
@@ -864,7 +890,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && da
 const toOrders = () => { if (location.hash === '#orders') { document.querySelector('[data-t=orders]').click(); if (data && data.orders && okey) loadOrders(true); } };
 addEventListener('hashchange', toOrders); toOrders();
 
-function renderAll() { cuReg(); if (window.DYKC) { cuList(); if (!cu) { cu = cuNew(); cuForm(); } } renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); }
+function renderAll() { cuReg(); if (window.DYKC) { cuList(); if (!cu) { cu = cuNew(); cuForm(); } } renderItems(); renderPrices(); renderColors(); renderContacts(); loadOrders(); paintThemes(); loadNews(); loadKC(); loadSD(); }
 /* ---------- ключодържатели с име ---------- */
 const kcHex = name => { const c = ((data && data.colors) || []).find(x => x.name === name); return c && /^#[0-9a-f]{3,8}$/i.test(c.hex) ? c.hex : '#ffffff'; };
 const kcOpts = k => ({ name: k.n, tpl: k.t, font: k.f, c1: kcHex(k.b), c2: kcHex(k.c), puffy: k.p === '1', bold: +k.w || 0, sx: (+k.sx || 100) / 100, sy: (+k.sy || 100) / 100 });
@@ -888,6 +914,50 @@ async function kcFiles(k, pre) {
     dl(r.text, `${pre || ''}${nm}${q}_2-nadpis_${lat(k.c).toLowerCase()}.stl`);
     return r;
 }
+/* ---------- стойки с име ---------- */
+const SD_FONTS = ['russo', 'rubik', 'dela', 'unbounded', 'montalt', 'comfortaa', 'lobster'];
+const sdOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
+const sdDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.m ? `, надпис „${s.m}“` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
+async function sdDownload(k, btn) {
+  if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
+  const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
+  try {
+    const r = await DYST.stl(sdOpts(k));
+    const TR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'h', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'sht', ъ: 'a', ь: 'y', ю: 'yu', я: 'ya' };
+    const lat = t => String(t || '').split('').map(ch => { const l = ch.toLowerCase(), x = TR[l]; return x === undefined ? ch : ch === l ? x : x.charAt(0).toUpperCase() + x.slice(1); }).join('').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'x';
+    const nm = 'stoyka_' + lat(k.n) + (+k.q > 1 ? `_x${+k.q}` : '');
+    for (const [part, col, blob] of r.files) {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${nm}_${part}_${lat(col === 'c1' ? k.b : k.c).toLowerCase()}.stl`;
+      document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
+      await new Promise(z => setTimeout(z, 600));
+    }
+    say(`Готово: ${r.files.length} файла. Основата е ${Math.round(r.w)} × ${Math.round(r.d)} мм, височина ${Math.round(r.h)} мм.`, 'ok');
+  } catch (err) { say('Не успях да направя STL: ' + (err.message || err), 'err'); }
+  finally { btn.disabled = false; btn.textContent = old; }
+}
+function loadSD() {
+  const k = (data && data.namestand) || {};
+  $('sd-on').checked = k.on !== false; $('sd-pr').value = k.price || ''; $('sd-msg').textContent = '';
+  if (!window.DYST || !window.DYKC) return;
+  const cl = ((data && data.colors) || []).filter(c => c.have).map(c => c.name);
+  const opts = (arr, v) => arr.map(([id, t]) => `<option value="${esc(id)}"${id === v ? ' selected' : ''}>${esc(t)}</option>`).join('');
+  $('sd-e').innerHTML = opts(DYST.EMB.map(e => [e.id, e.name]), $('sd-e').value || 'star');
+  $('sd-f').innerHTML = opts(SD_FONTS.map(id => [id, DYKC.font(id).name]), $('sd-f').value || 'russo');
+  $('sd-b').innerHTML = opts(cl.map(c => [c, c]), $('sd-b').value || cl.find(c => /черв/i.test(c)) || cl[0]);
+  $('sd-c').innerHTML = opts(cl.map(c => [c, c]), $('sd-c').value || cl.find(c => /бял/i.test(c)) || cl[1]);
+  sdPrev();
+}
+const sdForm = () => ({ n: DYST.clean($('sd-n').value, 12) || 'Краси', m: DYST.clean($('sd-m').value, 40), e: $('sd-e').value, u: $('sd-u').value.replace(/\D/g, ''), f: $('sd-f').value, b: $('sd-b').value, c: $('sd-c').value });
+function sdPrev() { if (window.DYST && $('sd-pv').closest('details').open) DYST.render($('sd-pv'), sdOpts(sdForm())).catch(() => {}); }
+['sd-n', 'sd-m', 'sd-e', 'sd-u', 'sd-f', 'sd-b', 'sd-c'].forEach(id => $(id).addEventListener('input', sdPrev));
+$('sd-pv').closest('details').addEventListener('toggle', sdPrev);
+$('sd-dl').addEventListener('click', e => sdDownload(sdForm(), e.currentTarget));
+$('sd-save').addEventListener('click', () => {
+  const on = $('sd-on').checked, price = $('sd-pr').value.replace(/[^\d.,]/g, '').replace(',', '.');
+  data.namestand = Object.assign({}, data.namestand, { on, price });
+  run('Запазвам...', async () => { await saveData(on ? 'Стойки с име: ' + (price ? price + ' €' : 'по запитване') : 'Стойки с име: скрити'); $('sd-msg').textContent = on ? '✓ Показва се на сайта до 1–2 минути' : '✓ Скрито от сайта'; });
+});
+
 /* ---------- мои шаблони ---------- */
 const cuPrev = {};                     /* току-що качени картинки (докато сайтът се обнови) */
 let cu = null;
