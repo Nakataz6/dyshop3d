@@ -43,7 +43,13 @@
     const sv0 = BACK;                                    // процепите (отзад напред)
     const px0 = M + (tile ? TW + G : 0);                 // табелата започва тук (по дължина)
     const B = { BL, BD, sv0, slots: [[px0 + P.bar[0] - .3, P.bar[2] + px0 + .3]], motto, mu: [M, 2.5, BL - M, H - 2.5] };          // надписът е на предната стена (отгоре надолу)
-    const Tl = tile ? { e, x0: M, PH: TV + D, top: 0, cx: TW / 2, cy: TV / 2 + 1, s: 42, num: clean(o.num, 3).replace(/\D/g, '') || '10' } : null;
+    let Tl = null;
+    if (tile) {                                         // плочка: 3 звездички отгоре, емблема, надпис отдолу
+      const tt = clean(o.tt, 10), x = String(o.x || ''), st3 = x.includes('s'), ring = x.includes('r');
+      const top = st3 ? 17 : 4, bot = tt ? TV - 17 : TV - 4;
+      let s = Math.min(42, bot - top, TW - 14); if (ring) s = Math.min(s, bot - top - 7, TW - 20);
+      Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10' };
+    }
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
     return { o, F, P, B, Tl, tile };
   }
@@ -66,6 +72,18 @@
   function star(c, cx, cy, R, r) { c.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r : R; c.lineTo(cx + rr * Math.cos(q), cy + rr * Math.sin(q)); } c.closePath(); }
   function ngon(c, cx, cy, r, n, rot) { c.beginPath(); for (let i = 0; i < n; i++) { const q = rot + i * 2 * Math.PI / n; c.lineTo(cx + r * Math.cos(q), cy + r * Math.sin(q)); } c.closePath(); }
   function tileTop(c, L) {
+    const Tl = L.Tl;
+    c.save(); embDraw(c, L); c.restore();
+    if (Tl.ring) { c.lineWidth = 1.8; c.beginPath(); c.arc(Tl.cx, Tl.cy, Tl.s / 2 + 3.2, 0, Math.PI * 2); c.stroke(); }
+    if (Tl.st3) [[TW / 2 - 15, 10.5, 4.2], [TW / 2, 9, 5.2], [TW / 2 + 15, 10.5, 4.2]].forEach(([x, y, r]) => { star(c, x, y, r, r * .45); c.fill(); });
+    if (Tl.tt) {
+      const m = K().geo.measure(Tl.tt, L.F), y0 = TV - 15, y1 = TV - 4;
+      const k = Math.min((y1 - y0) / Math.max(m.a + Math.max(0, m.d), 1), (TW - 9) / Math.max(m.l + m.r, 1));
+      c.font = fcss(L.F, 100 * k); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+      c.fillText(Tl.tt, TW / 2 - (m.r - m.l) / 2 * k, (y0 + y1) / 2 + (m.a - m.d) / 2 * k);
+    }
+  }
+  function embDraw(c, L) {
     const { e, cx, cy, s } = L.Tl, R = s / 2;
     if (e.id === 'star') { star(c, cx, cy + 1.5, R * 1.08, R * .46); c.fill(); return; }
     if (e.id === 'heart') {
@@ -201,5 +219,6 @@
     return { w: B.BL, h: H - D + Math.max(L.P.PH, L.tile ? L.Tl.PH : 0), d: B.BD };
   }
 
-  window.DYST = { EMB, MAXN, MAXM, emb, clean, mesh, stl, render, layout };
+  const XTRA = [{ id: 's', name: '3 звездички отгоре', ic: '⋆⋆⋆' }, { id: 'r', name: 'Кръг около емблемата', ic: '◯' }];
+  window.DYST = { XTRA, EMB, MAXN, MAXM, emb, clean, mesh, stl, render, layout };
 })();
