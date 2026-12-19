@@ -21,7 +21,7 @@
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
 if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
-try { const t = localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme') || 'classic'; if (t !== 'dark' && t !== 'koleda') document.documentElement.classList.add('classic'); if (t !== 'dark' && t !== 'classic') document.documentElement.dataset.skin = t; } catch { document.documentElement.classList.add('classic'); }</script>
+try { const t = localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme') || 'classic'; if (t !== 'dark' && t !== 'koleda' && t !== 'studio') document.documentElement.classList.add('classic'); if (t !== 'dark' && t !== 'classic') document.documentElement.dataset.skin = t; } catch { document.documentElement.classList.add('classic'); }</script>
 <style>
 :root{color-scheme:dark;
 --bg:#0e0f12;--bg2:#121318;--panel:#17181d;--panel2:#1d1f25;--line:#2a2c34;--ink:#f3efe9;--mute:#a3a6b0;
@@ -478,6 +478,57 @@ html[data-skin=koleda] #snow{display:block}
 html[data-skin][data-skin] .hero{background:var(--panel)}
 html[data-skin=koleda][data-skin] .hero{background:linear-gradient(105deg,#14483a 0%,#0f3b2c 45%,#4a0f1a 100%)}
 html[data-skin=rabotilnitsa][data-skin] .hero{background:#17171c;color:#fff}html[data-skin=rabotilnitsa][data-skin] .hero h1 em{color:#ffd84d}
+/* тема Студио – тъмно сиво, странично меню */
+.smenu{display:none}
+html[data-skin=studio]{color-scheme:dark;--bg:#1f2023;--bg2:#1a1b1e;--panel:#2b2c30;--panel2:#34353a;--line:#3a3b41;--ink:#f2f2f3;--mute:#a9abb2;--hot:#8f7bff;--hot2:#ff4d6d;--gold:#8f7bff;--glow:none;--r:14px}
+html[data-skin=studio] body{background:var(--bg)}
+html[data-skin=studio] header{background:#1a1b1ef2;border-bottom:1px solid #ffffff0a}
+html[data-skin=studio] .search input{background:#2b2c30;border-color:#3a3b41;border-radius:14px}
+html[data-skin=studio] .ib{background:#2b2c30;border-color:#3a3b41}
+html[data-skin=studio] main.wrap{display:flex;flex-direction:column}
+html[data-skin=studio] .cats{order:-1;margin-top:16px}
+html[data-skin=studio] .carr{background:#2b2c30;border-color:#3a3b41}
+html[data-skin=studio] .crow{gap:10px;padding:4px 2px 6px}
+html[data-skin=studio] .cat{flex:0 0 auto;min-height:42px;display:flex;align-items:center;gap:8px;padding:0 16px;border:0;border-radius:10px;background:#3a3b41;font:800 14px/1 Manrope,sans-serif;white-space:nowrap}
+html[data-skin=studio] .cat svg{width:22px;height:22px}
+html[data-skin=studio] .cat:hover{background:#45464d}
+html[data-skin=studio] .cat:hover svg{transform:none}
+html[data-skin=studio] .cat[aria-pressed=true]{background:#f2f2f3;color:#17181c;box-shadow:none}
+html[data-skin=studio][data-skin] .hero{margin-top:14px;background:#2b2c30;box-shadow:none;border:0;border-radius:18px}
+@media(min-width:821px){html[data-skin=studio][data-skin] .hero{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);min-height:400px}}
+html[data-skin=studio] .hero .slides{order:-1;margin:12px;border-radius:14px;overflow:hidden;background:#d9dadf}
+html[data-skin=studio] .slides .s::after{display:none}
+html[data-skin=studio] .hero h1{font-style:normal;font-size:clamp(26px,3vw,38px)}
+html[data-skin=studio] .hero h1 em{text-shadow:none}
+html[data-skin=studio] .card{background:#2b2c30;border:0;box-shadow:none;border-radius:14px}
+html[data-skin=studio] .card:hover{box-shadow:0 8px 24px #0006;transform:translateY(-2px)}
+html[data-skin=studio] .card{transition:transform .2s,box-shadow .2s}
+html[data-skin=studio] .pic{margin:8px 8px 0;width:calc(100% - 16px);border-radius:10px;background:radial-gradient(circle at 50% 40%,#4a4b52,#2f3035)}
+html[data-skin=studio] .promo,html[data-skin=studio] .two>*{box-shadow:none}
+html[data-skin=studio] .tabbar{background:#1a1b1ef2}
+@media(min-width:1100px){
+  html[data-skin=studio] body{padding-left:232px}
+  html[data-skin=studio] .smenu{display:flex;flex-direction:column;gap:4px;position:fixed;left:0;top:0;bottom:0;width:232px;z-index:31;background:#1a1b1e;border-right:1px solid #ffffff0a;padding:18px 14px;overflow-y:auto}
+  html[data-skin=studio] .bar .logo{display:none}
+  html[data-skin=studio] .search{max-width:none;margin-inline:0}
+  html[data-skin=studio] .wrap{max-width:1500px}
+  html[data-skin=studio] .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+  html[data-skin=studio] .crow{padding-inline:46px}
+  html[data-skin=studio] #buddy{left:250px}
+  html[data-skin=studio] #chat{left:346px}
+}
+.smenu .slogo{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:4px 8px 16px}
+.smenu .slogo svg{width:36px;height:36px;flex:none}
+.smenu .slogo b{font:800 17px/1 Unbounded,sans-serif}.smenu .slogo b i{font-style:normal;color:var(--hot2)}
+.smenu h4{font:800 13px Manrope,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;margin:14px 10px 4px}
+.smenu a,.smenu button{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px;border-radius:10px;border:0;background:none;color:var(--ink);font:700 15px Manrope,sans-serif;text-decoration:none;cursor:pointer;text-align:left;width:100%}
+.smenu a:hover,.smenu button:hover{background:#2b2c30}
+.smenu a.on{background:#2b2c30}
+.smenu .ico{width:20px;height:20px;flex:none}
+.smenu .se{width:20px;text-align:center;flex:none}
+.smenu .sfoot{margin-top:auto;padding:16px 12px 4px;border-top:1px solid #ffffff12;color:var(--mute);font-size:12.5px;display:grid;gap:6px}
+.smenu .sfoot a{min-height:0;padding:0;font:600 13px Manrope,sans-serif;color:var(--mute)}
+.smenu .sfoot a:hover{background:none;color:var(--ink)}
 
 html.classic h1,html.classic h2,html.classic h3,html.classic .shead h2{font-family:'Playfair Display',Georgia,serif;letter-spacing:0}
 html.classic .logo b{font-family:'Playfair Display',Georgia,serif;font-weight:800;letter-spacing:.01em}
@@ -615,6 +666,23 @@ html.classic .shq summary{color:var(--hot)}
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle cx="8.5" cy="8.5" r="1.5"/></symbol>
 </svg>
+
+<aside class="smenu" aria-label="Меню">
+  <a class="slogo" href="#top" aria-label="DY SHOP 3D – начало"><svg viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="#8f7bff" stroke-width="2.6" stroke-linejoin="round"><path d="M24 4 42 14v20L24 44 6 34V14z"/><path d="M6 14l18 10 18-10M24 24v20"/></g></svg><b>DY SHOP <i>3D</i></b></a>
+  <a href="#top" class="on"><svg class="ico" aria-hidden="true"><use href="#i-home"/></svg>Начало</a>
+  <a href="#products"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Всички продукти</a>
+  <button type="button" data-side="fav"><svg class="ico" aria-hidden="true"><use href="#i-heart"/></svg>Любими</button>
+  <button type="button" data-side="cart"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Кошница</button>
+  <h4>Направи сам</h4>
+  <a href="#namekey" data-sk="hkc" hidden><span class="se">🔑</span>Ключодържател с име</a>
+  <a href="#namestand" data-sk="hst" hidden><span class="se">🏆</span>Стойка с име</a>
+  <a href="#order"><svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>Персонална поръчка</a>
+  <h4>Информация</h4>
+  <a href="#how"><span class="se">❓</span>Как работи</a>
+  <a href="#prices"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg>Цени</a>
+  <a href="app.html"><span class="se">📱</span>Приложение за Android</a>
+  <div class="sfoot"><span>3D печат • PLA и PETG</span><span>© DY SHOP 3D</span></div>
+</aside>
 
 <header>
   <div class="wrap">
@@ -1840,14 +1908,17 @@ const THEMES = [
   ['galeriya', 'Галерия', 'Чисто бяло и черно', ['#ffffff', '#111111', '#666666'], '#ffffff'],
   ['smel', 'Смел', 'Дебели рамки и оранжево', ['#f1efe9', '#111111', '#ff5a1f'], '#f1efe9'],
   ['pastel', 'Пастел', 'Нежно розово за подаръци', ['#fff4f2', '#e2557a', '#7c5cff'], '#fff4f2'],
-  ['koleda', 'Коледа', 'Зелено, червено и сняг', ['#0f3b2c', '#c8102e', '#ffd77a'], '#0f3b2c']
+  ['koleda', 'Коледа', 'Зелено, червено и сняг', ['#0f3b2c', '#c8102e', '#ffd77a'], '#0f3b2c'],
+  ['studio', 'Студио', 'Тъмно сиво, меню отстрани', ['#1f2023', '#2b2c30', '#8f7bff'], '#1a1b1e']
 ];
+document.querySelectorAll('.smenu [data-side]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); $(b.dataset.side === 'fav' ? 'favbtn' : 'cartbtn').click(); }));
+document.querySelectorAll('.smenu a[href^="#"]').forEach(a => a.addEventListener('click', () => document.querySelectorAll('.smenu a').forEach(x => x.classList.toggle('on', x === a))));
 const thOf = t => THEMES.find(x => x[0] === t) || THEMES[0];
 $('themes').innerHTML = THEMES.map(([k, n, d, c]) => `<button type="button" class="th" data-th="${k}"><span class="sw3">${c.map(x => `<i style="background:${x}"></i>`).join('')}</span><b>${n}</b><small>${d}</small></button>`).join('');
 function applyTheme(t) {
   const th = thOf(t); t = th[0];
   const el = document.documentElement;
-  el.classList.toggle('classic', t !== 'dark' && t !== 'koleda');
+  el.classList.toggle('classic', t !== 'dark' && t !== 'koleda' && t !== 'studio');
   if (t === 'dark' || t === 'classic') delete el.dataset.skin; else el.dataset.skin = t;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = th[4];
   document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === t));
@@ -2012,6 +2083,7 @@ function renderKC(d) {
   if (window.DYKC) DYKC.setCustom(k.custom);
   KCP = { on: k.on !== false, price: k.price || '3', tpls: k.tpls, tplsOff: k.tplsOff, fonts: k.fonts, fontsOff: k.fontsOff };
   $('namekey').hidden = $('hkc').hidden = !KCP.on || !window.DYKC;
+  document.querySelector('[data-sk=hkc]').hidden = $('hkc').hidden;
   if ($('namekey').hidden) return;
   if (!renderKC.io) {
     renderKC.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { kcVis = true; renderKC.io.disconnect(); DYKC.FONTS.forEach(f => DYKC.ready(f.id).then(() => { kcFL[f.id] = 1; const b = $('kc-font').querySelector(`[data-v="${f.id}"]`); if (b) b.style.font = `${f.w} 19px "${f.fam}"`; }).catch(() => {})); kcPaint(); } }, { rootMargin: '200px' });
@@ -2088,6 +2160,7 @@ function renderST(d) {
   const k = d.namestand || {};
   STP = { on: k.on !== false, price: k.price || '' };
   $('namestand').hidden = $('hst').hidden = !STP.on || !window.DYST || !window.DYKC;
+  document.querySelector('[data-sk=hst]').hidden = $('hst').hidden;
   if ($('namestand').hidden) return;
   if (!renderST.io) {
     renderST.io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { stVis = true; renderST.io.disconnect(); stPaint(); } }, { rootMargin: '200px' });
