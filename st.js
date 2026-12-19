@@ -4,8 +4,9 @@
   'use strict';
   const K = () => window.DYKC;
   /* размери в мм */
-  const H = 16, T = 5, TOP = 1.2, OUT = 4, D = H, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
-  const MT = 1, FS = 13, BACK = 6, M = 8, G = 8, BEDMAX = 248;      // основа: височина, вграден надпис, предна ивица, отзад, краища, между частите
+  let H = 16, D = 16, M = 8;                                                   // височина на основата и краищата – регулират се (layout ги слага)
+  const T = 5, TOP = 1.2, OUT = 4, CL = .25, SW = T + 2 * CL;  // процепите минават през основата – частите стъпват на масата
+  const MT = 1, FS = 13, BACK = 6, G = 8, BEDMAX = 248;      // основа: височина, вграден надпис, предна ивица, отзад, краища, между частите
   const CAPS = [34, 30, 26, 22];
   const EMB = [
     { id: 'none', name: 'Без плочка', ic: '✕' },
@@ -26,6 +27,8 @@
 
   /* ---- разположение на всичко в мм ---- */
   function layout(o) {
+    H = D = Math.min(30, Math.max(12, Math.round(+o.bh || 16)));      // височина на основата (процепите минават през нея)
+    M = 8 + Math.min(30, Math.max(0, Math.round(+o.bx || 0)));        // основата излиза наляво и надясно
     const F = fontOf(o.font), up = o.up !== false;
     const name = (up ? clean(o.name, MAXN).toLocaleUpperCase('bg') : clean(o.name, MAXN)) || 'ИМЕ';
     const motto = clean(o.motto, MAXM);
@@ -55,7 +58,7 @@
       Tl = { e, x0: M, PH: TV + D, cx: TW / 2, cy: (top + bot) / 2 + (st3 || tt ? 0 : 1), s, tt, st3, ring, num: clean(o.num, 3).replace(/\D/g, '') || '10', lt: lettersOf(o.lt) };
     }
     if (Tl) B.slots.unshift([M - .3, M + TW + .3]);
-    return { o, F, P, B, Tl, tile, TW, TV };
+    return { o, F, P, B, Tl, tile, TW, TV, H, M };
   }
 
   /* ---- рисуване (мм; canvas е мащабиран) ---- */
@@ -149,7 +152,7 @@
   }
   function mottoText(c, L) {
     const B = L.B, [x0, y0, x1, y1] = B.mu, m = K().geo.measure(B.motto, L.F);
-    const k = Math.min((y1 - y0) / Math.max(m.a + Math.max(0, m.d), 1), (x1 - x0) / Math.max(m.l + m.r, 1), 8 / Math.max(m.a, 1));
+    const k = Math.min((y1 - y0) / Math.max(m.a + Math.max(0, m.d), 1), (x1 - x0) / Math.max(m.l + m.r, 1), (H - 6) / Math.max(m.a, 1));
     c.font = fcss(L.F, 100 * k); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     c.fillText(B.motto, (x0 + x1) / 2 - (m.r - m.l) / 2 * k, (y0 + y1) / 2 + (m.a - m.d) / 2 * k);
   }

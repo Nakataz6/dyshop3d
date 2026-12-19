@@ -738,6 +738,10 @@ html.classic .shq summary{color:var(--hot)}
         <label for="st-lt" id="st-ltl" hidden>Букви (до 4, напр. К, КМ, К&amp;М, ПФК)<input id="st-lt" maxlength="6" placeholder="първата буква на името" autocomplete="off" style="max-width:240px"></label>
         <div id="st-tbox" style="display:grid;gap:8px"><label for="st-tw">Ширина на плочката <output id="st-twv">60 мм</output><input type="range" id="st-tw" min="50" max="90" step="5" value="60"></label><label for="st-th">Височина на плочката <output id="st-thv">62 мм</output><input type="range" id="st-th" min="45" max="100" step="5" value="60"></label><small class="mute">По-голямата плочка получава и по-дълбока опора в основата – да стои стабилно.</small><small class="mute">Добави към плочката (по желание):</small><div class="kcch" id="st-x"></div>
         <label for="st-tt">Надпис под емблемата<input id="st-tt" maxlength="10" placeholder="напр. 1914 или ШАМПИОН" autocomplete="off"></label></div></div>
+      <div class="kcg"><b>Основа</b>
+        <label for="st-bx">Да излиза наляво и надясно <output id="st-bxv">0 мм</output><input type="range" id="st-bx" min="0" max="30" step="2" value="0"></label>
+        <label for="st-bh">Височина на основата <output id="st-bhv">16 мм</output><input type="range" id="st-bh" min="12" max="30" step="2" value="16"></label>
+        <small class="mute">Цялата стойка е до 25 см (за принтера) – ако основата излиза много, името става малко по-малко.</small></div>
       <div class="kcg"><b>Шрифт</b><div class="kcch fonts" id="st-font"></div></div>
       <div class="kcg"><b>Цвят на основата и контура</b><div class="kcsw" id="st-c1"></div></div>
       <div class="kcg"><b>Цвят на буквите</b><div class="kcsw" id="st-c2"></div></div>
@@ -922,7 +926,7 @@ html.classic .shq summary{color:var(--hot)}
   <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
-<script src="lib/earcut.min.js"></script><script src="kc.js?v=st1"></script><script src="st.js?v=7"></script>
+<script src="lib/earcut.min.js"></script><script src="kc.js?v=st1"></script><script src="st.js?v=8"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -2020,10 +2024,10 @@ addEventListener('resize', () => kcPaint());
 /* ---------- стойка с име ---------- */
 let STP = { on: true, price: '' };
 const ST_FONTS = ['russo', 'rubik', 'dela', 'unbounded', 'montalt', 'comfortaa', 'lobster'];
-const stSt = Object.assign({ n: '', m: '', e: 'star', u: '10', l: '', t: '', x: '', w: 60, h: 62, f: 'russo', b: '', c: '' }, store('dy_st') || {});
+const stSt = Object.assign({ n: '', m: '', e: 'star', u: '10', l: '', t: '', x: '', w: 60, h: 62, bx: 0, bh: 16, f: 'russo', b: '', c: '' }, store('dy_st') || {});
 let stQty = 1, stVis = false, stT, stV = null, stSeq = 0;
-const stOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, lt: s.l, tt: s.t, x: s.x, tw: +s.w || 60, th: +s.h || 62, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
-const stDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e === 'initial' && s.l ? ` „${s.l}“` : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && ((+s.w || 60) !== 60 || (+s.h || 62) !== 62) ? `, плочка ${+s.w || 60} × ${+s.h || 62} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
+const stOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, lt: s.l, tt: s.t, x: s.x, tw: +s.w || 60, th: +s.h || 62, bx: +s.bx || 0, bh: +s.bh || 16, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
+const stDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e === 'initial' && s.l ? ` „${s.l}“` : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && ((+s.w || 60) !== 60 || (+s.h || 62) !== 62) ? `, плочка ${+s.w || 60} × ${+s.h || 62} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}${+s.bx ? `, основата излиза по ${+s.bx} мм` : ''}${(+s.bh || 16) !== 16 ? `, основа висока ${+s.bh} мм` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
 function stPaint() {
   if (!window.DYST || !stVis) return;
   clearTimeout(stT);
@@ -2052,7 +2056,7 @@ function stUI() {
   sw('st-c1', stSt.b); sw('st-c2', stSt.c);
   sel($('st-emb'), stSt.e); sel($('st-font'), stSt.f);
   $('st-numl').hidden = stSt.e !== 'num'; $('st-ltl').hidden = stSt.e !== 'initial'; $('st-lt').value = stSt.l || ''; $('st-tbox').hidden = stSt.e === 'none';
-  $('st-x').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(stSt.x || '').includes(b.dataset.v))); $('st-tt').value = stSt.t || ''; $('st-tw').value = +stSt.w || 60; $('st-twv').textContent = (+stSt.w || 60) + ' мм'; $('st-th').value = +stSt.h || 62; $('st-thv').textContent = (+stSt.h || 62) + ' мм';
+  $('st-x').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(stSt.x || '').includes(b.dataset.v))); $('st-tt').value = stSt.t || ''; $('st-tw').value = +stSt.w || 60; $('st-twv').textContent = (+stSt.w || 60) + ' мм'; $('st-bx').value = +stSt.bx || 0; $('st-bxv').textContent = (+stSt.bx || 0) + ' мм'; $('st-bh').value = +stSt.bh || 16; $('st-bhv').textContent = (+stSt.bh || 16) + ' мм'; $('st-th').value = +stSt.h || 62; $('st-thv').textContent = (+stSt.h || 62) + ' мм';
   $('st-name').value = stSt.n; $('st-motto').value = stSt.m; $('st-num').value = stSt.u;
   $('st-price').textContent = prc(STP.price) || 'по запитване';
   stPaint();
@@ -2061,6 +2065,7 @@ function stSet(k, v) { stSt[k] = v; store('dy_st', stSt); stUI(); }
 [['st-emb', 'e'], ['st-font', 'f'], ['st-c1', 'b'], ['st-c2', 'c']].forEach(([id, k]) => $(id).addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) stSet(k, b.dataset.v); }));
 $('st-x').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (!b) return; const v = b.dataset.v, x = String(stSt.x || ''); stSet('x', x.includes(v) ? x.replace(v, '') : DYST.XTRA.map(q => q.id).filter(q => q === v || x.includes(q)).join('')); });
 [['st-name', 'n', 12], ['st-motto', 'm', 40], ['st-tt', 't', 10]].forEach(([id, k, n]) => $(id).addEventListener('input', e => { stSt[k] = window.DYST ? DYST.clean(e.target.value, n) : ''; store('dy_st', stSt); $('st-msg').textContent = ''; stPaint(); }));
+[['st-bx', 'bx'], ['st-bh', 'bh']].forEach(([id, k]) => $(id).addEventListener('input', e => { stSt[k] = +e.target.value; $(id + 'v').textContent = stSt[k] + ' мм'; store('dy_st', stSt); stPaint(); }));
 $('st-th').addEventListener('input', e => { stSt.h = +e.target.value; $('st-thv').textContent = stSt.h + ' мм'; store('dy_st', stSt); stPaint(); });
 $('st-tw').addEventListener('input', e => { stSt.w = +e.target.value; $('st-twv').textContent = stSt.w + ' мм'; store('dy_st', stSt); stPaint(); });
 $('st-lt').addEventListener('input', e => { stSt.l = DYST.lettersOf(e.target.value); store('dy_st', stSt); stPaint(); });
@@ -2071,7 +2076,7 @@ $('st-add').addEventListener('click', () => {
   const n = DYST.clean($('st-name').value, 12);
   if (!n) { $('st-msg').textContent = 'Напиши име.'; $('st-name').focus(); return; }
   if (stSt.b === stSt.c) { $('st-msg').textContent = 'Избери различни цветове за основата и буквите.'; return; }
-  const tl = stSt.e !== 'none', st = { n, m: DYST.clean($('st-motto').value, 40), e: stSt.e, u: stSt.e === 'num' ? (stSt.u || '10') : '', l: stSt.e === 'initial' ? DYST.lettersOf($('st-lt').value) : '', t: tl ? DYST.clean($('st-tt').value, 10) : '', x: tl ? String(stSt.x || '') : '', w: tl ? (+stSt.w || 60) : 60, h: tl ? (+stSt.h || 62) : 62, f: stSt.f, b: stSt.b, c: stSt.c };
+  const tl = stSt.e !== 'none', st = { n, m: DYST.clean($('st-motto').value, 40), e: stSt.e, u: stSt.e === 'num' ? (stSt.u || '10') : '', l: stSt.e === 'initial' ? DYST.lettersOf($('st-lt').value) : '', t: tl ? DYST.clean($('st-tt').value, 10) : '', x: tl ? String(stSt.x || '') : '', w: tl ? (+stSt.w || 60) : 60, h: tl ? (+stSt.h || 62) : 62, bx: +stSt.bx || 0, bh: +stSt.bh || 16, f: stSt.f, b: stSt.b, c: stSt.c };
   const same = cart.find(l => l.st && JSON.stringify(l.st) === JSON.stringify(st));
   if (same) same.qty = Math.min(99, same.qty + stQty); else cart.push({ id: 'st-' + Date.now().toString(36), qty: stQty, color: '', st });
   saveCart(); paintCart(); stQty = 1; $('st-q').textContent = 1;

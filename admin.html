@@ -333,6 +333,8 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
             <label>Височина на плочката (45–100 мм)<input id="sd-h" type="number" min="45" max="100" step="5" value="62" style="max-width:140px"></label>
             <label>Надпис под емблемата<input id="sd-t" maxlength="10" placeholder="по желание"></label>
             <label>Добави към плочката<select id="sd-x"><option value="">нищо</option><option value="s">3 звездички отгоре</option><option value="r">кръг около емблемата</option><option value="sr">звездички + кръг</option></select></label>
+            <label>Основата да излиза наляво и надясно (0–30 мм)<input id="sd-bx" type="number" min="0" max="30" step="2" value="0" style="max-width:140px"></label>
+            <label>Височина на основата (12–30 мм)<input id="sd-bh" type="number" min="12" max="30" step="2" value="16" style="max-width:140px"></label>
             <label>Шрифт<select id="sd-f"></select></label>
             <label>Цвят на основата<select id="sd-b"></select></label>
             <label>Цвят на буквите<select id="sd-c"></select></label>
@@ -369,7 +371,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 
 <script src="lib/earcut.min.js"></script>
 <script src="kc.js?v=st1"></script>
-<script src="st.js?v=7"></script>
+<script src="st.js?v=8"></script>
 <script>
 {
 const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -921,8 +923,8 @@ async function kcFiles(k, pre) {
 }
 /* ---------- стойки с име ---------- */
 const SD_FONTS = ['russo', 'rubik', 'dela', 'unbounded', 'montalt', 'comfortaa', 'lobster'];
-const sdOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, lt: s.l, tt: s.t, x: s.x, tw: +s.w || 60, th: +s.h || 62, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
-const sdDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e === 'initial' && s.l ? ` „${s.l}“` : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && ((+s.w || 60) !== 60 || (+s.h || 62) !== 62) ? `, плочка ${+s.w || 60} × ${+s.h || 62} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
+const sdOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, lt: s.l, tt: s.t, x: s.x, tw: +s.w || 60, th: +s.h || 62, bx: +s.bx || 0, bh: +s.bh || 16, font: s.f, c1: kcHex(s.b), c2: kcHex(s.c) });
+const sdDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e === 'initial' && s.l ? ` „${s.l}“` : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && ((+s.w || 60) !== 60 || (+s.h || 62) !== 62) ? `, плочка ${+s.w || 60} × ${+s.h || 62} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}${+s.bx ? `, основата излиза по ${+s.bx} мм` : ''}${(+s.bh || 16) !== 16 ? `, основа висока ${+s.bh} мм` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
 async function sdDownload(k, btn) {
   if (window.DYApp) { say('STL файловете се свалят от компютър: отвори DY Контрол в браузъра на компютъра.', 'err'); return; }
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
@@ -952,9 +954,9 @@ function loadSD() {
   $('sd-c').innerHTML = opts(cl.map(c => [c, c]), $('sd-c').value || cl.find(c => /бял/i.test(c)) || cl[1]);
   sdPrev();
 }
-const sdForm = () => ({ n: DYST.clean($('sd-n').value, 12) || 'Краси', m: DYST.clean($('sd-m').value, 40), e: $('sd-e').value, u: $('sd-u').value.replace(/\D/g, ''), l: DYST.lettersOf($('sd-l').value), t: DYST.clean($('sd-t').value, 10), x: $('sd-x').value, w: +$('sd-w').value || 60, h: +$('sd-h').value || 62, f: $('sd-f').value, b: $('sd-b').value, c: $('sd-c').value });
+const sdForm = () => ({ n: DYST.clean($('sd-n').value, 12) || 'Краси', m: DYST.clean($('sd-m').value, 40), e: $('sd-e').value, u: $('sd-u').value.replace(/\D/g, ''), l: DYST.lettersOf($('sd-l').value), t: DYST.clean($('sd-t').value, 10), x: $('sd-x').value, w: +$('sd-w').value || 60, h: +$('sd-h').value || 62, bx: +$('sd-bx').value || 0, bh: +$('sd-bh').value || 16, f: $('sd-f').value, b: $('sd-b').value, c: $('sd-c').value });
 function sdPrev() { if (window.DYST && $('sd-pv').closest('details').open) DYST.render($('sd-pv'), sdOpts(sdForm())).catch(() => {}); }
-['sd-n', 'sd-m', 'sd-e', 'sd-l', 'sd-u', 'sd-t', 'sd-x', 'sd-w', 'sd-h', 'sd-f', 'sd-b', 'sd-c'].forEach(id => $(id).addEventListener('input', sdPrev));
+['sd-n', 'sd-m', 'sd-e', 'sd-l', 'sd-u', 'sd-t', 'sd-x', 'sd-w', 'sd-h', 'sd-bx', 'sd-bh', 'sd-f', 'sd-b', 'sd-c'].forEach(id => $(id).addEventListener('input', sdPrev));
 $('sd-pv').closest('details').addEventListener('toggle', sdPrev);
 $('sd-dl').addEventListener('click', e => sdDownload(sdForm(), e.currentTarget));
 $('sd-save').addEventListener('click', () => {
