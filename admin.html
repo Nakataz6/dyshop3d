@@ -445,6 +445,7 @@ async function enter(t, silent) {
     return;
   }
   try { if ($('remember').checked) localStorage.setItem('dy_token', token); } catch {}
+  try { localStorage.setItem('dy_owner', '1'); } catch {}
   $('login').hidden = true; $('app').hidden = false; $('logout').hidden = false;
   $('lmsg').textContent = '';
   renderAll();
