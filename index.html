@@ -21,7 +21,7 @@
 <script>if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) document.documentElement.classList.add('ios');
 if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) document.documentElement.classList.add('standalone');
-/* една тъмна тема */</script>
+try { const t = localStorage.getItem('dy_theme_me') || localStorage.getItem('dy_theme'); if (t === 'light') { document.documentElement.classList.add('classic'); document.documentElement.dataset.skin = 'bel'; } } catch {}</script>
 <style>
 :root{color-scheme:dark;
 --bg:#0e0f12;--bg2:#121318;--panel:#17181d;--panel2:#1d1f25;--line:#2a2c34;--ink:#f3efe9;--mute:#a3a6b0;
@@ -708,6 +708,56 @@ body.cr #namekey>div>p,body.cr #namestand>div>p{display:none}
   body.cr .kcbox{aspect-ratio:auto;height:calc(100dvh - 170px);min-height:420px;margin-top:10px;background:radial-gradient(120% 90% at 50% 25%,#2a2c3c,#12131b)}
 }
 @media(max-width:820px){.crback span{display:none}.crcart b{display:none}.crcart{padding:0 14px}body.cr .crbar{gap:8px;min-height:60px}.crtabs a{padding:0 10px;font-size:13px}}
+/* ===== светла тема ===== */
+html.classic[data-skin=bel]{--bg:#f6f5fc;--bg2:#efedf9;--panel:#ffffff;--panel2:#f7f6fd;--line:#e4e1f3;--ink:#16142b;--mute:#5d5a78;--hot:#6a46f2;--hot2:#6a46f2;--gold:#6a46f2;--glow:0 10px 30px #2a1f6b14;--r:18px}
+html.classic[data-skin=bel] body{background:radial-gradient(1200px 600px at 70% -10%,#e4dcff,transparent 70%),var(--bg)}
+html.classic[data-skin=bel] h1,html.classic[data-skin=bel] .hero h1{font-family:Unbounded,Manrope,sans-serif}
+html.classic[data-skin=bel] h2,html.classic[data-skin=bel] h3,html.classic[data-skin=bel] .shead h2{font-family:Manrope,system-ui,sans-serif}
+html.classic[data-skin=bel] .perso h2{font-family:Unbounded,Manrope,sans-serif}
+html.classic[data-skin=bel] .logo b{font-family:Unbounded,sans-serif}
+html.classic[data-skin=bel] .logo b i{color:var(--hot)}html.classic[data-skin=bel] .logo small{color:var(--mute)}
+html.classic[data-skin=bel] header{background:#fffffff2;border-bottom:1px solid var(--line)}
+html.classic[data-skin=bel] .search input{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .btn{background:linear-gradient(180deg,#8a6cff,#6a46f2);box-shadow:0 8px 20px #6a46f240}
+html.classic[data-skin=bel] .btn.ghost{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1.5px #d9d4f0}
+html.classic[data-skin=bel] .ib{background:#fff}
+html.classic[data-skin=bel] .icons .ib:hover,html.classic[data-skin=bel] .mnav a:hover{background:#f1eefc}
+@media(max-width:820px){html.classic[data-skin=bel] .mnav a{background:#fff;border-color:var(--line)}html.classic[data-skin=bel] .mnav a.on{background:linear-gradient(180deg,#8a6cff,#6a46f2)}}
+html.classic[data-skin=bel][data-skin] .hero{background:linear-gradient(120deg,#ffffff 0%,#f4f0ff 55%,#e8e0ff 100%);border:1px solid var(--line);box-shadow:0 20px 50px #2a1f6b18}
+html.classic[data-skin=bel] .hero h1 em{color:#6a46f2;text-shadow:none;font-style:normal}
+html.classic[data-skin=bel] .hlead{color:#4a4766}
+html.classic[data-skin=bel] .hero .slides{background:radial-gradient(circle at 50% 45%,#ffffff,#e6e0fb 80%)}
+html.classic[data-skin=bel] .hfeat>div{background:#ffffffd9;border-color:var(--line);box-shadow:0 6px 18px #2a1f6b0f}
+html.classic[data-skin=bel] .hfeat i,html.classic[data-skin=bel] .perks i{background:#6a46f218}
+html.classic[data-skin=bel] .cat{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .cat[aria-pressed=true]{background:#f1edff;border-color:var(--hot);box-shadow:0 0 0 1px var(--hot),0 10px 26px #6a46f222}
+html.classic[data-skin=bel] .carr{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .perso{background:linear-gradient(120deg,#ffffff,#f3efff);border-color:var(--line);box-shadow:0 20px 50px #2a1f6b14}
+html.classic[data-skin=bel] .pform{background:#faf9ff;border-color:var(--line)}
+html.classic[data-skin=bel] .pform select,html.classic[data-skin=bel] .pform input{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .pform .kcsw button{border-color:#00000022}
+html.classic[data-skin=bel] .pprev{background:radial-gradient(circle at 50% 45%,#ffffff,#e9e3fb 80%)}
+html.classic[data-skin=bel] .pchk{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .card{background:#fff;border:1px solid #ebe8f6;box-shadow:0 6px 18px #2a1f6b0d}
+html.classic[data-skin=bel] .card:hover{border-color:#6a46f288;box-shadow:0 14px 30px #2a1f6b1f}
+html.classic[data-skin=bel] .pic,html.classic[data-skin=bel] .pgrid .big{background:radial-gradient(circle at 50% 40%,#f7f5fe,#e7e3f5)}
+html.classic[data-skin=bel] .heart{color:var(--hot)}
+html.classic[data-skin=bel] .add{background:linear-gradient(180deg,#8a6cff,#6a46f2)}
+html.classic[data-skin=bel] .perks{background:#fff;border-color:var(--line);box-shadow:0 6px 18px #2a1f6b0d}
+html.classic[data-skin=bel] .promo{background:linear-gradient(110deg,#ffffff 45%,#efe9ff)}
+html.classic[data-skin=bel] .kcbox{background:radial-gradient(120% 90% at 50% 20%,#ffffff,#e8e3f7)}
+html.classic[data-skin=bel] .crback{background:#f1eefc}
+html.classic[data-skin=bel] .crtabs{background:#fff;border-color:var(--line)}
+html.classic[data-skin=bel] .tabbar{background:#fffffff5}
+html.classic[data-skin=bel] .tabbar .on{box-shadow:inset 0 0 0 1.5px var(--hot);background:#6a46f214}
+html.classic[data-skin=bel] .step .n{font-family:Manrope,sans-serif}
+html.classic[data-skin=bel] .npanel,html.classic[data-skin=bel] #chat,html.classic[data-skin=bel] #buddy .bubble{background:#fff}
+html.classic[data-skin=bel] #chat .ct{background:linear-gradient(135deg,#efe9ff,#fff)}
+html.classic[data-skin=bel] .ndev button,html.classic[data-skin=bel] .cm .acts button{border-color:#6a46f266;background:#6a46f212;color:#4b2fc4}
+html.classic[data-skin=bel] .done .thx{background:linear-gradient(90deg,#8a6cff,#4b2fc4);-webkit-background-clip:text;background-clip:text}
+html.classic[data-skin=bel] .upd{background:linear-gradient(90deg,#6a46f2,#8a6cff)}
+html.classic[data-skin=bel] .upd button{background:#fff;color:#4b2fc4}
+html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
 </style>
 </head>
 <body>
@@ -988,6 +1038,8 @@ body.cr #namekey>div>p,body.cr #namestand>div>p{display:none}
 
 <dialog class="side" id="set" aria-labelledby="set-h">
   <div class="sethd"><h2 id="set-h">⚙ Настройки</h2><button class="x" id="set-x" aria-label="Затвори">✕</button></div>
+  <section class="sg"><h3>🎨 Тема</h3><p class="mute">Избери тъмна или светла.</p>
+    <div class="themes" id="themes"><button type="button" class="th" data-th="dark"><span class="sw3"><i style="background:#0c0d13"></i><i style="background:#151722"></i><i style="background:#7c5cff"></i></span><b>🌙 Тъмна</b></button><button type="button" class="th" data-th="light"><span class="sw3"><i style="background:#ffffff"></i><i style="background:#f1edff"></i><i style="background:#6a46f2"></i></span><b>☀️ Светла</b></button></div></section>
   <section class="sg"><h3>🤖 Помощникът DY</h3><div class="srow"><span id="set-bd"></span><button type="button" class="btn ghost sbtn" id="set-bb"></button></div></section>
   <section class="sg"><h3>🔔 Известия</h3><div class="srow"><span id="set-nt"></span><button type="button" class="btn ghost sbtn" id="set-nb"></button></div></section>
   <section class="sg"><h3>🔗 Сподели DY SHOP 3D</h3><p class="mute">Изпрати линка на приятел – с един бутон.</p>
@@ -1987,8 +2039,19 @@ $('a2bar-x').addEventListener('click', () => { store('dy_a2x', 1); $('a2bar').hi
 if (IOS && !STANDALONE && !store('dy_a2x')) setTimeout(() => { $('a2bar').hidden = false; }, 3500);
 
 /* ---------- настройки: тема, известия, обновяване ---------- */
-function applyTheme() { const el = document.documentElement; el.classList.remove('classic'); delete el.dataset.skin; }
-function curTheme() { return 'dark'; }
+function applyTheme(t) {
+  const el = document.documentElement, lt = t === 'light';
+  el.classList.toggle('classic', lt); if (lt) el.dataset.skin = 'bel'; else delete el.dataset.skin;
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = lt ? '#ffffff' : '#0c0d13';
+  document.querySelectorAll('.th').forEach(b => b.setAttribute('aria-pressed', b.dataset.th === (lt ? 'light' : 'dark')));
+  if (typeof pzPaint === 'function') pzPaint();
+}
+function curTheme() { return document.documentElement.dataset.skin === 'bel' ? 'light' : 'dark'; }
+$('themes').addEventListener('click', e => {
+  const b = e.target.closest('.th'); if (!b) return;
+  try { localStorage.setItem('dy_theme_me', b.dataset.th); localStorage.setItem('dy_theme_meT', Date.now()); } catch {}
+  applyTheme(b.dataset.th);
+});
 const APKS = 'https://github.com/Nakataz6/dyshop3d/releases/download/app/';
 const UPD = { v: null, me: 0, err: false };
 const appVer = () => { try { return window.DYApp && DYApp.version ? +DYApp.version() : 0; } catch { return 0; } };
@@ -2304,6 +2367,13 @@ addEventListener('hashchange', route);
 $('crcart').addEventListener('click', () => $('cartbtn').click());
 $('mnav').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; $('mnav').querySelectorAll('a').forEach(x => x.classList.toggle('on', x === a)); });
 function render(d) {
+  /* темата от DY Контрол печели: личният избор от ⚙ важи само ако е направен след последната смяна в контрола */
+  { const dt = d.theme === 'light' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('dy_theme', dt);
+      if (localStorage.getItem('dy_theme_me') && +(localStorage.getItem('dy_theme_meT') || 0) < (+d.themeT || 1)) { localStorage.removeItem('dy_theme_me'); localStorage.removeItem('dy_theme_meT'); }
+      applyTheme(localStorage.getItem('dy_theme_me') || dt);
+    } catch { applyTheme(dt); } }
   renderNews(d.news);
   catalog = Array.isArray(d.items) ? d.items : [];
   if (d.items) loaded = true;

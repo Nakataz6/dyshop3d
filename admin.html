@@ -350,10 +350,10 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         </details>
         <p class="mute" style="font-size:14px">В Bambu Studio: отвори заедно файловете на всяка част (напр. 3-tabela + 4-tabela-bukvi) → „Да“ на въпроса за един обект с няколко части → дай цветовете. Всичко се печата легнало, без подпори: основа 14 мм + надпис 1 мм, табела и плочка 5 мм + букви 1,2 мм. Процепите минават през основата – табелата и плочката стъпват на масата.</p>
       </div>
-      <div class="card" style="display:grid;gap:12px" hidden>
+      <div class="card" style="display:grid;gap:12px">
         <h2>🎨 Тема на сайта</h2>
         <p class="mute">Как изглежда магазинът за всички клиенти. (Всеки клиент може да си смени темата и сам от ⚙ на сайта.)</p>
-        <div class="seg" id="sth" style="flex-wrap:wrap"><button type="button" data-v="classic">Класическа</button><button type="button" data-v="dark">Неон (тъмна)</button><button type="button" data-v="svetal">Светъл магазин</button><button type="button" data-v="rabotilnitsa">Работилница (жълта)</button><button type="button" data-v="galeriya">Галерия (бяло-черна)</button><button type="button" data-v="smel">Смел (рамки)</button><button type="button" data-v="pastel">Пастел (розова)</button><button type="button" data-v="koleda">Коледа (със сняг)</button><button type="button" data-v="studio">Студио (меню отстрани)</button></div>
+        <div class="seg" id="sth" style="flex-wrap:wrap"><button type="button" data-v="dark">🌙 Тъмна</button><button type="button" data-v="light">☀️ Светла</button></div>
       </div>
       <div class="card" style="display:grid;gap:12px">
         <h2>🌗 Тема на контролния център</h2>
@@ -1217,13 +1217,13 @@ $('nw-save').addEventListener('click', () => {
 });
 
 function paintThemes() {
-  const t = data && data.theme ? data.theme : 'classic';
+  const t = data && data.theme === 'light' ? 'light' : 'dark';
   document.querySelectorAll('#sth button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === t));
   const a = document.documentElement.dataset.theme || '';
   document.querySelectorAll('#ath button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === a));
 }
 document.querySelectorAll('#sth button').forEach(b => b.addEventListener('click', () => {
-  if (!data || data.theme === b.dataset.v || (!data.theme && b.dataset.v === 'classic')) return paintThemes();
+  if (!data || (data.theme === 'light' ? 'light' : 'dark') === b.dataset.v) return paintThemes();
   data.theme = b.dataset.v; data.themeT = Date.now(); paintThemes();
   run('Запазвам темата...', async () => { await saveData('Тема на сайта: ' + b.textContent); });
 }));
