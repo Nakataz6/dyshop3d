@@ -1366,6 +1366,7 @@ async function seal(obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   return [tag, b64u(await SUB.exportKey('raw', eph.publicKey)), b64u(iv), b64u(await SUB.encrypt({ name: 'AES-GCM', iv }, k, pt))].join('.');
 }
+const ordURL = () => (/^https:\/\/[\w.-]+(\/[\w.\/-]*)?$/.test(ORD.relay || '') ? ORD.relay.replace(/\/+$/, '') : 'https://ntfy.sh') + '/' + encodeURIComponent(ORD.topic);
 async function sendOnline(obj) {
   if (!ORD || !window.crypto || !SUB) throw new Error('off');
   const sk = b64u(crypto.getRandomValues(new Uint8Array(16)));
@@ -1374,7 +1375,7 @@ async function sendOnline(obj) {
   let r = null, why = '';
   for (let i = 0; i < 3; i++) {
     if (i) await new Promise(ok => setTimeout(ok, 1500 * i));
-    try { r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body }); if (r.ok) break; why = 'код ' + r.status; if (r.status < 500 && r.status !== 429) break; }
+    try { r = await fetch(ordURL(), { method: 'POST', body }); if (r.ok) break; why = 'код ' + r.status; if (r.status < 500 && r.status !== 429) break; }
     catch { r = null; why = navigator.onLine === false ? 'няма интернет' : 'връзката е блокирана'; }
   }
   if (!r || !r.ok) { const e = new Error('net'); e.why = why; throw e; }

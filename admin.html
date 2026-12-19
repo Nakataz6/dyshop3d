@@ -184,6 +184,12 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         <div class="filt" id="o-filt"></div>
         <div class="olist" id="olist"></div>
       </div>
+      <div class="card" id="o-relay" hidden>
+        <h2>📮 Препращач за поръчките</h2>
+        <p class="mute">От 16.12.2026 ntfy.sh не приема поръчки направо от сайта. Поръчките минават през твой безплатен препращач в Cloudflare. Как се прави – виж <a href="https://github.com/Nakataz6/dyshop3d/blob/main/tools/PREPRASHTACH.md" target="_blank" rel="noopener">упътването</a>.</p>
+        <label for="o-rl">Адрес на препращача<input id="o-rl" type="url" inputmode="url" placeholder="https://dy-porachki.твоето-име.workers.dev" autocomplete="off"></label>
+        <div class="bar"><button class="go" id="o-rsave">Запази</button><button class="ghost sm" id="o-rtest">Провери</button><span class="mute" id="o-rmsg" role="status"></span></div>
+      </div>
     </div>
 
     <div data-p="items" hidden style="display:grid;gap:22px">
@@ -794,8 +800,25 @@ async function decryptAll() {
 function showOrders() {
   const on = !!data.orders;
   $('o-setup').hidden = on; $('o-lock').hidden = !on || !!okey; $('o-main').hidden = !on || !okey;
+  $('o-relay').hidden = !on;
+  if (on) { const w = $('o-relay').querySelector('h2'); w.textContent = data.orders.relay ? '📮 Препращач за поръчките ✓' : '⚠ Поръчките от сайта не стигат – настрой препращача'; if (document.activeElement !== $('o-rl')) $('o-rl').value = data.orders.relay || ''; }
   if (on && okey) renderOrders();
 }
+const relayOK = u => /^https:\/\/[\w.-]+(\/[\w.\/-]*)?$/.test(u);
+$('o-rsave').addEventListener('click', async () => {
+  const u = $('o-rl').value.trim().replace(/\/+$/, '');
+  if (u && !relayOK(u)) { $('o-rmsg').textContent = 'Адресът трябва да започва с https://'; return; }
+  $('o-rmsg').textContent = 'Запазвам…';
+  try { if (u) data.orders.relay = u; else delete data.orders.relay; await saveData(u ? 'Препращач за поръчките' : 'Махнат препращач за поръчките'); $('o-rmsg').textContent = 'Запазено ✓ – след 1–2 минути важи и на сайта.'; showOrders(); }
+  catch { $('o-rmsg').textContent = 'Не успях да запазя. Опитай пак.'; }
+});
+$('o-rtest').addEventListener('click', async () => {
+  const u = $('o-rl').value.trim().replace(/\/+$/, '');
+  if (!relayOK(u)) { $('o-rmsg').textContent = 'Първо въведи адреса (https://…).'; return; }
+  $('o-rmsg').textContent = 'Проверявам…';
+  try { const r = await fetch(u + '/', { cache: 'no-store' }); const t = await r.text(); $('o-rmsg').textContent = /препращачът работи/.test(t) ? 'Работи ✓' : 'Отговаря, но не е препращачът на DY SHOP 3D.'; }
+  catch { $('o-rmsg').textContent = 'Не отговаря – провери адреса и дали си натиснал Deploy.'; }
+});
 const when = t => new Date(t * 1000).toLocaleString('bg-BG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const telOf = p => String(p || '').replace(/[^\d+]/g, '');
 /* пратка: куриер и номер, заключени с ключа на клиента (само той ги вижда на сайта) */
