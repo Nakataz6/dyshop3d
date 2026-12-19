@@ -686,7 +686,14 @@ body.cr #buddy{display:none}
 .perks b{font:800 15px Manrope,sans-serif}.perks small{color:var(--mute);font-size:13.5px}
 @media(max-width:820px){.perks{grid-template-columns:1fr 1fr;padding:16px}}
 /* отделен екран за създаване */
-.stlb{width:100%;margin-top:10px}
+.stlbox{display:grid;gap:10px;margin-top:12px;padding:14px;border-radius:16px;border:1.5px dashed var(--line);background:var(--panel2)}
+.stlbox small{font-weight:600}
+.stlp{display:grid;gap:6px}
+.stlp label{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font-weight:700;font-size:14.5px;cursor:pointer}
+.stlp input{width:20px;height:20px;accent-color:var(--hot)}
+.stlp i{margin-left:auto;font-style:normal;font-size:12.5px;color:var(--mute);display:flex;align-items:center;gap:6px}
+.stlp i span{width:14px;height:14px;border-radius:50%;border:1px solid #8886}
+.stlbtns{display:flex;gap:8px;flex-wrap:wrap}.stlbtns .btn{flex:1;min-height:44px;padding:0 14px;font-size:14.5px}
 .crbar{display:none}
 body.cr .bar,body.cr .mnav,body.cr .msearch,body.cr .ticker,body.cr #a2bar{display:none!important}
 body.cr .crbar{display:flex;align-items:center;gap:12px;min-height:68px}
@@ -915,7 +922,11 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
         <label>Височина <output id="kc-shv"></output><input type="range" id="kc-sh" min="60" max="160" step="5" value="100"></label>
         <button type="button" class="sm" id="kc-s0">↺ Нормален размер</button></div>
       <div class="kcbuy"><span class="kcp" id="kc-price"></span><span class="kcq"><button type="button" id="kc-m" aria-label="По-малко">−</button><output id="kc-q">1</output><button type="button" id="kc-p" aria-label="Повече">+</button></span><button class="btn" type="button" id="kc-add"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Добави в кошницата</button></div>
-      <button class="btn ghost stlb" type="button" id="kc-stl" hidden>⬇ Свали STL файловете</button>
+      <div class="stlbox" id="kc-stlbox" hidden>
+        <b>⬇ STL файлове <small class="mute">(вижда се само при теб)</small></b>
+        <div class="stlp" id="kc-parts"></div>
+        <div class="stlbtns"><button class="btn ghost" type="button" id="kc-stl-sel">Свали избраните</button><button class="btn" type="button" id="kc-stl-all">Свали всички</button></div>
+      </div>
       <p id="kc-msg" role="status"></p>
     </div>
   </section>
@@ -943,7 +954,11 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
       <div class="kcg"><b>Цвят на основата и контура</b><div class="kcsw" id="st-c1"></div></div>
       <div class="kcg"><b>Цвят на буквите</b><div class="kcsw" id="st-c2"></div></div>
       <div class="kcbuy"><span class="kcp" id="st-price"></span><span class="kcq"><button type="button" id="st-m" aria-label="По-малко">−</button><output id="st-q">1</output><button type="button" id="st-p" aria-label="Повече">+</button></span><button class="btn" type="button" id="st-add"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Добави в кошницата</button></div>
-      <button class="btn ghost stlb" type="button" id="st-stl" hidden>⬇ Свали STL файловете</button>
+      <div class="stlbox" id="st-stlbox" hidden>
+        <b>⬇ STL файлове <small class="mute">(вижда се само при теб)</small></b>
+        <div class="stlp" id="st-parts"></div>
+        <div class="stlbtns"><button class="btn ghost" type="button" id="st-stl-sel">Свали избраните</button><button class="btn" type="button" id="st-stl-all">Свали всички</button></div>
+      </div>
       <p id="st-msg" role="status"></p>
     </div>
   </section>
@@ -2142,6 +2157,7 @@ const kcDesc = k => window.DYKC ? `${DYKC.tpl(k.t).name}, шрифт ${DYKC.font
 let kcVis = false, kcT, kc3 = store('dy_kc3') !== false, kcV = null, kcSeq = 0;
 function kcPaint() {
   if (!window.DYKC || !kcVis) return;
+  try { stlList('kc'); } catch {}
   clearTimeout(kcT);
   if (kc3 && !kcV) { kcV = DYKC.viewer($('kc-3d')); if (!kcV) kc3 = false; }
   $('kc-3d').hidden = !kc3; $('kc-cv').hidden = kc3; $('kc-3b').setAttribute('aria-pressed', kc3);
@@ -2229,6 +2245,7 @@ const stOpts = s => ({ name: s.n, motto: s.m, emb: s.e, num: s.u, lt: s.l, tt: s
 const stDesc = s => window.DYST ? `${DYST.emb(s.e).name.toLowerCase()}${s.e === 'num' ? ' ' + (s.u || '') : ''}${s.e === 'initial' && s.l ? ` „${s.l}“` : ''}${s.e !== 'none' && s.x ? ' + ' + DYST.XTRA.filter(x => s.x.includes(x.id)).map(x => x.name.toLowerCase()).join(' + ') : ''}${s.e !== 'none' && s.t ? ` + надпис под емблемата „${s.t}“` : ''}${s.e !== 'none' && ((+s.w || 60) !== 60 || (+s.h || 62) !== 62) ? `, плочка ${+s.w || 60} × ${+s.h || 62} мм` : ''}${s.m ? `, надпис „${s.m}“` : ''}${+s.bx ? `, основата излиза по ${+s.bx} мм` : ''}${(+s.bh || 16) !== 16 ? `, основа висока ${+s.bh} мм` : ''}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, основа ${String(s.b || '').toLowerCase()}, букви ${String(s.c || '').toLowerCase()}` : '';
 function stPaint() {
   if (!window.DYST || !stVis) return;
+  try { stlList('st'); } catch {}
   clearTimeout(stT);
   if (!stV) { stV = DYKC.viewer($('st-3d'), { pitch: .5, fit: 1.3 }); if (!stV) { $('st-sz').textContent = '3D прегледът не върви на това устройство'; return; } }
   const o = stOpts({ ...stSt, n: stSt.n || 'Име' }), my = ++stSeq;
@@ -2308,24 +2325,51 @@ async function dlFiles(list) {
     await new Promise(z => setTimeout(z, 600));
   }
 }
-async function stlBtn(btn, msg, make) {
+const stlOff = { kc: new Set(), st: new Set() };
+function kcParts() { return [['1-osnova', 'Основа', kcSt.b], ['2-nadpis', 'Надпис', kcSt.c]]; }
+function stParts() {
+  const s0 = stSt, l = [['1-osnova', 'Основа', s0.b]];
+  if ((s0.m || '').trim()) l.push(['2-osnova-nadpis', 'Надпис на основата', s0.c]);
+  l.push(['3-tabela', 'Табела с името', s0.b], ['4-tabela-bukvi', 'Буквите на името', s0.c]);
+  if (s0.e !== 'none') l.push(['5-plochka', 'Плочка', s0.b], ['6-plochka-emblema', 'Емблема на плочката', s0.c]);
+  return l;
+}
+function stlList(k) {
+  if (!OWNER) return;
+  const box = $(k + '-stlbox'); box.hidden = false;
+  const list = k === 'kc' ? kcParts() : stParts();
+  const sig = list.map(x => x.join('|')).join(';');
+  if (box.dataset.sig === sig) return; box.dataset.sig = sig;
+  $(k + '-parts').innerHTML = list.map(([id, t, col]) => `<label><input type="checkbox" data-p="${id}"${stlOff[k].has(id) ? '' : ' checked'}>${id.split('-')[0]}. ${t}<i><span style="background:${kcHex(col)}"></span>${esc(col || '')}</i></label>`).join('');
+}
+['kc', 'st'].forEach(k => $(k + '-parts').addEventListener('change', e => { const c = e.target.closest('input[data-p]'); if (c) { if (c.checked) stlOff[k].delete(c.dataset.p); else stlOff[k].add(c.dataset.p); } }));
+async function stlGo(k, btn, only) {
+  const msg = k + '-msg';
   if (window.DYApp) { $(msg).textContent = 'STL файловете се свалят от компютър – отвори сайта в браузъра на компютъра.'; return; }
+  const want = only ? [...$(k + '-parts').querySelectorAll('input:checked')].map(c => c.dataset.p) : null;
+  if (want && !want.length) { $(msg).textContent = 'Избери поне една част.'; return; }
   const old = btn.textContent; btn.disabled = true; btn.textContent = 'Правя STL…';
-  try { $(msg).textContent = await make(); }
-  catch (e) { $(msg).textContent = 'Не успях да направя STL. Опитай пак.'; }
+  try {
+    let files, info;
+    if (k === 'kc') {
+      const o = { ...kcSt, n: kcSt.n || 'Ime' }, r = await DYKC.stl(kcOpts(o)), nm = latn(DYKC.clean(o.n));
+      files = [['1-osnova', r.base, `${nm}_1-osnova_${latn(o.b).toLowerCase()}.stl`], ['2-nadpis', r.text, `${nm}_2-nadpis_${latn(o.c).toLowerCase()}.stl`]];
+      info = `${Math.round(r.w)} × ${Math.round(r.h)} мм`;
+    } else {
+      const o = { ...stSt, n: stSt.n || 'Ime' }, r = await DYST.stl(stOpts(o)), nm = 'stoyka_' + latn(o.n);
+      files = r.files.map(([part, col, blob]) => [part, blob, `${nm}_${part}_${latn(col === 'c1' ? o.b : o.c).toLowerCase()}.stl`]);
+      info = `основа ${Math.round(r.w)} × ${Math.round(r.d)} мм, височина ${Math.round(r.h)} мм`;
+    }
+    const pick = files.filter(f => !want || want.includes(f[0]));
+    await dlFiles(pick.map(f => [f[1], f[2]]));
+    $(msg).textContent = `Готово: ${pick.length} ${pick.length === 1 ? 'файл' : 'файла'} (${info}). В Bambu Studio ги отвори заедно → „Да“ на въпроса за един обект.`;
+  } catch (e) { $(msg).textContent = 'Не успях да направя STL. Опитай пак.'; }
   finally { btn.disabled = false; btn.textContent = old; }
 }
-$('kc-stl').hidden = $('st-stl').hidden = !OWNER;
-$('kc-stl').addEventListener('click', e => stlBtn(e.currentTarget, 'kc-msg', async () => {
-  const k = { ...kcSt, n: kcSt.n || 'Ime' }, r = await DYKC.stl(kcOpts(k)), nm = latn(DYKC.clean(k.n));
-  await dlFiles([[r.base, `${nm}_1-osnova_${latn(k.b).toLowerCase()}.stl`], [r.text, `${nm}_2-nadpis_${latn(k.c).toLowerCase()}.stl`]]);
-  return `Готово: 2 файла (основа и надпис), ${Math.round(r.w)} × ${Math.round(r.h)} мм. В Bambu Studio ги отвори заедно → „Да“ на въпроса за един обект.`;
-}));
-$('st-stl').addEventListener('click', e => stlBtn(e.currentTarget, 'st-msg', async () => {
-  const s0 = { ...stSt, n: stSt.n || 'Ime' }, r = await DYST.stl(stOpts(s0)), nm = 'stoyka_' + latn(s0.n);
-  await dlFiles(r.files.map(([part, col, blob]) => [blob, `${nm}_${part}_${latn(col === 'c1' ? s0.b : s0.c).toLowerCase()}.stl`]));
-  return `Готово: ${r.files.length} файла. Основата е ${Math.round(r.w)} × ${Math.round(r.d)} мм, височина ${Math.round(r.h)} мм.`;
-}));
+['kc', 'st'].forEach(k => {
+  $(k + '-stl-sel').addEventListener('click', e => stlGo(k, e.currentTarget, true));
+  $(k + '-stl-all').addEventListener('click', e => stlGo(k, e.currentTarget, false));
+});
 /* ---------- нови продукти ---------- */
 function renderNew() {
   const list = catalog.filter(it => it.new).slice(0, 6);
