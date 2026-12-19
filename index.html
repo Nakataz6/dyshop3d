@@ -1371,8 +1371,13 @@ async function sendOnline(obj) {
   const sk = b64u(crypto.getRandomValues(new Uint8Array(16)));
   const body = await seal({ ...obj, s: sk, at: new Date().toISOString() });
   if (body.length > 4000) throw new Error('long');
-  const r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body });
-  if (!r.ok) throw new Error('net');
+  let r = null, why = '';
+  for (let i = 0; i < 3; i++) {
+    if (i) await new Promise(ok => setTimeout(ok, 1500 * i));
+    try { r = await fetch('https://ntfy.sh/' + encodeURIComponent(ORD.topic), { method: 'POST', body }); if (r.ok) break; why = 'код ' + r.status; if (r.status < 500 && r.status !== 429) break; }
+    catch { r = null; why = navigator.onLine === false ? 'няма интернет' : 'връзката е блокирана'; }
+  }
+  if (!r || !r.ok) { const e = new Error('net'); e.why = why; throw e; }
   const j = await r.json().catch(() => ({}));
   const no = String(j.id || '').slice(0, 6).toUpperCase();
   remember(j.id, no, obj.k, sk);
@@ -1421,7 +1426,7 @@ $('send').addEventListener('click', async e => {
       celebrate();
     } catch (err) {
       a.disabled = false; a.textContent = 'Изпрати поръчката';
-      $('cart-msg').textContent = err.message === 'long' ? 'Бележката е твърде дълга – съкрати я.' : 'Не успях да изпратя. Провери интернета и опитай пак, или прати поръчката по долните начини.';
+      $('cart-msg').textContent = err.message === 'long' ? 'Бележката е твърде дълга – съкрати я.' : 'Не успях да изпратя' + (err.why ? ' (' + err.why + ')' : '') + '. Опитай пак след малко, или прати поръчката по долните начини.';
     }
     return;
   }
@@ -1509,7 +1514,7 @@ async function sendPersonal(v) {
     celebrate();
   } catch (err) {
     b.disabled = false; b.textContent = 'Изпрати поръчката';
-    showText(err.message === 'long' ? 'Описанието е твърде дълго – съкрати го или копирай съобщението.' : 'Не успях да изпратя. Опитай пак, или копирай съобщението и ми го прати.');
+    showText(err.message === 'long' ? 'Описанието е твърде дълго – съкрати го или копирай съобщението.' : 'Не успях да изпратя' + (err.why ? ' (' + err.why + ')' : '') + '. Опитай пак, или копирай съобщението и ми го прати.');
   }
 }
 $('copy').addEventListener('click', async () => { $('msg').textContent = await copy(text) ? 'Копирано.' : 'Маркирай текста отгоре и го копирай ръчно.'; });
