@@ -79,12 +79,16 @@ public class MainActivity extends Activity {
 
             @Override
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (r.isForMainFrame()) { web.setVisibility(View.INVISIBLE); offline.setVisibility(View.VISIBLE); hideSplash(); }
+                if (r.isForMainFrame()) { loadFailed = true; showOffline(); }
             }
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                if (offline.getVisibility() != View.VISIBLE) web.setVisibility(View.VISIBLE);
+                if (!loadFailed) {
+                    if (offline.getVisibility() == View.VISIBLE) { stopOffline(); offline.setVisibility(View.GONE); }
+                    web.setVisibility(View.VISIBLE);
+                }
+                loadFailed = false;
                 hideSplash();
             }
         });
@@ -126,6 +130,7 @@ public class MainActivity extends Activity {
 
         if (state != null) { web.restoreState(state); splash.setVisibility(View.GONE); }
         else web.loadUrl(BuildConfig.START + hashFor(getIntent()));
+        watchNetwork();
         checkUpdate();
         showCrash();
     }
@@ -464,26 +469,256 @@ public class MainActivity extends Activity {
         }).start();
     }
 
+    /* ---------- „Няма интернет“: DY държи изваден кабел и търси Wi-Fi ---------- */
+    private View obuddy, oshadow, oplug, opupils, oeyes, osweat, obrows, omSad, omHappy, omO;
+    private final ImageView[] owifi = new ImageView[4];
+    private TextView osub;
+    private Button oretry;
+    private final java.util.List<android.animation.Animator> oanims = new java.util.ArrayList<>();
+    private boolean loadFailed, retrying, onlineAnim;
+    private final android.os.Handler oh = new android.os.Handler(android.os.Looper.getMainLooper());
+
     private View buildOffline() {
+        FrameLayout f = new FrameLayout(this);
+        f.setBackgroundColor(Color.parseColor("#f7f2e8"));
+        f.setClickable(true);
+        f.setClipChildren(false);
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setGravity(Gravity.CENTER);
-        int pad = (int) (32 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad, pad, pad);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setClipChildren(false);
+        box.setPadding(dp(28), 0, dp(28), 0);
+
+        // Wi-Fi над главата
+        FrameLayout wf = new FrameLayout(this);
+        for (int k = 0; k < 4; k++) {
+            owifi[k] = img(new int[]{R.drawable.wifi_0, R.drawable.wifi_1, R.drawable.wifi_2, R.drawable.wifi_3}[k]);
+            wf.addView(owifi[k], new FrameLayout.LayoutParams(dp(60), dp(46)));
+        }
+        box.addView(wf, new LinearLayout.LayoutParams(dp(60), dp(46)));
+
+        // човечето
+        FrameLayout stage = new FrameLayout(this);
+        stage.setClipChildren(false);
+        oshadow = img(R.drawable.buddy_shadow);
+        stage.addView(oshadow, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        FrameLayout b = new FrameLayout(this);
+        b.setClipChildren(false);
+        ImageView arm = img(R.drawable.buddy_arm);
+        ImageView body = img(R.drawable.buddy_body_nomouth);
+        oeyes = img(R.drawable.buddy_eyes);
+        opupils = img(R.drawable.buddy_pupils);
+        obrows = img(R.drawable.buddy_brows);
+        omSad = img(R.drawable.buddy_mouth_sad);
+        omHappy = img(R.drawable.buddy_mouth_happy);
+        omO = img(R.drawable.buddy_mouth_o);
+        osweat = img(R.drawable.buddy_sweat);
+        for (View v : new View[]{arm, body, oeyes, opupils, obrows, omSad, omHappy, omO, osweat})
+            b.addView(v, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        oplug = img(R.drawable.plug);
+        FrameLayout.LayoutParams pl = new FrameLayout.LayoutParams(dp(40), dp(80));
+        pl.leftMargin = dp(92);
+        pl.topMargin = dp(60);
+        b.addView(oplug, pl);
+        stage.addView(b, new FrameLayout.LayoutParams(dp(120), dp(150)));
+        obuddy = b;
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(dp(150), dp(150));
+        sl.topMargin = dp(10);
+        box.addView(stage, sl);
+
+        Typeface font = Typeface.DEFAULT_BOLD;
+        try { font = getResources().getFont(R.font.unbounded); } catch (Exception ignored) {}
         TextView t = new TextView(this);
-        t.setText("Няма връзка с интернет");
+        t.setText("Няма интернет");
+        t.setTypeface(font);
+        t.setTextSize(24);
         t.setTextColor(Color.parseColor("#1d2433"));
-        t.setTextSize(20);
         t.setGravity(Gravity.CENTER);
-        Button b = new Button(this);
-        b.setText("Опитай пак");
-        b.setOnClickListener(v -> {
-            offline.setVisibility(View.GONE);
-            web.reload();
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tl.topMargin = dp(22);
+        box.addView(t, tl);
+
+        osub = new TextView(this);
+        osub.setTextSize(16);
+        osub.setTextColor(Color.parseColor("#5a6273"));
+        osub.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams ul = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        ul.topMargin = dp(8);
+        box.addView(osub, ul);
+
+        oretry = new Button(this);
+        oretry.setText("Опитай пак");
+        oretry.setAllCaps(false);
+        oretry.setTextSize(16);
+        oretry.setTypeface(Typeface.DEFAULT_BOLD);
+        oretry.setTextColor(Color.WHITE);
+        oretry.setStateListAnimator(null);
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(Color.parseColor("#5b46e6"));
+        bg.setCornerRadius(dp(30));
+        oretry.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(Color.parseColor("#40ffffff")), bg, null));
+        oretry.setPadding(dp(34), 0, dp(34), 0);
+        oretry.setOnClickListener(v -> retry());
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52));
+        rl.topMargin = dp(26);
+        box.addView(oretry, rl);
+
+        f.addView(box, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+        return f;
+    }
+
+    private void mood(View m) {
+        for (View v : new View[]{omSad, omHappy, omO}) v.setVisibility(v == m ? View.VISIBLE : View.GONE);
+        obrows.setVisibility(m == omSad ? View.VISIBLE : View.GONE);
+        osweat.setVisibility(m == omSad ? View.VISIBLE : View.GONE);
+    }
+
+    private void wifiColor(String c) { for (ImageView w : owifi) w.setColorFilter(Color.parseColor(c)); }
+
+    private void stopOffline() {
+        for (android.animation.Animator a : oanims) a.cancel();
+        oanims.clear();
+        oh.removeCallbacksAndMessages(null);
+    }
+
+    private ObjectAnimator loop(View v, String prop, long ms, float... vals) {
+        ObjectAnimator a = ObjectAnimator.ofFloat(v, prop, vals);
+        a.setDuration(ms);
+        a.setRepeatCount(ValueAnimator.INFINITE);
+        a.setRepeatMode(ValueAnimator.RESTART);
+        a.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        a.start();
+        oanims.add(a);
+        return a;
+    }
+
+    /** Показва екрана и пуска „търсенето“. */
+    private void showOffline() {
+        web.setVisibility(View.INVISIBLE);
+        hideSplash();
+        boolean was = offline.getVisibility() == View.VISIBLE;
+        offline.setVisibility(View.VISIBLE);
+        if (retrying && was) { retrying = false; shakeNo(); return; }
+        retrying = false;
+        startSearching();
+    }
+
+    private void startSearching() {
+        stopOffline();
+        onlineAnim = false;
+        mood(omSad);
+        osub.setText("DY търси Wi-Fi…\nЩом се появи, продължавам сам.");
+        oretry.setEnabled(true);
+        wifiColor("#c9c0b0");
+        obuddy.setTranslationY(0); obuddy.setScaleX(1); obuddy.setScaleY(1);
+        obuddy.setPivotX(dp(60)); obuddy.setPivotY(dp(140));
+        oplug.setPivotX(dp(20)); oplug.setPivotY(dp(2));
+        oeyes.setPivotY(dp(76)); opupils.setPivotY(dp(76));
+        oshadow.setPivotX(dp(60)); oshadow.setPivotY(dp(144));
+        // клати се тъжно и щепселът се люлее
+        loop(obuddy, "rotation", 3200, 0f, -4f, 0f, 4f, 0f);
+        loop(oplug, "rotation", 1600, -14f, 14f, -14f);
+        loop(osweat, "translationY", 2400, 0f, 0f, dp(10), dp(10));
+        loop(osweat, "alpha", 2400, 0f, 1f, 1f, 0f);
+        // Wi-Fi чертичките се пълнят една след друга
+        for (int k = 0; k < 4; k++) {
+            ObjectAnimator a = ObjectAnimator.ofFloat(owifi[k], "alpha", .25f, .25f, 1f, 1f, .25f);
+            a.setDuration(2000);
+            a.setStartDelay(k * 220L);
+            a.setRepeatCount(ValueAnimator.INFINITE);
+            a.start();
+            oanims.add(a);
+        }
+        // гледа нагоре към Wi-Fi, после наляво и надясно, и мига
+        ObjectAnimator lx = ObjectAnimator.ofFloat(opupils, "translationX", 0f, 0f, -dp(4), -dp(4), dp(4), dp(4), 0f, 0f);
+        lx.setDuration(5200); lx.setRepeatCount(ValueAnimator.INFINITE); lx.start(); oanims.add(lx);
+        ObjectAnimator ly = ObjectAnimator.ofFloat(opupils, "translationY", -dp(4), -dp(4), dp(1), dp(1), dp(1), dp(1), -dp(4), -dp(4));
+        ly.setDuration(5200); ly.setRepeatCount(ValueAnimator.INFINITE); ly.start(); oanims.add(ly);
+        blinkLoop();
+    }
+
+    private void blinkLoop() {
+        oh.postDelayed(() -> {
+            for (View v : new View[]{oeyes, opupils})
+                v.animate().scaleY(.1f).setStartDelay(0).setDuration(70).withEndAction(() -> v.animate().scaleY(1f).setDuration(90).start()).start();
+            blinkLoop();
+        }, 2600 + (long) (Math.random() * 1800));
+    }
+
+    /** „Опитай пак“: подскача и проверява. */
+    private void retry() {
+        retrying = true;
+        loadFailed = false;
+        oretry.setEnabled(false);
+        osub.setText("Проверявам…");
+        mood(omO);
+        hop(null);
+        web.reload();
+        oh.postDelayed(() -> { if (retrying && offline.getVisibility() == View.VISIBLE) oretry.setEnabled(true); }, 8000);
+    }
+
+    private void hop(Runnable end) {
+        obuddy.animate().translationY(-dp(34)).setDuration(240).setInterpolator(new DecelerateInterpolator())
+                .withEndAction(() -> obuddy.animate().translationY(0).setDuration(220)
+                        .setInterpolator(new android.view.animation.AccelerateInterpolator())
+                        .withEndAction(() -> { squash(obuddy); if (end != null) end.run(); }).start()).start();
+        oshadow.animate().scaleX(.6f).setDuration(240).withEndAction(() -> oshadow.animate().scaleX(1f).setDuration(220).start()).start();
+    }
+
+    /** Пак няма – клати глава „не“. */
+    private void shakeNo() {
+        stopOffline();
+        mood(omSad);
+        obuddy.setPivotY(dp(110));
+        ObjectAnimator a = ObjectAnimator.ofFloat(obuddy, "rotation", 0f, -10f, 10f, -8f, 8f, -4f, 0f);
+        a.setDuration(800);
+        a.addListener(new android.animation.AnimatorListenerAdapter() {
+            @Override public void onAnimationEnd(android.animation.Animator x) { if (!onlineAnim && offline.getVisibility() == View.VISIBLE) startSearching(); }
         });
-        box.addView(t);
-        box.addView(b);
-        return box;
+        a.start();
+        osub.setText("Още няма връзка 😕");
+        oretry.setEnabled(true);
+    }
+
+    /** Интернетът се върна: радва се и продължава. */
+    private void onlineAgain() {
+        if (offline.getVisibility() != View.VISIBLE || onlineAnim) return;
+        onlineAnim = true;
+        stopOffline();
+        obuddy.setRotation(0);
+        oplug.setRotation(0);
+        opupils.setTranslationX(0); opupils.setTranslationY(0);
+        for (ImageView w : owifi) w.setAlpha(1f);
+        wifiColor("#2ec4b6");
+        mood(omHappy);
+        osub.setText("Има връзка! 🎉");
+        hop(() -> hop(() -> { loadFailed = false; retrying = false; web.reload(); }));
+    }
+
+    private android.net.ConnectivityManager.NetworkCallback netCb;
+
+    private void watchNetwork() {
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm == null) return;
+            netCb = new android.net.ConnectivityManager.NetworkCallback() {
+                @Override public void onAvailable(android.net.Network n) {
+                    runOnUiThread(() -> oh.postDelayed(MainActivity.this::onlineAgain, 600));
+                }
+            };
+            cm.registerDefaultNetworkCallback(netCb);
+        } catch (Throwable ignored) { }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        stopOffline();
+        try {
+            android.net.ConnectivityManager cm = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+            if (cm != null && netCb != null) cm.unregisterNetworkCallback(netCb);
+        } catch (Throwable ignored) { }
     }
 
     private void openOutside(Uri u) {
