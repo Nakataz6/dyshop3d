@@ -235,6 +235,22 @@ public class MainActivity extends Activity {
             if (a != null) a.runOnUiThread(a::openNotify);
         }
 
+        /* ---- печат на снимки 10 × 15 ---- */
+        @JavascriptInterface
+        public void printBegin() { PhotoPrint.begin(c); }
+
+        @JavascriptInterface
+        public boolean printAdd(String dataUrl, int copies) { return dataUrl != null && PhotoPrint.add(c, dataUrl, copies); }
+
+        @JavascriptInterface
+        public void printGo(String name) {
+            MainActivity a = act.get();
+            if (a != null) a.runOnUiThread(() -> { try { PhotoPrint.print(a, name == null ? "DY" : name); } catch (Throwable ignored) { } });
+        }
+
+        @JavascriptInterface
+        public boolean saveImage(String dataUrl, String name) { return dataUrl != null && name != null && PhotoPrint.save(c, dataUrl, name); }
+
         @JavascriptInterface
         public void seen(double time) {
             android.content.SharedPreferences sp = c.getSharedPreferences(OrderJob.PREFS, Context.MODE_PRIVATE);

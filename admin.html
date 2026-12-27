@@ -120,6 +120,18 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 .kcrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
 .shl{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .shl span{line-height:1.35;overflow-wrap:anywhere}.shl button{flex:none;white-space:nowrap}
+.phadd{position:relative;display:inline-grid;place-items:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--hot);color:#fff;font-weight:800;cursor:pointer}
+.phadd input{position:absolute;inset:0;opacity:0;cursor:pointer;min-height:0}
+.phopt{display:flex;gap:18px;flex-wrap:wrap}.phopt b{display:block;font-size:14px;margin-bottom:6px}
+.phl{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.phi{border:1px solid var(--line);border-radius:16px;padding:10px;display:grid;gap:8px;background:var(--bg)}
+.phi canvas{width:100%;height:auto;border-radius:6px;box-shadow:0 2px 10px #0003;touch-action:none;cursor:grab;background:#fff}
+.phi .r{display:flex;gap:6px;align-items:center}.phi .r input{min-height:40px;padding:6px 10px}
+.phi .n{display:flex;align-items:center;gap:4px;margin-inline-start:auto}.phi .n b{min-width:26px;text-align:center}
+.phfoot{position:sticky;bottom:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 6px 24px #0003}
+.phfoot span{flex:1 1 160px}
+#ph-printarea{display:none}
+@media print{body>*:not(#ph-printarea){display:none!important}#ph-printarea{display:block!important}#ph-printarea img{display:block;width:100mm;height:148mm;break-after:page;page-break-after:always}@page{size:100mm 148mm;margin:0}}
 </style>
 <script>try { const t = localStorage.getItem('dy_atheme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
@@ -155,6 +167,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
   <section id="app" hidden style="display:grid;gap:22px">
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-t="orders">Поръчки<span class="cnt" id="ocnt" hidden></span></button>
+      <button role="tab" aria-selected="false" data-t="photos">🖨 Снимки</button>
       <button role="tab" aria-selected="false" data-t="items">Изделия</button>
       <button role="tab" aria-selected="false" data-t="prices">Цени</button>
       <button role="tab" aria-selected="false" data-t="colors">Цветове</button>
@@ -189,6 +202,33 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
         <p class="mute">От 16.12.2026 ntfy.sh не приема поръчки направо от сайта. Поръчките минават през твой безплатен препращач в Cloudflare. Как се прави – виж <a href="https://github.com/Nakataz6/dyshop3d/blob/main/tools/PREPRASHTACH.md" target="_blank" rel="noopener">упътването</a>.</p>
         <label for="o-rl">Адрес на препращача<input id="o-rl" type="url" inputmode="url" placeholder="https://dy-porachki.твоето-име.workers.dev" autocomplete="off"></label>
         <div class="bar"><button class="go" id="o-rsave">Запази</button><button class="ghost sm" id="o-rtest">Провери</button><span class="mute" id="o-rmsg" role="status"></span></div>
+      </div>
+    </div>
+
+    <div data-p="photos" hidden style="display:grid;gap:22px">
+      <div class="card" id="ph-card">
+        <h2>🖨 Печат на снимки 10 × 15</h2>
+        <p class="mute">За Canon SELPHY CP1300 – хартия 100 × 148 мм (RP-108). Добави снимки, нагласи ги и натисни „Печатай“. Влачи снимката с пръст, за да избереш какво да остане в кадъра.</p>
+        <div class="bar"><label class="phadd"><input type="file" id="ph-file" accept="image/*" multiple>＋ Добави снимки</label><button type="button" class="ghost sm" id="ph-clear" hidden>Изчисти всички</button></div>
+        <div class="phopt">
+          <div><b>Изрязване</b><div class="seg" id="ph-fit"><button type="button" data-v="fill" aria-pressed="true">Запълни</button><button type="button" data-v="fit" aria-pressed="false">Цялата снимка</button></div></div>
+          <div><b>Рамка</b><div class="seg" id="ph-frame"><button type="button" data-v="none" aria-pressed="true">Без</button><button type="button" data-v="white" aria-pressed="false">Бяла</button><button type="button" data-v="pola" aria-pressed="false">Полароид</button></div></div>
+        </div>
+        <div class="phl" id="ph-list"></div>
+        <div class="phfoot" id="ph-foot" hidden>
+          <span id="ph-sum" class="mute"></span>
+          <button type="button" class="ghost" id="ph-dl">⬇ Свали</button>
+          <button type="button" class="go" id="ph-print">🖨 Печатай</button>
+        </div>
+        <details class="mute" style="font-size:14px"><summary><b>Как се печата от телефона</b></summary>
+          <ol style="margin-top:8px">
+            <li>Телефонът и принтерът – в една и съща Wi-Fi мрежа (или Wi-Fi Direct на принтера).</li>
+            <li>Веднъж: инсталирай <b>Canon Print Service</b> от Google Play и го включи (Настройки → Свързани устройства → Печат).</li>
+            <li>Натисни „Печатай“ → горе избери <b>Canon SELPHY CP1300</b> → размер на хартията <b>Hagaki / Пощенска карта (100 × 148)</b>.</li>
+            <li>Ако принтерът не се вижда: „Свали“ снимките и ги отпечатай от приложението на Canon (SELPHY Photo Layout).</li>
+          </ol>
+          <p style="margin-top:6px">От компютър „Печатай“ отваря печата на браузъра – избери SELPHY, хартия 100 × 148 мм, без полета.</p>
+        </details>
       </div>
     </div>
 
@@ -1261,6 +1301,158 @@ $('upd-x').addEventListener('click', () => { try { localStorage.setItem('dy_updx
 document.querySelector('[data-t=settings]').addEventListener('click', () => { paintThemes(); paintNews(); checkUpd(); });
 checkUpd();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpd(); });
+
+
+/* ---------- 🖨 печат на снимки 10 × 15 (SELPHY CP1300) ---------- */
+const PH = { list: [], fit: 'fill', frame: 'none', id: 0 };
+const PL = 1748, PS = 1181;                       /* 148 × 100 мм при 300 dpi */
+function phSeg(id, key) {
+  $(id).addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    PH[key] = b.dataset.v;
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    PH.list.forEach(phPaint);
+  });
+}
+phSeg('ph-fit', 'fit'); phSeg('ph-frame', 'frame');
+async function phLoad(file) {
+  const bmp = await createImageBitmap(file);
+  const k = Math.min(1, 2400 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+  c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height); bmp.close && bmp.close();
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .93));
+  const sm = document.createElement('canvas'), k2 = 520 / Math.max(c.width, c.height);
+  sm.width = Math.round(c.width * k2); sm.height = Math.round(c.height * k2); sm.getContext('2d').drawImage(c, 0, 0, sm.width, sm.height);
+  return { id: ++PH.id, blob, small: sm, w: c.width, h: c.height, rot: 0, ox: 0, oy: 0, n: 1, cap: '' };
+}
+function phSrc(p, img) {                           /* завъртане на снимката */
+  if (!p.rot) return img;
+  const w = img.width, h = img.height, c = document.createElement('canvas'), q = p.rot % 180;
+  c.width = q ? h : w; c.height = q ? w : h;
+  const x = c.getContext('2d'); x.translate(c.width / 2, c.height / 2); x.rotate(p.rot * Math.PI / 180); x.drawImage(img, -w / 2, -h / 2);
+  return c;
+}
+function phPage(p) { const q = p.rot % 180, w = q ? p.h : p.w, h = q ? p.w : p.h; return h > w ? [PS, PL] : [PL, PS]; }
+function phDraw(ctx, p, src, W, H) {
+  const k = Math.max(W, H) / 148;               /* пиксели на мм */
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+  let r = { x: 0, y: 0, w: W, h: H };
+  if (PH.frame === 'white') { const m = 3.5 * k; r = { x: m, y: m, w: W - 2 * m, h: H - 2 * m }; }
+  if (PH.frame === 'pola') { const m = 5 * k, b = (H > W ? 24 : 17) * k; r = { x: m, y: m, w: W - 2 * m, h: H - m - b }; }
+  const s = PH.fit === 'fill' ? Math.max(r.w / src.width, r.h / src.height) : Math.min(r.w / src.width, r.h / src.height);
+  const dw = src.width * s, dh = src.height * s;
+  p._ov = [dw - r.w, dh - r.h, W];
+  const dx = r.x + (r.w - dw) * (.5 + p.ox / 2), dy = r.y + (r.h - dh) * (.5 + p.oy / 2);
+  ctx.save(); ctx.beginPath(); ctx.rect(r.x, r.y, r.w, r.h); ctx.clip(); ctx.drawImage(src, dx, dy, dw, dh); ctx.restore();
+  const t = p.cap.trim(); if (!t) return;
+  if (PH.frame === 'pola') {
+    const by = r.y + r.h, bh = H - by, fs = Math.min(bh * .38, (r.w / Math.max(6, t.length)) * 1.7);
+    ctx.fillStyle = '#2a2a2e'; ctx.font = `700 ${fs}px Manrope, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(t, W / 2, by + bh / 2, r.w * .94);
+  } else {
+    const fs = Math.min(7 * k, (r.w / Math.max(6, t.length)) * 1.6), g = ctx.createLinearGradient(0, r.y + r.h - fs * 3, 0, r.y + r.h);
+    g.addColorStop(0, '#0000'); g.addColorStop(1, '#0009'); ctx.fillStyle = g; ctx.fillRect(r.x, r.y + r.h - fs * 3, r.w, fs * 3);
+    ctx.fillStyle = '#fff'; ctx.font = `800 ${fs}px Manrope, system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = '#000a'; ctx.shadowBlur = fs * .3; ctx.fillText(t, W / 2, r.y + r.h - fs * .8, r.w * .92); ctx.shadowBlur = 0;
+  }
+}
+function phPaint(p) {
+  if (!p.cv) return;
+  const [W, H] = phPage(p), k = 460 / Math.max(W, H);
+  p.cv.width = Math.round(W * k); p.cv.height = Math.round(H * k);
+  const src = phSrc(p, p.small), x = p.cv.getContext('2d');
+  x.save(); x.scale(k, k); phDraw(x, p, src, W, H); x.restore();   /* малката снимка, същата подредба */
+}
+function phRow(p) {
+  const d = document.createElement('div'); d.className = 'phi';
+  d.innerHTML = `<canvas aria-label="Снимка"></canvas>
+    <div class="r"><button type="button" class="sm ghost" data-a="rot" title="Завърти">↻</button><button type="button" class="sm ghost del" data-a="del" title="Махни">✕</button>
+    <span class="n"><button type="button" class="sm ghost" data-a="m">−</button><b>${p.n}</b><button type="button" class="sm ghost" data-a="p">＋</button></span></div>
+    <input placeholder="Надпис (по желание)" maxlength="60" aria-label="Надпис">`;
+  p.cv = d.querySelector('canvas'); p.el = d;
+  d.addEventListener('click', e => {
+    const a = e.target.closest('[data-a]'); if (!a) return;
+    if (a.dataset.a === 'rot') { p.rot = (p.rot + 90) % 360; p.ox = p.oy = 0; phPaint(p); }
+    if (a.dataset.a === 'del') { PH.list = PH.list.filter(x => x !== p); d.remove(); phSum(); }
+    if (a.dataset.a === 'm' || a.dataset.a === 'p') { p.n = Math.max(1, Math.min(50, p.n + (a.dataset.a === 'p' ? 1 : -1))); d.querySelector('.n b').textContent = p.n; phSum(); }
+  });
+  d.querySelector('input').addEventListener('input', e => { p.cap = e.target.value; phPaint(p); });
+  let drag = null;
+  p.cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; p.cv.setPointerCapture(e.pointerId); });
+  p.cv.addEventListener('pointermove', e => {
+    if (!drag || !p._ov) return;
+    const sc = p.cv.width / p.cv.getBoundingClientRect().width * (p._ov[2] / p.cv.width);   /* екран → страница */
+    const dx = (e.clientX - drag[0]) * sc, dy = (e.clientY - drag[1]) * sc; drag = [e.clientX, e.clientY];
+    if (p._ov[0] > 1) p.ox = Math.max(-1, Math.min(1, p.ox - dx * 2 / p._ov[0]));
+    if (p._ov[1] > 1) p.oy = Math.max(-1, Math.min(1, p.oy - dy * 2 / p._ov[1]));
+    phPaint(p);
+  });
+  const up = () => { drag = null; }; p.cv.addEventListener('pointerup', up); p.cv.addEventListener('pointercancel', up);
+  $('ph-list').append(d); phPaint(p);
+}
+function phSum() {
+  const n = PH.list.reduce((a, p) => a + p.n, 0);
+  $('ph-foot').hidden = !PH.list.length; $('ph-clear').hidden = !PH.list.length;
+  $('ph-sum').textContent = `${PH.list.length} ${PH.list.length === 1 ? 'снимка' : 'снимки'} · ${n} ${n === 1 ? 'лист' : 'листа'} хартия`;
+}
+$('ph-file').addEventListener('change', async e => {
+  const fs = [...e.target.files]; e.target.value = '';
+  if (!fs.length) return;
+  say(`Зареждам ${fs.length} ${fs.length === 1 ? 'снимка' : 'снимки'}…`);
+  for (const f of fs) { try { const p = await phLoad(f); PH.list.push(p); phRow(p); } catch { say('Една от снимките не можа да се отвори.', 'err'); } }
+  phSum(); say('Готово ✓', 'ok');
+});
+$('ph-clear').addEventListener('click', () => { if (!confirm('Да махна всички снимки?')) return; PH.list = []; $('ph-list').innerHTML = ''; phSum(); });
+async function phFull(p, portraitOnly) {             /* готовата страница в пълен размер (JPEG data URL) */
+  const img = await createImageBitmap(p.blob), src = phSrc(p, img);
+  let [W, H] = phPage(p);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  phDraw(c.getContext('2d'), p, src, W, H); img.close && img.close();
+  if (portraitOnly && W > H) {                       /* за печат от браузъра – всичко изправено 100 × 148 */
+    const r = document.createElement('canvas'); r.width = H; r.height = W;
+    const x = r.getContext('2d'); x.translate(H, 0); x.rotate(Math.PI / 2); x.drawImage(c, 0, 0); return r.toDataURL('image/jpeg', .93);
+  }
+  return c.toDataURL('image/jpeg', .93);
+}
+$('ph-print').addEventListener('click', async () => {
+  if (!PH.list.length) return;
+  const app = window.DYApp;
+  if (app && !app.printAdd) { say('Обнови DY Контрол (⚙ Настройки → Обновяване), за да печаташ от телефона. Дотогава ползвай „Свали“.', 'err'); return; }
+  const b = $('ph-print'); b.disabled = true;
+  try {
+    if (app) {
+      app.printBegin();
+      for (let i = 0; i < PH.list.length; i++) {
+        say(`Подготвям ${i + 1} от ${PH.list.length}…`);
+        if (!app.printAdd(await phFull(PH.list[i], false), PH.list[i].n)) throw new Error('add');
+      }
+      app.printGo('DY снимки ' + new Date().toLocaleDateString('bg-BG'));
+      say('Избери принтера и хартия 100 × 148 (Hagaki) ✓', 'ok');
+    } else {
+      let area = $('ph-printarea'); if (!area) { area = document.createElement('div'); area.id = 'ph-printarea'; document.body.append(area); }
+      area.innerHTML = '';
+      for (let i = 0; i < PH.list.length; i++) {
+        say(`Подготвям ${i + 1} от ${PH.list.length}…`);
+        const u = await phFull(PH.list[i], true);
+        for (let n = 0; n < PH.list[i].n; n++) { const im = new Image(); im.src = u; area.append(im); }
+      }
+      await Promise.all([...area.querySelectorAll('img')].map(im => im.decode().catch(() => {})));
+      say(''); window.print();
+    }
+  } catch { say('Не успях да подготвя печата. Опитай с по-малко снимки наведнъж.', 'err'); }
+  b.disabled = false;
+});
+$('ph-dl').addEventListener('click', async () => {
+  if (window.DYApp && !window.DYApp.saveImage) { say('Свалянето в приложението идва с новата версия. Отвори DY Контрол в браузъра или обнови приложението.', 'err'); }
+  for (let i = 0; i < PH.list.length; i++) {
+    say(`Свалям ${i + 1} от ${PH.list.length}…`);
+    const u = await phFull(PH.list[i], false), name = `DY_snimka_${String(i + 1).padStart(2, '0')}.jpg`;
+    if (window.DYApp && window.DYApp.saveImage) { if (!window.DYApp.saveImage(u, name)) { say('Не успях да запиша снимката в телефона.', 'err'); return; } continue; }
+    const a = document.createElement('a'); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove();
+    await new Promise(r => setTimeout(r, 350));
+  }
+  say(window.DYApp ? 'Записани ✓ (Галерия → „DY снимки“)' : 'Свалени ✓ (в „Изтегляния“)', 'ok');
+});
 
 /* автоматичен вход със запомнения ключ */
 let saved = '';
