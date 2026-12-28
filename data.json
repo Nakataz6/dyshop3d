@@ -638,5 +638,9 @@
       "bubbles"
     ],
     "fontsOff": []
+  },
+  "namestand": {
+    "on": true,
+    "price": ""
   }
 }
