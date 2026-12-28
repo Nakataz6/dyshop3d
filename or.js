@@ -60,7 +60,7 @@
     return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
   };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
-  function strips(k) { const S = [[-77, -72.5, 77, -54.1, 0], [-91.5, -67, -73.1, 57, 1], [73.1, -67, 91.5, 57, 1]]; if (k === 'plate') S.push([-77, 44.1, 77, 64, 0]); return S; }   // [x0, y0, x1, y1, вертикална] в canvas координати
+  function strips(k) { const S = [[-72.5, -72.5, 72.5, -54.1, 0], [-91.5, -53.1, -73.1, 54.5, 1], [73.1, -53.1, 91.5, 54.5, 1]]; if (k === 'plate') S.push([-72.5, 44.1, 72.5, 64, 0]); return S; }   // [x0, y0, x1, y1, вертикална] в canvas координати
   const lum = hex => { const n = parseInt(String(hex || '#777').slice(1).padEnd(6, '0').slice(0, 6), 16); return (.3 * (n >> 16 & 255) + .59 * (n >> 8 & 255) + .11 * (n & 255)) / 255; };
   function texture(c, k, fc) {
     const dark = lum(fc) < .35, up = dark ? 1.9 : .86, ln = dark ? .5 : .7;
