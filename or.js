@@ -6,8 +6,12 @@
   const K = () => window.DYKC;
   const KINDS = [
     { id: 'tread', name: 'Протектор', z: 3, w: 140 },
-    { id: 'plate', name: 'Рифелова ламарина', z: 3.6, w: 124 }
+    { id: 'plate', name: 'Рифелова ламарина', z: 3.6, w: 124 },
+    { id: 'pitch', name: 'Футболен терен', z: 3, w: 140, sport: 1 },
+    { id: 'net', name: 'Футболна мрежа', z: 3, w: 136, sport: 1 }
   ];
+  const FILES = { tread: ['1-protektor', '1-protektor_ramka.stl'], plate: ['2-rifelova_lamarina', '2-rifelova_lamarina_ramka.stl'],
+    pitch: ['5-teren', '5-teren_ramka.stl + 5-teren_linii.stl'], net: ['6-mrezha', '6-mrezha_ramka.stl + 6-mrezha_topki (2 части)'] };
   const FONTS = ['russo', 'kelly', 'dela', 'rubik', 'unbounded', 'montalt', 'pixel'];
   const MAX1 = 26, MAX2 = 34;
   const Y0 = 46.0, Y1 = 64.3;                     // надписът: между y = -64.3 и -46 (над прореза на гумата)
@@ -46,7 +50,7 @@
     const M = K().geo.maskBox([-80, Y0 - 3, 80, Y1 + 3], c => text(c, F, L, g.w, o.bold));
     const tris = K().geo.extrude(M, g.z, g.z + 1, []);
     if (!tris.length) throw new Error('празно');
-    return { blob: K().geo.stlBin(tris, 'offroad nadpis'), name: (g.id === 'tread' ? '1-protektor' : '2-rifelova_lamarina') + '_nadpis_' + (lat(L[0]) || 'moy') + '.stl', frame: (g.id === 'tread' ? '1-protektor_ramka' : '2-rifelova_lamarina_ramka') + '.stl', back: o.m ? '3-gryb_s_planina (3 части)' : '3-gryb_za_snimkata' };
+    return { blob: K().geo.stlBin(tris, 'offroad nadpis'), name: FILES[g.id][0] + '_nadpis_' + (lat(L[0]) || 'moy') + '.stl', frame: FILES[g.id][1], back: o.m && !g.sport ? '3-gryb_s_planina (3 части)' : '3-gryb_za_snimkata', stand: o.g ? (g.sport ? '7-stoyka_topka (2 части)' : '4-stoyka_guma') : '' };
   }
 
   /* ---- преглед отпред: цялата рамка (и гумата) ---- */
@@ -85,6 +89,37 @@
     });
     c.restore();
   }
+  function pitchLines(c) {
+    c.save(); c.strokeStyle = '#f4f4f2'; c.lineWidth = 1.2;
+    const L = (x0, y0, x1, y1) => { c.beginPath(); c.moveTo(x0, -y0); c.lineTo(x1, -y1); c.stroke(); };
+    const box = (x0, y0, x1, y1) => { c.strokeRect(Math.min(x0, x1), -Math.max(y0, y1), Math.abs(x1 - x0), Math.abs(y1 - y0)); };
+    c.beginPath(); c.rect(-200, -200, 400, 400); c.rect(-72.4, -53.4, 144.8, 96.8); c.clip('evenodd');
+    c.beginPath(); c.rect(-95, -71, 190, 115.9); c.clip();
+    box(-88, -44.6, 88, 70); L(0, -44.6, 0, 70); c.beginPath(); c.arc(0, -5, 58, 0, 7); c.stroke();
+    for (const s of [1, -1]) {
+      box(s * 88, -19, s * 74, 29); box(s * 88, -6, s * 82, 16); c.lineWidth = 1; box(s * 88, -1, s * 91.6, 11); c.lineWidth = 1.2;
+      for (const y of [70, -44.6]) { c.beginPath(); c.arc(s * 88, -y, 4.5, 0, 7); c.stroke(); }
+    }
+    c.restore();
+  }
+  function netTex(c, fc) {
+    const dark = lum(fc) < .35;
+    c.save(); c.strokeStyle = dark ? shade(fc, 1, 34) : shade(fc, .82); c.lineWidth = 1;
+    strips('tread').forEach(([x0, y0, x1, y1]) => {
+      c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip();
+      for (let k = -260; k < 260; k += 7) { c.beginPath(); c.moveTo(x0 - 5, k + x0 - 5); c.lineTo(x1 + 5, k + x1 + 5); c.moveTo(x0 - 5, k - x0 + 5); c.lineTo(x1 + 5, k - x1 - 5); c.stroke(); }
+      c.restore();
+    });
+    c.restore();
+  }
+  function ballIcon(c, x, y, r) {
+    c.save(); c.fillStyle = '#f4f4f2'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.clip();
+    const pg = (cx, cy, rr, rot) => { c.beginPath(); for (let i = 0; i < 5; i++) { const a = (rot + 72 * i) * Math.PI / 180; c.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); } c.closePath(); c.fill(); };
+    c.fillStyle = '#1b1b1e'; pg(x, y, r * .36, -90);
+    for (let i = 0; i < 5; i++) { const a = (-90 + 72 * i + 36) * Math.PI / 180; pg(x + r * .95 * Math.cos(a), y + r * .95 * Math.sin(a), r * .32, (-90 + 72 * i + 36) + 180); }
+    c.restore();
+    c.save(); c.strokeStyle = '#0003'; c.lineWidth = r * .06; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); c.restore();
+  }
   function bolt(c, x, y, fc) {
     c.fillStyle = shade(fc, .7); c.beginPath(); c.arc(x, y, 6.5, 0, 7); c.fill();
     c.fillStyle = shade(fc, 1.35); c.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; c.lineTo(x + 4.6 * Math.cos(a), y + 4.6 * Math.sin(a)); } c.closePath(); c.fill();
@@ -107,12 +142,12 @@
     const g = kind(o.k), F = fontOf(o.f), L = lines(o), fc = o.fc || '#2b2d33', tc = o.tc || '#f2a516';
     const dpr = Math.min(2, window.devicePixelRatio || 1), cw = cv.clientWidth || 300, ch = cv.clientHeight || 240;
     cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    const vb = [-98, -79, 98, o.g ? 102 : 79], s = Math.min(cv.width / (vb[2] - vb[0]), cv.height / (vb[3] - vb[1]));
+    const vb = [-98, -79, 98, o.g ? (g.sport ? 158 : 102) : 79], s = Math.min(cv.width / (vb[2] - vb[0]), cv.height / (vb[3] - vb[1]));
     const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
     c.setTransform(s, 0, 0, s, cv.width / 2, cv.height / 2 - (vb[1] + vb[3]) / 2 * s);
     c.save(); c.shadowColor = '#0006'; c.shadowBlur = 6 * s / dpr; c.shadowOffsetY = 2;
     c.fillStyle = fc; rr(c, -94, -75, 188, 150, 7); c.fill(); c.restore();
-    texture(c, g.id, fc);
+    if (g.id === 'pitch') pitchLines(c); else if (g.id === 'net') netTex(c, fc); else texture(c, g.id, fc);
     /* снимката (прозорец 140 × 92) */
     c.save(); rr(c, -70, -51, 140, 92, .6); c.clip();
     if (photo && photo.width) {
@@ -126,11 +161,58 @@
     c.restore();
     c.strokeStyle = shade(fc, .5); c.lineWidth = 1.6; c.strokeRect(-70.8, -51.8, 141.6, 93.6);
     if (g.id === 'plate') { c.fillStyle = shade(fc, 1.12); rr(c, -66, 45, 132, 20.5, 3); c.fill(); }
-    [[-84, -65], [84, -65], [-84, 62], [84, 62]].forEach(([x, y]) => bolt(c, x, y, fc));
+    [[-84, -65], [84, -65], [-84, 62], [84, 62]].forEach(([x, y]) => g.id === 'net' ? ballIcon(c, x, y, 7.5) : g.id === 'pitch' ? (c.fillStyle = shade(fc, .88), c.beginPath(), c.arc(x, y, 4.2, 0, 7), c.fill()) : bolt(c, x, y, fc));
     c.fillStyle = c.strokeStyle = tc; text(c, F, L, g.w, o.bold);
-    if (o.g) tire(c);
+    if (o.g) { if (g.sport) ballIcon(c, 0, 111, 45); else tire(c); }
     return { w: 188, h: 150 };
   }
 
-  window.DYOR = { KINDS, FONTS, MAX1, MAX2, kind, clean, lines, render, stl, lat };
+  /* ---- всичко за поръчката в един ZIP: надпис + рамка + гръб + стойка + упътване ---- */
+  const PARTS = { tread: ['1-protektor_ramka.stl'], plate: ['2-rifelova_lamarina_ramka.stl'],
+    pitch: ['5-teren_ramka.stl', '5-teren_linii.stl'], net: ['6-mrezha_ramka.stl', '6-mrezha_topki_1-byalo.stl', '6-mrezha_topki_2-cherno.stl'] };
+  function partList(o) {
+    const g = kind(o.k), f = PARTS[g.id].slice();
+    const back = o.m && !g.sport ? ['3-gryb_s_planina_1-osnova.stl', '3-gryb_s_planina_2-planina.stl', '3-gryb_s_planina_3-snyag.stl'] : ['3-gryb_za_snimkata.stl'];
+    const st = o.g ? (g.sport ? ['7-stoyka_topka_1-byalo.stl', '7-stoyka_topka_2-cherni_petoagalnitsi.stl'] : ['4-stoyka_guma.stl']) : [];
+    return { frame: f, back, stand: st };
+  }
+  const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  function zip(files) {                    /* без компресия (STORE), имена в UTF-8 */
+    const enc = new TextEncoder(), chunks = [], dir = []; let off = 0;
+    for (const [name, data] of files) {
+      const nm = enc.encode(name), crc = crc32(data), h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(12, 0x5C21, true);
+      h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+      chunks.push(new Uint8Array(h.buffer), nm, data);
+      const d = new DataView(new ArrayBuffer(46));
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true); d.setUint16(14, 0x5C21, true);
+      d.setUint32(16, crc, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, nm.length, true); d.setUint32(42, off, true);
+      dir.push(new Uint8Array(d.buffer), nm);
+      off += 30 + nm.length + data.length;
+    }
+    const size = dir.reduce((a, x) => a + x.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, size, true); e.setUint32(16, off, true);
+    return new Blob([...chunks, ...dir, new Uint8Array(e.buffer)], { type: 'application/zip' });
+  }
+  async function bundle(o, base) {
+    const t = await stl(o), g = kind(o.k), P = partList(o), all = [...P.frame, ...P.back, ...P.stand];
+    const got = await Promise.all(all.map(async f => {
+      const r = await fetch((base || 'stl/ramki/') + f + '?v=2', { cache: 'force-cache' });
+      if (!r.ok) throw new Error('липсва ' + f);
+      return [f, new Uint8Array(await r.arrayBuffer())];
+    }));
+    const L = lines(o), readme = [
+      'DY SHOP 3D – рамка за снимка 10×15: ' + L.join(' / '), '',
+      'ПРЕДНА ЧАСТ (лицето нагоре, без подпори) – отвори тези файлове ЗАЕДНО в Bambu Studio → „Да“ (един обект с части):',
+      ...P.frame.map(f => '   ' + f), '   ' + t.name + '   ← надписът', '   Дай цвят на всяка част (рамка, ' + (g.id === 'pitch' ? 'линии – бял, ' : g.id === 'net' ? 'топки – бяло и черно, ' : '') + 'надпис).', '',
+      'ГРЪБ (щифтовете нагоре):', ...P.back.map(f => '   ' + f), P.back.length > 1 ? '   Трите заедно → „Да“ → основа, планина, сняг в различни цветове. Печата се с планината надолу.' : '', '',
+      ...(P.stand.length ? ['СТОЙКА (легнала, без подпори, 10–15 % пълнеж):', ...P.stand.map(f => '   ' + f), P.stand.length > 1 ? '   Двете заедно → „Да“ → бяло + черно.' : '', ''] : []),
+      'Сглобяване: снимката в гнездото на гърба → рамката отгоре (щифтовете щракват) → долния ръб в стойката.'
+    ].join('\r\n');
+    const files = [[t.name, new Uint8Array(await t.blob.arrayBuffer())], ...got, ['ПРОЧЕТИ-МЕ.txt', new TextEncoder().encode('\ufeff' + readme)]];
+    return { blob: zip(files), name: 'DY_ramka_' + (lat(L.join('_')) || 'moy').slice(0, 40) + '.zip', count: files.length - 1 };
+  }
+
+  window.DYOR = { bundle, partList, FILES, KINDS, FONTS, MAX1, MAX2, kind, clean, lines, render, stl, lat };
 })();

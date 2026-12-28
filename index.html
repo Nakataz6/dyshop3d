@@ -796,7 +796,7 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
   <div class="wrap">
     <div class="crbar" id="crbar">
       <a class="crback" href="#top">‹ <span>Към магазина</span></a>
-      <div class="crtabs" role="tablist" aria-label="Какво създаваш"><a href="#create-key" data-cr="key" hidden>🔑 Ключодържател</a><a href="#create-stand" data-cr="stand" hidden>🏆 Стойка с име</a><a href="#create-frame" data-cr="frame" hidden>🚙 Офроуд рамка</a></div>
+      <div class="crtabs" role="tablist" aria-label="Какво създаваш"><a href="#create-key" data-cr="key" hidden>🔑 Ключодържател</a><a href="#create-stand" data-cr="stand" hidden>🏆 Стойка с име</a><a href="#create-frame" data-cr="frame" hidden>🖼 Рамка за снимка</a></div>
       <button class="btn crcart" type="button" id="crcart" aria-label="Кошница"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg><b>Кошница</b><span class="badge" id="cartn3"></span></button>
     </div>
     <div class="bar">
@@ -834,7 +834,7 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
       <a href="#products"><svg class="ico" aria-hidden="true"><use href="#i-grid"/></svg>Каталог</a>
       <a href="#create-key" data-cr="key" hidden>🔑 Ключодържател с име</a>
       <a href="#create-stand" data-cr="stand" hidden>🏆 Стойка с име</a>
-      <a href="#create-frame" data-cr="frame" hidden>🚙 Офроуд рамка</a>
+      <a href="#create-frame" data-cr="frame" hidden>🖼 Рамка за снимка</a>
       <a href="#order"><svg class="ico" aria-hidden="true"><use href="#i-tool"/></svg>Персонална поръчка</a>
       <a href="#how">❓ Как работи</a>
       <a href="#prices"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg>Цени</a>
@@ -973,8 +973,8 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
 
   <section class="sec two" id="photoframe" hidden>
     <div>
-      <div class="shead"><h2>🚙 Офроуд рамка за снимка</h2></div>
-      <p class="mute">Рамка за снимка 10 × 15 с шарка на гума или рифелова ламарина, болтове в ъглите и твой надпис. Може и със стойка-гума.</p>
+      <div class="shead"><h2>🖼 Рамка за снимка с надпис</h2></div>
+      <p class="mute">Рамка за снимка 10 × 15 – офроуд (протектор, ламарина) или футбол (терен, мрежа) – с твой надпис. Може и със стойка: гума или футболна топка.</p>
       <div class="kcbox orbox"><canvas id="or-cv" aria-label="Преглед на рамката"></canvas></div>
       <small class="mute">Прегледът е визуализация. <label class="orph">📷 Пробвай със своя снимка<input type="file" id="or-photo" accept="image/*" aria-label="Пробвай със своя снимка"></label></small>
     </div>
@@ -987,8 +987,8 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
       <div class="kcg"><b>Цвят на рамката</b><div class="kcsw" id="or-c1"></div></div>
       <div class="kcg"><b>Цвят на надписа</b><div class="kcsw" id="or-c2"></div></div>
       <div class="kcg"><b>Към рамката</b>
-        <label class="orck"><input type="checkbox" id="or-mt"> 🏔 Планина на гърба <span class="mute" id="or-mp"></span></label>
-        <label class="orck"><input type="checkbox" id="or-g" checked> Стойка-гума <span class="mute" id="or-gp"></span></label>
+        <label class="orck" id="or-mtl"><input type="checkbox" id="or-mt"> 🏔 Планина на гърба <span class="mute" id="or-mp"></span></label>
+        <label class="orck"><input type="checkbox" id="or-g" checked> <span id="or-gn">Стойка-гума</span> <span class="mute" id="or-gp"></span></label>
         <label class="orck"><input type="checkbox" id="or-p"> Отпечатай ми и снимката 10 × 15 <span class="mute" id="or-pp"></span></label>
         <small class="mute" id="or-ph" hidden>След поръчката ми прати снимката по Viber или WhatsApp (с номера на поръчката).</small></div>
       <div class="kcbuy"><span class="kcp" id="or-price"></span><span class="kcq"><button type="button" id="or-m" aria-label="По-малко">−</button><output id="or-q">1</output><button type="button" id="or-pl" aria-label="Повече">+</button></span><button class="btn" type="button" id="or-add"><svg class="ico" aria-hidden="true"><use href="#i-cart"/></svg>Добави в кошницата</button></div>
@@ -1178,7 +1178,7 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
   <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
-<script src="lib/earcut.min.js"></script><script src="kc.js?v=st1"></script><script src="st.js?v=8"></script><script src="or.js?v=1"></script>
+<script src="lib/earcut.min.js"></script><script src="kc.js?v=st1"></script><script src="st.js?v=8"></script><script src="or.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -1485,7 +1485,7 @@ function renderCart() {
       <div><b>Стойка с име „${esc(l.st.n)}“</b><span>${esc(prc(STP.price) || 'цена по запитване')}</span><small class="kcd">${esc(stDesc(l.st))}</small></div>
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="${l.qty > 1 ? 'По-малко' : 'Махни'}">${l.qty > 1 ? '−' : '🗑'}</button><output>${l.qty}</output><button type="button" data-q="${k}" data-d="1" aria-label="Повече">+</button></div></div>`;
     if (l.or) return `<div class="line"><canvas data-orp="${k}" aria-hidden="true"></canvas>
-      <div><b>Офроуд рамка „${esc(l.or.a)}“</b><span>${esc(prc(orPrice(l.or)) || 'цена по запитване')}</span><small class="kcd">${esc(orDesc(l.or))}</small></div>
+      <div><b>Рамка за снимка „${esc(l.or.a)}“</b><span>${esc(prc(orPrice(l.or)) || 'цена по запитване')}</span><small class="kcd">${esc(orDesc(l.or))}</small></div>
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="${l.qty > 1 ? 'По-малко' : 'Махни'}">${l.qty > 1 ? '−' : '🗑'}</button><output>${l.qty}</output><button type="button" data-q="${k}" data-d="1" aria-label="Повече">+</button></div></div>`;
     if (l.kc) return `<div class="line"><canvas data-kcp="${k}" aria-hidden="true"></canvas>
       <div><b>Ключодържател „${esc(l.kc.n)}“</b><span>${esc(prc(KCP.price) || 'цена по запитване')}</span><small class="kcd">${esc(kcDesc(l.kc))}</small></div>
@@ -1525,7 +1525,7 @@ function orderText() {
   const lines = ['Здравей! Поръчка от DY SHOP 3D:', ''];
   cart.forEach((l, k) => {
     if (l.st) { lines.push(`${k + 1}. Стойка с име „${l.st.n}“ × ${l.qty}${STP.price ? ' – ' + prc(STP.price) : ''} – ${stDesc(l.st)}`); return; }
-    if (l.or) { const p = orPrice(l.or); lines.push(`${k + 1}. Офроуд рамка „${l.or.a}${l.or.b ? ' / ' + l.or.b : ''}“ × ${l.qty}${p ? ' – ' + prc(p) : ''} – ${orDesc(l.or)}`); return; }
+    if (l.or) { const p = orPrice(l.or); lines.push(`${k + 1}. Рамка за снимка „${l.or.a}${l.or.b ? ' / ' + l.or.b : ''}“ × ${l.qty}${p ? ' – ' + prc(p) : ''} – ${orDesc(l.or)}`); return; }
     if (l.kc) { lines.push(`${k + 1}. Ключодържател с име „${l.kc.n}“ × ${l.qty}${KCP.price ? ' – ' + prc(KCP.price) : ''} – ${kcDesc(l.kc)}`); return; }
     const it = findItem(l.id) || { title: '?' };
     lines.push(`${k + 1}. ${it.title} × ${l.qty}${it.price ? ' – ' + prc(it.price) : ''}${l.color && l.color !== 'Както на снимката' ? ' – цвят: ' + l.color : ''}`);
@@ -2466,12 +2466,12 @@ addEventListener('resize', () => pzPaint());
 let ORP = { on: true, price: '', tire: '', photo: '' };
 const orSt = Object.assign({ k: 'tread', a: '', b: '', f: 'russo', up: true, fc: '', tc: '', m: false, g: true, p: false }, store('dy_or') || {});
 let orQty = 1, orVis = false, orT, orImg = null;
-const orOpts = s => ({ k: s.k, a: s.a, b: s.b, f: s.f, up: s.up !== false, fc: kcHex(s.fc), tc: kcHex(s.tc), m: !!s.m, g: !!s.g });
+const orOpts = s => ({ k: s.k, a: s.a, b: s.b, f: s.f, up: s.up !== false, fc: kcHex(s.fc), tc: kcHex(s.tc), m: !!s.m && !(window.DYOR && DYOR.kind(s.k).sport), g: !!s.g });
 function orPrice(s) {                      /* рамка (+ гума) (+ снимка); празна цена = по запитване */
-  const parts = [ORP.price, s.m ? ORP.mount || '0' : '0', s.g ? ORP.tire : '0', s.p ? ORP.photo : '0'].map(num);
+  const sp = window.DYOR && DYOR.kind(s.k).sport, parts = [ORP.price, s.m && !sp ? ORP.mount || '0' : '0', s.g ? ORP.tire : '0', s.p ? ORP.photo : '0'].map(num);
   return parts.some(isNaN) ? '' : String(Math.round(parts.reduce((a, b) => a + b, 0) * 100) / 100);
 }
-const orDesc = s => window.DYOR ? `${DYOR.kind(s.k).name.toLowerCase()}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, рамка ${String(s.fc || '').toLowerCase()}, надпис ${String(s.tc || '').toLowerCase()}${s.up === false ? '' : ', главни букви'}${s.m ? ' + планина на гърба (скала и сняг)' : ''}${s.g ? ' + стойка-гума' : ''}${s.p ? ' + отпечатана снимка 10×15 (клиентът ще я прати)' : ''}` : '';
+const orDesc = s => window.DYOR ? `${DYOR.kind(s.k).name.toLowerCase()}, шрифт ${window.DYKC ? DYKC.font(s.f).name.toLowerCase() : s.f}, рамка ${String(s.fc || '').toLowerCase()}, надпис ${String(s.tc || '').toLowerCase()}${s.up === false ? '' : ', главни букви'}${s.m && !DYOR.kind(s.k).sport ? ' + планина на гърба (скала и сняг)' : ''}${s.g ? (DYOR.kind(s.k).sport ? ' + стойка-футболна топка' : ' + стойка-гума') : ''}${s.p ? ' + отпечатана снимка 10×15 (клиентът ще я прати)' : ''}` : '';
 function orPaint() {
   if (!window.DYOR || !orVis) return;
   clearTimeout(orT);
@@ -2482,7 +2482,7 @@ function orUI() {
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));
   if (!orUI.done) {
     orUI.done = 1;
-    $('or-k').innerHTML = DYOR.KINDS.map(k => `<button type="button" data-v="${k.id}"><i>${k.id === 'tread' ? '🛞' : '◇'}</i>${k.name}</button>`).join('');
+    $('or-k').innerHTML = DYOR.KINDS.map(k => `<button type="button" data-v="${k.id}"><i>${({ tread: '🛞', plate: '◇', pitch: '🟩', net: '⚽' })[k.id] || ''}</i>${k.name}</button>`).join('');
     $('or-font').innerHTML = DYOR.FONTS.map(id => DYKC.font(id)).map(f => `<button type="button" data-v="${f.id}" aria-label="Шрифт: ${f.name}">${f.name}</button>`).join('');
     DYOR.FONTS.forEach(id => DYKC.ready(id).then(() => { const F = DYKC.font(id), b = $('or-font').querySelector(`[data-v="${id}"]`); if (b) b.style.font = `${F.w} 19px "${F.fam}"`; }).catch(() => {}));
   }
@@ -2496,6 +2496,8 @@ function orUI() {
   sel($('or-k'), orSt.k); sel($('or-font'), orSt.f);
   $('or-a').value = orSt.a; $('or-b').value = orSt.b; $('or-up').checked = orSt.up !== false; $('or-g').checked = !!orSt.g; $('or-mt').checked = !!orSt.m; $('or-mp').textContent = num(ORP.mount) ? '+ ' + prc(ORP.mount) : ''; $('or-p').checked = !!orSt.p;
   $('or-ph').hidden = !orSt.p;
+  const sport = !!DYOR.kind(orSt.k).sport; $('or-mtl').hidden = sport; $('or-gn').textContent = sport ? 'Стойка-футболна топка' : 'Стойка-гума';
+  $('or-a').placeholder = sport ? 'напр. ШАМПИОН или ИВАН 10' : 'напр. OFFROAD TEAM';
   $('or-gp').textContent = ORP.tire ? '+ ' + prc(ORP.tire) : ''; $('or-pp').textContent = ORP.photo ? '+ ' + prc(ORP.photo) : '';
   $('or-price').textContent = prc(orPrice(orSt)) || 'по запитване';
   orPaint();
@@ -2514,12 +2516,13 @@ $('or-add').addEventListener('click', () => {
   const a = DYOR.clean($('or-a').value, 26);
   if (!a) { $('or-msg').textContent = 'Напиши надпис.'; $('or-a').focus(); return; }
   if (orSt.fc === orSt.tc) { $('or-msg').textContent = 'Избери различни цветове за рамката и надписа.'; return; }
-  const or = { k: orSt.k, a, b: DYOR.clean($('or-b').value, 34), f: orSt.f, up: orSt.up !== false, fc: orSt.fc, tc: orSt.tc, m: !!orSt.m, g: !!orSt.g, p: !!orSt.p };
+  const or = { k: orSt.k, a, b: DYOR.clean($('or-b').value, 34), f: orSt.f, up: orSt.up !== false, fc: orSt.fc, tc: orSt.tc, m: !!orSt.m && !DYOR.kind(orSt.k).sport, g: !!orSt.g, p: !!orSt.p };
   const same = cart.find(l => l.or && JSON.stringify(l.or) === JSON.stringify(or));
   if (same) same.qty = Math.min(99, same.qty + orQty); else cart.push({ id: 'or-' + Date.now().toString(36), qty: orQty, color: '', or });
   saveCart(); paintCart(); orQty = 1; $('or-q').textContent = 1;
   const b = $('cartbtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
   toast(`Рамка „${a}“ е в кошницата`);
+  if (DYOR.kind(orSt.k).sport) { buddyCheer(['ГООООЛ! ⚽', 'Шампионска рамка! 🏆']); return; }
   buddyCheer(['Ще стои страхотно! 🚙', 'Калта ще завиди! 💪']);
 });
 function renderOR(d) {
