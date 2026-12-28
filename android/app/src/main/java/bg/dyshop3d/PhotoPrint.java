@@ -99,6 +99,32 @@ final class PhotoPrint {
         }
     }
 
+    /** Записва файл в Download/DY (Android 10+) или в Download (по-старите). */
+    static boolean saveFile(Context c, String b64, String name) {
+        try {
+            if (!name.matches("[A-Za-z0-9_.-]{1,80}")) return false;
+            byte[] b = Base64.decode(b64, Base64.DEFAULT);
+            if (b.length > 60 * 1024 * 1024) return false;
+            String mime = name.endsWith(".stl") ? "model/stl" : "application/octet-stream";
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime);
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS + "/DY");
+                android.net.Uri u = c.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return false;
+                try (java.io.OutputStream o = c.getContentResolver().openOutputStream(u)) { if (o == null) return false; o.write(b); }
+                return true;
+            }
+            File d = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS);
+            d.mkdirs();
+            try (FileOutputStream o = new FileOutputStream(new File(d, name))) { o.write(b); }
+            return true;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     private static final class Adapter extends PrintDocumentAdapter {
         private final Context c;
         private final List<File> list;

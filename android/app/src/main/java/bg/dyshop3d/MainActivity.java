@@ -253,6 +253,10 @@ public class MainActivity extends Activity {
             if (a != null) a.runOnUiThread(() -> { try { PhotoPrint.print(a, name == null ? "DY" : name); } catch (Throwable ignored) { } });
         }
 
+        /** Записва файл (напр. STL) в „Изтегляния“. */
+        @JavascriptInterface
+        public boolean saveFile(String b64, String name) { return b64 != null && name != null && PhotoPrint.saveFile(c, b64, name); }
+
         @JavascriptInterface
         public boolean saveImage(String dataUrl, String name) { return dataUrl != null && name != null && PhotoPrint.save(c, dataUrl, name); }
 
