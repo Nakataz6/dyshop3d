@@ -767,7 +767,8 @@ html.classic[data-skin=bel] .done .thx{background:linear-gradient(90deg,#8a6cff,
 html.classic[data-skin=bel] .upd{background:linear-gradient(90deg,#6a46f2,#8a6cff)}
 html.classic[data-skin=bel] .upd button{background:#fff;color:#4b2fc4}
 html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
-#or-cv{width:100%;height:100%;display:block}
+#or-cv,#or-3d{width:100%;height:100%;display:block}
+.orbox{position:relative}
 .orbox{display:grid;place-items:center;padding:10px}
 .orck{display:flex!important;align-items:center;gap:10px;font-weight:700}.orck input{width:22px;height:22px;min-height:0;accent-color:var(--hot);flex:none}
 .orph{position:relative;display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--line);font-weight:700;cursor:pointer}
@@ -975,7 +976,7 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
     <div>
       <div class="shead"><h2>🖼 Рамка за снимка с надпис</h2></div>
       <p class="mute">Рамка за снимка 10 × 15 – офроуд (протектор, ламарина) или футбол (терен, мрежа) – с твой надпис. Може и със стойка: гума или футболна топка.</p>
-      <div class="kcbox orbox"><canvas id="or-cv" aria-label="Преглед на рамката"></canvas></div>
+      <div class="kcbox orbox"><canvas id="or-cv" aria-label="Преглед на рамката"></canvas><canvas id="or-3d" hidden aria-label="3D преглед – въртиш с пръст или мишка"></canvas><button type="button" class="kc3b" id="or-3b" aria-pressed="false">3D</button><span class="kchint" id="or-hint" hidden>👆 Върти с пръст, щипни за мащаб</span></div>
       <small class="mute">Прегледът е визуализация. <label class="orph">📷 Пробвай със своя снимка<input type="file" id="or-photo" accept="image/*" aria-label="Пробвай със своя снимка"></label></small>
     </div>
     <div class="panel kcf">
@@ -1178,7 +1179,7 @@ html.classic[data-skin=bel] .kc3b{background:#fff;color:#222}
   <div class="conf" aria-hidden="true"><i>💜</i><i>✨</i><i>🎉</i><i>💛</i><i>✨</i></div>
 </div>
 
-<script src="lib/earcut.min.js"></script><script src="kc.js?v=st1"></script><script src="st.js?v=8"></script><script src="or.js?v=3"></script>
+<script src="lib/earcut.min.js"></script><script src="kc.js?v=st2"></script><script src="st.js?v=8"></script><script src="or.js?v=4"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -2475,8 +2476,17 @@ const orDesc = s => window.DYOR ? `${DYOR.kind(s.k).name.toLowerCase()}, шри�
 function orPaint() {
   if (!window.DYOR || !orVis) return;
   clearTimeout(orT);
-  orT = setTimeout(() => DYOR.render($('or-cv'), orOpts({ ...orSt, a: orSt.a || 'OFFROAD TEAM' }), orImg).catch(() => {}), 60);
+  if (or3 && !orV) { orV = DYKC.viewer($('or-3d'), { pitch: .12, fit: 1.05 }); if (!orV) or3 = false; }
+  $('or-3d').hidden = !or3; $('or-cv').hidden = or3; $('or-3b').setAttribute('aria-pressed', or3);
+  const o = orOpts({ ...orSt, a: orSt.a || 'OFFROAD TEAM' });
+  if (!or3) { orT = setTimeout(() => DYOR.render($('or-cv'), o, orImg).catch(() => {}), 60); return; }
+  const my = ++orSeq;
+  orT = setTimeout(() => DYOR.mesh3d(o).then(m => { if (my !== orSeq) return; orV.set(m);
+    if (!orPaint.hinted) { orPaint.hinted = 1; const h = $('or-hint'); h.hidden = false; h.style.opacity = 1; setTimeout(() => { h.style.opacity = 0; }, 3500); } }).catch(() => {}), 250);
 }
+let or3 = false, orV = null, orSeq = 0;
+$('or-3b').addEventListener('click', () => { or3 = !or3; orPaint(); });
+$('or-3d').addEventListener('pointerdown', () => { $('or-hint').style.opacity = 0; });
 function orUI() {
   if (!window.DYOR) return;
   const sel = (box, val) => box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === val));

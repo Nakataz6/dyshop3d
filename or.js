@@ -214,5 +214,43 @@
     return { blob: zip(files), name: 'DY_ramka_' + (lat(L.join('_')) || 'moy').slice(0, 40) + '.zip', count: files.length - 1 };
   }
 
-  window.DYOR = { bundle, partList, FILES, KINDS, FONTS, MAX1, MAX2, kind, clean, lines, render, stl, lat };
+  /* ---- 3D: сглобена рамка (рамка + части + надпис + снимка + гръб) в стойката ---- */
+  const stlCache = {};
+  const loadSTL = (f, base) => stlCache[f] || (stlCache[f] = fetch((base || 'stl/ramki/') + f + '?v=2', { cache: 'force-cache' })
+    .then(r => { if (!r.ok) throw new Error(f); return r.arrayBuffer(); }).then(b => K().parseSTL(b)).catch(e => { delete stlCache[f]; throw e; }));
+  function textTris(o) {
+    const g = kind(o.k), F = fontOf(o.f), L = lines(o);
+    if (!L.length) return [];
+    return K().geo.extrude(K().geo.maskBox([-80, Y0 - 3, 80, Y1 + 3], c => text(c, F, L, g.w, o.bold)), g.z, g.z + 1, []);
+  }
+  function slab(x0, y0, x1, y1, z0, z1) {
+    const v = [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]];
+    return [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]].map(t => t.map(i => v[i]));
+  }
+  async function mesh3d(o, base) {
+    await ready(o);
+    const g = kind(o.k), P = partList(o), fc = o.fc || '#2b2d33', tc = o.tc || '#f2a516', W = '#f4f4f2', B = '#1b1b1e';
+    const sport = !!g.sport, top = sport ? 82 : 32;                  // горе на стойката (топка / гума)
+    const th = 78 * Math.PI / 180, ct = Math.cos(th), st = Math.sin(th);
+    const sb = [-9 * Math.sin(12 * Math.PI / 180) + 1.5, top - 9 * Math.cos(12 * Math.PI / 180) + .2];
+    const yb = -75 * ct - 2.5 * st, zb = -75 * st + 2.5 * ct, ty = sb[0] - yb, tz = sb[1] - zb;
+    /* рамка: наклонена назад и пъхната в прореза; после (x, y, z) → (x, z, -y): Y нагоре, Z към нас */
+    const fr = zo => T => T.map(t => t.map(([x, y, z]) => { z += zo; const Y = y * ct - z * st + ty, Z = y * st + z * ct + tz; return [x, Z, -Y]; }));
+    const sw = T => T.map(t => t.map(([x, y, z]) => [x, z, -y]));
+    const colFor = f => /linii|topki_1|byalo/.test(f) ? W : /topki_2|cherno|cherni/.test(f) ? B : /planina_2/.test(f) ? '#6f7480' : /snyag/.test(f) ? W : /guma/.test(f) ? '#1f1f22' : fc;
+    const all = await Promise.all([...P.frame, ...P.back, ...P.stand].map(f => loadSTL(f, base).then(T => [f, T])));
+    const parts = [];
+    all.forEach(([f, T]) => {
+      if (P.frame.includes(f)) parts.push({ tris: fr(2)(T), c: colFor(f) });
+      else if (P.back.includes(f)) parts.push({ tris: fr(0)(T), c: /planina_2|snyag/.test(f) ? colFor(f) : fc });
+      else parts.push({ tris: sw(T), c: colFor(f) });
+    });
+    parts.push({ tris: fr(2)(textTris(o)), c: tc });
+    parts.push({ tris: fr(0)(slab(-74, -45, 74, 55, 1.5, 1.8)), c: '#9cc3e6' });
+    let a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9];
+    parts.forEach(q => q.tris.forEach(t => t.forEach(v => { for (let k = 0; k < 3; k++) { if (v[k] < a[k]) a[k] = v[k]; if (v[k] > b[k]) b[k] = v[k]; } })));
+    return { parts, ctr: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], dims: [b[0] - a[0], b[1] - a[1], b[2] - a[2]] };
+  }
+
+  window.DYOR = { mesh3d, bundle, partList, FILES, KINDS, FONTS, MAX1, MAX2, kind, clean, lines, render, stl, lat };
 })();

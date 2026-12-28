@@ -383,7 +383,7 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
               <label>Шрифт<select id="or-f"></select></label>
             </div>
             <div class="bar"><label class="bar" style="font-weight:600"><input type="checkbox" id="or-up" checked> Главни букви</label><label class="bar" style="font-weight:600"><input type="checkbox" id="or-b"> По-дебели букви</label><label class="bar" style="font-weight:600"><input type="checkbox" id="or-st" checked> Стойка (гума/топка)</label><label class="bar" style="font-weight:600"><input type="checkbox" id="or-mb"> Планина на гърба</label></div>
-            <canvas id="or-pv" style="width:100%;height:300px;border-radius:12px;background:#0002" aria-label="Преглед на рамката"></canvas>
+            <canvas id="or-pv" style="width:100%;height:300px;border-radius:12px;background:#0002" aria-label="Преглед на рамката"></canvas><canvas id="or-3d" hidden style="width:100%;height:340px;border-radius:12px;background:#0002;touch-action:none" aria-label="3D – върти с пръст"></canvas><div class="bar"><button type="button" class="ghost" id="or-3b" aria-pressed="false">🧊 3D – върти с пръст</button></div>
             <div class="bar"><button class="go" id="or-dl">⬇ Свали всичко (ZIP)</button><span class="mute" id="or-msg" style="font-size:14px"></span></div>
           </div>
         </details>
@@ -443,9 +443,9 @@ a.btnl{display:inline-grid;place-items:center;min-height:44px;padding:0 18px;bor
 </main>
 
 <script src="lib/earcut.min.js"></script>
-<script src="kc.js?v=st1"></script>
+<script src="kc.js?v=st2"></script>
 <script src="st.js?v=8"></script>
-<script src="or.js?v=3"></script>
+<script src="or.js?v=4"></script>
 <script>
 {
 const REPO = 'Nakataz6/dyshop3d', BRANCH = 'main', API = 'https://api.github.com/repos/' + REPO + '/contents/';
@@ -1492,7 +1492,17 @@ const OR = { k: 'tread' };
 const orForm = () => ({ k: OR.k, a: $('or-1').value, b: $('or-2').value, f: $('or-f').value || 'russo', up: $('or-up').checked, bold: $('or-b').checked, g: $('or-st').checked, m: $('or-mb').checked, fc: ({ tread: '#2b2d33', plate: '#a9adb3', pitch: '#2fae6a', net: '#1f5fd6' })[OR.k], tc: ({ tread: '#f2a516', plate: '#d6331f', pitch: '#f2c516', net: '#f4f4f2' })[OR.k] });
 const orOptsA = k => ({ k: k.k, a: k.a, b: k.b, f: k.f, up: k.up !== false, m: !!k.m, g: !!k.g, fc: kcHex(k.fc), tc: kcHex(k.tc) });
 const orDescA = k => `${window.DYOR ? DYOR.kind(k.k).name : k.k}, шрифт ${window.DYKC ? DYKC.font(k.f).name.toLowerCase() : k.f}, рамка ${String(k.fc || '').toLowerCase()}, надпис ${String(k.tc || '').toLowerCase()}${k.m ? ' + планина на гърба' : ''}${k.g ? (window.DYOR && DYOR.kind(k.k).sport ? ' + топка' : ' + гума') : ''}${k.p ? ' + снимка 10×15' : ''}`;
-function orPaint() { if (window.DYOR && $('or-pv').closest('details').open) DYOR.render($('or-pv'), orForm()).catch(() => {}); }
+let or3 = false, orV = null, orSeq = 0;
+function orPaint() {
+  if (!window.DYOR || !$('or-pv').closest('details').open) return;
+  if (or3 && !orV) { orV = DYKC.viewer($('or-3d'), { pitch: .12, fit: 1.05 }); if (!orV) or3 = false; }
+  $('or-3d').hidden = !or3; $('or-pv').hidden = or3; $('or-3b').textContent = or3 ? '🖼 Отпред' : '🧊 3D – върти с пръст';
+  const o = orForm();
+  if (!or3) { DYOR.render($('or-pv'), o).catch(() => {}); return; }
+  const my = ++orSeq; clearTimeout(orPaint.t);
+  orPaint.t = setTimeout(() => DYOR.mesh3d(o).then(m => { if (my === orSeq) orV.set(m); }).catch(e => say('3D: ' + e.message, 'err')), 250);
+}
+$('or-3b').addEventListener('click', () => { or3 = !or3; orPaint(); });
 async function orSave(o, msgEl) {
   if (window.DYApp && !window.DYApp.saveFile) { say('Обнови приложението (⚙ Настройки → Обновяване) или отвори DY Контрол в браузъра.', 'err'); return; }
   const r = await DYOR.bundle(o);

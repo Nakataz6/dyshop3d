@@ -971,6 +971,11 @@
     return {
       set(m, c1, c2) {
         parts.forEach(q => gl.deleteBuffer(q.b));
+        if (m.parts) {                       /* много части с различни цветове (рамки за снимка) */
+          parts = m.parts.filter(q => q.tris.length).map(q => buf(q.tris, q.c));
+          ctr = m.ctr; bw = m.dims[0]; bh = m.dims[1]; bz = m.dims[2]; size = Math.max(bw, bh, bz);
+          loop(); return;
+        }
         parts = [buf(m.base, c1), buf(m.text, c2)];
         const b = m.box; ctr = [(b[0] + b[2]) / 2, -(b[1] + b[3]) / 2, (m.zt || BASE_H + TEXT_H) / 2]; bw = b[2] - b[0]; bh = b[3] - b[1]; bz = m.bz || 0; size = Math.max(bw, bh, bz);
         loop();
