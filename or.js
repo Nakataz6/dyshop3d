@@ -197,20 +197,28 @@
   }
   async function bundle(o, base) {
     const t = await stl(o), g = kind(o.k), P = partList(o), all = [...P.frame, ...P.back, ...P.stand];
+    /* надписът е слят с рамката: един STL (буквите влизат 0.4 мм в рамката) */
+    const F = fontOf(o.f), TL = lines(o);
+    const txt = K().geo.extrude(K().geo.maskBox([-80, Y0 - 3, 80, Y1 + 3], c => text(c, F, TL, g.w, o.bold)), g.z - .4, g.z + 1, []);
+    const merged = P.frame[0].replace('.stl', '_s_nadpis_' + (lat(TL[0]) || 'moy') + '.stl');
     const got = await Promise.all(all.map(async f => {
       const r = await fetch((base || 'stl/ramki/') + f + '?v=2', { cache: 'force-cache' });
       if (!r.ok) throw new Error('липсва ' + f);
-      return [f, new Uint8Array(await r.arrayBuffer())];
+      const u = new Uint8Array(await r.arrayBuffer());
+      if (f !== P.frame[0]) return [f, u];
+      return [merged, new Uint8Array(await K().geo.stlBin(K().parseSTL(u.buffer).concat(txt), 'DY ramka s nadpis').arrayBuffer())];
     }));
     const L = lines(o), readme = [
       'DY SHOP 3D – рамка за снимка 10×15: ' + L.join(' / '), '',
-      'ПРЕДНА ЧАСТ (лицето нагоре, без подпори) – отвори тези файлове ЗАЕДНО в Bambu Studio → „Да“ (един обект с части):',
-      ...P.frame.map(f => '   ' + f), '   ' + t.name + '   ← надписът', '   Дай цвят на всяка част (рамка, ' + (g.id === 'pitch' ? 'линии – бял, ' : g.id === 'net' ? 'топки – бяло и черно, ' : '') + 'надпис).', '',
+      'ПРЕДНА ЧАСТ (лицето нагоре, без подпори)' + (P.frame.length > 1 ? ' – отвори тези файлове ЗАЕДНО в Bambu Studio → „Да“ (един обект с части):' : ':'),
+      '   ' + merged + '   ← рамката с надписа (слети в един файл)', ...P.frame.slice(1).map(f => '   ' + f),
+      P.frame.length > 1 ? '   Дай цвят на всяка част (' + (g.id === 'pitch' ? 'линии – бял' : 'топки – бяло и черно') + ').' : '',
+      '   Надписът е част от рамката. За друг цвят: оцвети буквите с четката (Color painting) – буквите са 1 мм над рамката.', '',
       'ГРЪБ (щифтовете нагоре):', ...P.back.map(f => '   ' + f), P.back.length > 1 ? '   Трите заедно → „Да“ → основа, планина, сняг в различни цветове. Печата се с планината надолу.' : '', '',
       ...(P.stand.length ? ['СТОЙКА (легнала, без подпори, 10–15 % пълнеж):', ...P.stand.map(f => '   ' + f), P.stand.length > 1 ? '   Двете заедно → „Да“ → бяло + черно.' : '', ''] : []),
       'Сглобяване: снимката в гнездото на гърба → рамката отгоре (щифтовете щракват) → долния ръб в стойката.'
     ].join('\r\n');
-    const files = [[t.name, new Uint8Array(await t.blob.arrayBuffer())], ...got, ['ПРОЧЕТИ-МЕ.txt', new TextEncoder().encode('\ufeff' + readme)]];
+    const files = [...got, ['ПРОЧЕТИ-МЕ.txt', new TextEncoder().encode('\ufeff' + readme)]];
     return { blob: zip(files), name: 'DY_ramka_' + (lat(L.join('_')) || 'moy').slice(0, 40) + '.zip', count: files.length - 1 };
   }
 
