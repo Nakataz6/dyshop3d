@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- филмова лента + нота -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#8b5cf6"
+        android:pathData="M33,36 L75,36 Q78,36 78,39 L78,69 Q78,72 75,72 L33,72 Q30,72 30,69 L30,39 Q30,36 33,36 Z" />
+    <path android:fillColor="#17181c" android:pathData="M34,39 h4 v4 h-4 z M34,47 h4 v4 h-4 z M34,55 h4 v4 h-4 z M34,63 h4 v4 h-4 z M70,39 h4 v4 h-4 z M70,47 h4 v4 h-4 z M70,55 h4 v4 h-4 z M70,63 h4 v4 h-4 z" />
+    <path android:fillColor="#c4b5fd" android:pathData="M48,46 L60,54 L48,62 Z" />
+    <path android:fillColor="#34d399"
+        android:pathData="M66,74 L66,86 A4,4 0,1,1 63,82.2 L63,77 L57,78.5 L57,88 A4,4 0,1,1 54,84.2 L54,76 Z" />
+</vector>
