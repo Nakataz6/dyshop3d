@@ -23,6 +23,7 @@ import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
@@ -38,9 +39,12 @@ import android.widget.Toast;
 import androidx.media3.common.Effect;
 import androidx.media3.common.MediaItem;
 import androidx.media3.common.MimeTypes;
+import androidx.media3.common.PlaybackException;
+import androidx.media3.common.Player;
 import androidx.media3.common.audio.AudioProcessor;
 import androidx.media3.effect.Presentation;
 import androidx.media3.transformer.Composition;
+import androidx.media3.transformer.CompositionPlayer;
 import androidx.media3.transformer.EditedMediaItem;
 import androidx.media3.transformer.EditedMediaItemSequence;
 import androidx.media3.transformer.Effects;
@@ -92,6 +96,8 @@ public class MainActivity extends Activity {
     Button makeBtn, playBtn, shareBtn;
     Uri lastSaved;
     Transformer transformer;
+    CompositionPlayer player; String playingSig; boolean seeking;
+    SurfaceView surface; LinearLayout pvBox; Button pvBtn; SeekBar pvSeek; TextView pvTime;
     final Handler ui = new Handler(Looper.getMainLooper());
     final ExecutorService bg = Executors.newSingleThreadExecutor();
 
@@ -130,7 +136,24 @@ public class MainActivity extends Activity {
         hBtn.setOnClickListener(v -> { vertical = false; tint(hBtn, ACC); tint(vBtn, 0xff3b3f4a); });
         fmt.addView(vBtn, weight()); fmt.addView(hBtn, weight()); root.addView(fmt);
 
-        makeBtn = btn("🎬 Направи видеото", GREEN, v -> make()); makeBtn.setTextColor(BG);
+        pvBtn = btn("▶ Пусни прегледа", ACC, v -> togglePreview());
+        LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(-1, dp(52)); pp.topMargin = dp(14); root.addView(pvBtn, pp);
+        pvBox = new LinearLayout(this); pvBox.setOrientation(LinearLayout.VERTICAL); pvBox.setVisibility(View.GONE); pvBox.setPadding(0, dp(8), 0, 0);
+        surface = new SurfaceView(this); pvBox.addView(surface, new LinearLayout.LayoutParams(-1, dp(300)));
+        LinearLayout sr = row();
+        pvTime = text("0:00 / 0:00", 14, Color.WHITE); pvTime.setPadding(dp(4), 0, dp(8), 0);
+        pvSeek = new SeekBar(this);
+        pvSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean u) { if (u && player != null) pvTime.setText(t(p * 100L) + " / " + t(player.getDuration())); }
+            public void onStartTrackingTouch(SeekBar s) { seeking = true; }
+            public void onStopTrackingTouch(SeekBar s) { seeking = false; if (player != null) player.seekTo(s.getProgress() * 100L); }
+        });
+        sr.addView(pvSeek, new LinearLayout.LayoutParams(0, dp(40), 1)); sr.addView(pvTime);
+        pvBox.addView(sr);
+        root.addView(pvBox);
+        pvBox.addView(text("Прегледът е по-лек (по-малко качество). Записаното видео е в пълно качество.", 12, MUTED));
+
+        makeBtn = btn("💾 Запази видеото", GREEN, v -> make()); makeBtn.setTextColor(BG);
         LinearLayout.LayoutParams mp = new LinearLayout.LayoutParams(-1, dp(56)); mp.topMargin = dp(14); root.addView(makeBtn, mp);
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); bar.setMax(100); bar.setVisibility(View.GONE); root.addView(bar);
         status = text("", 14, MUTED); status.setPadding(0, dp(6), 0, 0); root.addView(status);
@@ -336,25 +359,8 @@ public class MainActivity extends Activity {
     void make() {
         if (items.isEmpty()) { toast("Добави клип или снимки"); return; }
         if (transformer != null) { toast("Вече се прави…"); return; }
-        int W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080;
-        List<Effect> fx = new ArrayList<>(); fx.add(Presentation.createForWidthAndHeight(W, H, Presentation.LAYOUT_SCALE_TO_FIT));
-        Effects eff = new Effects(new ArrayList<AudioProcessor>(), fx);
-        // без песен или с отметка: звукът от клиповете остава (снимките получават тишина)
-        boolean clipAudio = keepOrig || music == null;
-        List<EditedMediaItem> vid = new ArrayList<>();
-        for (Item i : items) vid.add(buildItem(i, eff, !clipAudio));
-        List<EditedMediaItemSequence> seqs = new ArrayList<>();
-        seqs.add(new EditedMediaItemSequence.Builder(vid).build());
-        if (music != null) {
-            MediaItem mi = new MediaItem.Builder().setUri(music).setClippingConfiguration(
-                new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(musicStartMs).build()).build();
-            List<EditedMediaItem> a = new ArrayList<>(); a.add(new EditedMediaItem.Builder(mi).setRemoveVideo(true).build());
-            seqs.add(new EditedMediaItemSequence.Builder(a).setIsLooping(true).build());
-        }
-        Composition comp = new Composition.Builder(seqs)
-            .experimentalSetForceAudioTrack(true)
-            .setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
-            .build();
+        stopPreview();
+        Composition comp = composition(false);
 
         File out = new File(getCacheDir(), "dy_video.mp4"); if (out.exists()) out.delete();
         makeBtn.setEnabled(false); bar.setVisibility(View.VISIBLE); bar.setProgress(0); status.setText("Правя видеото… (не затваряй приложението)");
@@ -372,14 +378,87 @@ public class MainActivity extends Activity {
         }});
     }
 
+    Composition composition(boolean preview) {
+        int W = vertical ? 1080 : 1920, H = vertical ? 1920 : 1080;
+        if (preview) { W /= 2; H /= 2; }
+        List<Effect> fx = new ArrayList<>(); fx.add(Presentation.createForWidthAndHeight(W, H, Presentation.LAYOUT_SCALE_TO_FIT));
+        Effects eff = new Effects(new ArrayList<AudioProcessor>(), fx);
+        // без песен или с отметка: звукът от клиповете остава (снимките получават тишина)
+        boolean clipAudio = keepOrig || music == null;
+        List<EditedMediaItem> vid = new ArrayList<>();
+        for (Item i : items) vid.add(buildItem(i, eff, !clipAudio));
+        List<EditedMediaItemSequence> seqs = new ArrayList<>();
+        seqs.add(new EditedMediaItemSequence.Builder(vid).build());
+        if (music != null) {
+            MediaItem mi = new MediaItem.Builder().setUri(music).setClippingConfiguration(
+                new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(musicStartMs).build()).build();
+            List<EditedMediaItem> a = new ArrayList<>();
+            a.add(new EditedMediaItem.Builder(mi).setRemoveVideo(true).setDurationUs(Math.max(1, musicMs) * 1000).build());
+            seqs.add(new EditedMediaItemSequence.Builder(a).setIsLooping(true).build());
+        }
+        Composition.Builder cb = new Composition.Builder(seqs).setHdrMode(Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL);
+        if (!preview) cb.experimentalSetForceAudioTrack(true);
+        return cb.build();
+    }
+
+    /* ---------- преглед преди записа: ▶ / ■ и плъзгач ---------- */
+    String sig() {
+        StringBuilder b = new StringBuilder().append(music).append('|').append(musicStartMs).append('|').append(keepOrig).append('|').append(vertical);
+        for (Item i : items) b.append('|').append(i.uri).append(',').append(i.image).append(',').append(i.startMs).append(',').append(i.endMs).append(',').append(i.imgMs);
+        return b.toString();
+    }
+    void togglePreview() {
+        if (items.isEmpty()) { toast("Добави клип или снимки"); return; }
+        if (player != null && player.isPlaying()) { player.pause(); pvBtn.setText("▶ Пусни прегледа"); return; }
+        String now = sig();
+        if (player == null || !now.equals(playingSig)) {
+            stopPreview();
+            setPreviewSize();
+            try {
+                player = new CompositionPlayer.Builder(this).build();
+                player.setVideoSurfaceView(surface);
+                player.addListener(new Player.Listener() {
+                    @Override public void onPlaybackStateChanged(int st) { if (st == Player.STATE_ENDED) { pvBtn.setText("▶ Пусни прегледа"); player.seekTo(0); player.pause(); } }
+                    @Override public void onPlayerError(PlaybackException e) { toast("Прегледът не върви: " + e.getMessage()); stopPreview(); }
+                });
+                player.setComposition(composition(true));
+                player.prepare();
+                playingSig = now;
+            } catch (Exception e) { toast("Прегледът не върви: " + e.getMessage()); stopPreview(); return; }
+        }
+        pvBox.setVisibility(View.VISIBLE);
+        player.play(); pvBtn.setText("■ Стоп");
+        ui.removeCallbacks(pvTick); ui.post(pvTick);
+    }
+    final Runnable pvTick = new Runnable() { public void run() {
+        if (player == null) return;
+        long d = player.getDuration(), p = player.getCurrentPosition();
+        if (d > 0 && !seeking) { pvSeek.setMax((int) (d / 100)); pvSeek.setProgress((int) (p / 100)); }
+        pvTime.setText(t(p) + " / " + t(Math.max(0, d)));
+        ui.postDelayed(this, 250);
+    }};
+    void stopPreview() {
+        ui.removeCallbacks(pvTick);
+        if (player != null) { try { player.release(); } catch (Exception ignored) {} player = null; }
+        playingSig = null;
+        if (pvBtn != null) pvBtn.setText("▶ Пусни прегледа");
+    }
+    void setPreviewSize() {
+        int w = getResources().getDisplayMetrics().widthPixels - dp(32);
+        int h = vertical ? Math.min(dp(420), w * 16 / 9) : w * 9 / 16;
+        int ww = vertical ? h * 9 / 16 : w;
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ww, h); lp.gravity = Gravity.CENTER_HORIZONTAL;
+        surface.setLayoutParams(lp);
+    }
+
     EditedMediaItem buildItem(Item i, Effects eff, boolean removeAudio) {
         if (i.image) {
             MediaItem mi = new MediaItem.Builder().setUri(i.uri).setImageDurationMs(i.imgMs).build();
-            return new EditedMediaItem.Builder(mi).setFrameRate(30).setEffects(eff).build();
+            return new EditedMediaItem.Builder(mi).setFrameRate(30).setDurationUs(i.imgMs * 1000).setEffects(eff).build();
         }
         MediaItem mi = new MediaItem.Builder().setUri(i.uri).setClippingConfiguration(
             new MediaItem.ClippingConfiguration.Builder().setStartPositionMs(i.startMs).setEndPositionMs(i.endMs).build()).build();
-        return new EditedMediaItem.Builder(mi).setRemoveAudio(removeAudio).setEffects(eff).build();
+        return new EditedMediaItem.Builder(mi).setRemoveAudio(removeAudio).setDurationUs(i.fullMs * 1000).setEffects(eff).build();
     }
 
     void done(File out, Exception err) {
@@ -429,5 +508,6 @@ public class MainActivity extends Activity {
 
     void toast(String s) { Toast.makeText(this, s, Toast.LENGTH_LONG).show(); }
 
-    @Override protected void onDestroy() { super.onDestroy(); if (transformer != null) transformer.cancel(); bg.shutdown(); }
+    @Override protected void onPause() { super.onPause(); if (player != null && player.isPlaying()) { player.pause(); pvBtn.setText("▶ Пусни прегледа"); } }
+    @Override protected void onDestroy() { super.onDestroy(); stopPreview(); if (transformer != null) transformer.cancel(); bg.shutdown(); }
 }
